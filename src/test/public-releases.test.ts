@@ -22,10 +22,10 @@ describe("Public release notes", () => {
     const result = await readPublicReleases("promptos", request);
     expect(result.error).toBeNull();
     expect(result.releases).toHaveLength(2);
-    expect(result.releases[0].url).toBe("https://github.com/Jussray/promptos/releases/tag/v1.0");
-    expect(result.releases[1].prerelease).toBe(true);
-    expect(result.releases[1].notes).toHaveLength(400);
-    expect(result.releases[1].url).toBe("https://github.com/Jussray/promptos/releases/tag/beta%2F2");
+    expect(result.releases[0]?.url).toBe("https://github.com/Jussray/promptos/releases/tag/v1.0");
+    expect(result.releases[1]?.prerelease).toBe(true);
+    expect(result.releases[1]?.notes).toHaveLength(400);
+    expect(result.releases[1]?.url).toBe("https://github.com/Jussray/promptos/releases/tag/beta%2F2");
     for (const [, options] of request.mock.calls) {
       expect(options).toMatchObject({ credentials: "omit", redirect: "error" });
       expect(new Headers(options?.headers).has("Authorization")).toBe(false);
