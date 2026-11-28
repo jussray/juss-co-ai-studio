@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StudioPlayground } from "@/components/studio-playground";
+import { PeerRegistryPanel } from "@/components/peer-registry-panel";
 import { askGuide } from "@/lib/ai.functions";
 import { pageHead, projects, type ProjectSlug } from "@/lib/content";
 export const Route = createFileRoute("/lab")({
@@ -67,6 +68,7 @@ function Lab() {
         </p>
       </div>
       <StudioPlayground />
+      <PeerRegistryPanel />
       <div className="lab-layout">
         <aside className="lab-sidebar">
           <h3>A different point of view.</h3>

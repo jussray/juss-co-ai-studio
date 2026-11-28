@@ -1,0 +1,12 @@
+# Studio integration gates
+
+This is a source-level integration checklist, not proof of provider readiness.
+
+- Editorial: public allowlisted source only; regenerate on request. Drafts omit raw commit messages and upstream URLs. No scheduled publishing or Posting Council transport is wired.
+- Newsletter: preserve the existing closed signup until the correct Beehiiv publication, consent flow, unsubscribe and privacy notice are confirmed. No mailing list or address collection is enabled here.
+- Intake: local diagnostic remains a draft. Persisted intake requires a Lovable-managed schema, protected server submission, anti-abuse controls, retention and consent, and a verified founder-facing queue. Do not store private client information in public GitHub.
+- JussPay: the upstream README describes GET /catalog, authenticated POST /checkout, POST /portal and GET /entitlements. The Studio must not offer checkout based on source alone. Verify owned endpoint, product-specific approved terms, server-owned offer mapping, visitor-scoped auth and entitlement enforcement. No browser-held secret or founder token. Never use the separate JBH order lane for Studio subscription products.
+- Peer runtimes: each product stays independent. Require documented, approved public capability endpoints, bounded access, rate limits, cost controls, and independent runtime receipts before replacing local examples.
+- Verification: run the repository suite, production build, accessibility/browser flows and exact-head CI before claiming verified release.
+
+No provider action or payment activation is authorized by this document.
