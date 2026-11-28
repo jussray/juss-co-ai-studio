@@ -2,7 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
 import { projects } from "./content";
-import { withGuideApproval } from "./guide-gate";
+import { guideStatus, withGuideApproval } from "./guide-gate";
+
+// Only the effective boolean is public; the raw environment value stays server-side.
+export const getGuideStatus = createServerFn({ method: "GET" }).handler(() =>
+  guideStatus(process.env["STUDIO_AI_GUIDE_ENABLED"]),
+);
+
 export const askGuide = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) =>
     z
@@ -41,7 +47,7 @@ export const askGuide = createServerFn({ method: "POST" })
           };
         } catch (error) {
           if (error instanceof GatewayError) {
-            console.error("AI guide failure", error.code, error.ids);
+            console.error("AI guide gateway failure");
             return {
               text: null,
               error:
@@ -54,7 +60,7 @@ export const askGuide = createServerFn({ method: "POST" })
                       : "The AI answer could not finish. Your question is still here.",
             };
           }
-          console.error(error);
+          console.error("AI guide request failed");
           return { text: null, error: "The AI guide is temporarily unavailable." };
         }
     }),

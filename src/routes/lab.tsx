@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { StudioPlayground } from "@/components/studio-playground";
 import { PeerRegistryPanel } from "@/components/peer-registry-panel";
-import { askGuide } from "@/lib/ai.functions";
+import { askGuide, getGuideStatus } from "@/lib/ai.functions";
 import { pageHead, projects, type ProjectSlug } from "@/lib/content";
 export const Route = createFileRoute("/lab")({
   head: () =>
@@ -21,11 +21,19 @@ export const Route = createFileRoute("/lab")({
       "Ask the AI guide",
       "Explore Juss & Co AI ideas with a plain-English guide. Challenge assumptions, plan next steps, or draft a build note.",
     ),
+  loader: async () => {
+    try {
+      return await getGuideStatus();
+    } catch {
+      return { enabled: false };
+    }
+  },
   component: Lab,
 });
 type Mode = "Explore" | "Red team" | "OODA" | "Long view" | "Draft post";
 function Lab() {
   const ask = useServerFn(askGuide);
+  const { enabled } = Route.useLoaderData();
   const [mode, setMode] = useState<Mode>("Explore");
   const [project, setProject] = useState<ProjectSlug | "all">("all");
   const [question, setQuestion] = useState("");
@@ -33,7 +41,7 @@ function Lab() {
   const [messages, setMessages] = useState<{ role: string; text: string }[]>([]);
   const [error, setError] = useState<string | null>(null);
   async function send() {
-    if (pending || question.trim().length < 3) return;
+    if (!enabled || pending || question.trim().length < 3) return;
     setPending(true);
     setError(null);
     const input = question.trim();
@@ -85,6 +93,7 @@ function Lab() {
               key={m.name}
               className="lab-option"
               variant={mode === m.name ? "default" : "outline"}
+              disabled={!enabled || pending}
               onClick={() => setMode(m.name)}
               aria-pressed={mode === m.name}
             >
@@ -102,6 +111,7 @@ function Lab() {
             id="project-focus"
             className="search-input mt-2"
             value={project}
+            disabled={!enabled || pending}
             onChange={(e) => {
               const value = e.target.value;
               if (value === "all" || projects.some((p) => p.slug === value))
@@ -124,7 +134,12 @@ function Lab() {
               <p>{mode} · Advice, not an original project runtime</p>
             </div>
           </div>
-          {messages.length === 0 && (
+          {!enabled && (
+            <p className="detail-note mt-4" role="status">
+              The AI guide is paused. Local examples and public source tools remain available.
+            </p>
+          )}
+          {enabled && messages.length === 0 && (
             <div className="mt-7">
               <p className="text-sm text-muted-foreground">What are you curious about?</p>
               <div className="flex gap-2 flex-wrap mt-4">
@@ -137,6 +152,7 @@ function Lab() {
                     variant="outline"
                     size="sm"
                     key={q}
+                    disabled={pending}
                     onClick={() => setQuestion(q)}
                     className="h-auto whitespace-normal text-left py-2"
                   >
@@ -170,13 +186,13 @@ function Lab() {
               value={question}
               maxLength={2000}
               onChange={(e) => setQuestion(e.target.value)}
-              disabled={pending}
+              disabled={!enabled || pending}
             />
             <Button
               size="icon"
               type="submit"
               aria-label="Send question"
-              disabled={pending || question.trim().length < 3}
+              disabled={!enabled || pending || question.trim().length < 3}
             >
               {pending ? <LoaderCircle className="animate-spin" /> : <Send />}
             </Button>
