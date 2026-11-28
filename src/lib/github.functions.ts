@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { projects } from "./content";
 import { selectPublicPortfolio } from "./portfolio";
-import { readPublicUpdates } from "./public-telemetry";
+import { readPublicUpdates, readPublicMilestones } from "./public-telemetry";
 import { z } from "zod";
 const repoSchema = z.object({
   name: z.string(),
@@ -56,4 +56,10 @@ export const getProjects = createServerFn({ method: "GET" }).handler(async () =>
 });
 export const getProjectUpdates = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ slug: z.string() }).parse(input))
-  .handler(async ({ data }) => readPublicUpdates(data.slug));
+  .handler(async ({ data }) => {
+    const [updates, roadmap] = await Promise.all([
+      readPublicUpdates(data.slug),
+      readPublicMilestones(data.slug),
+    ]);
+    return { ...updates, roadmap };
+  });
