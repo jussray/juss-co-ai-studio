@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { projects } from "./content";
+import { selectPublicPortfolio } from "./portfolio";
 import { readPublicUpdates } from "./public-telemetry";
 import { z } from "zod";
 const repoSchema = z.object({
@@ -12,6 +13,7 @@ const repoSchema = z.object({
   pushed_at: z.string(),
   private: z.boolean(),
   default_branch: z.string(),
+  open_issues_count: z.number().int().nonnegative(),
 });
 async function github(path: string) {
   const appKey = process.env["LOVABLE_API_KEY"];
@@ -32,11 +34,15 @@ async function github(path: string) {
 }
 export const getProjects = createServerFn({ method: "GET" }).handler(async () => {
   try {
-    const result = z
-      .array(repoSchema)
-      .parse(await github("/users/Jussray/repos?per_page=100&sort=updated"));
+    const result: z.infer<typeof repoSchema>[] = [];
+    for (let page = 1; page <= 10; page++) {
+      const batch = z.array(repoSchema).parse(await github(`/users/Jussray/repos?per_page=100&sort=updated&page=${page}`));
+      result.push(...batch);
+      if (batch.length < 100 || selectPublicPortfolio(result).length === projects.length) break;
+      if (page === 10) throw new Error("Public repository listing incomplete");
+    }
     return {
-      repos: result.filter((r) => !r.private && projects.some((p) => p.repo === r.name)),
+      repos: selectPublicPortfolio(result),
       observedAt: new Date().toISOString(),
       error: null,
     };

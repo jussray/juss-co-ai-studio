@@ -11,6 +11,11 @@ import {
   Sparkles,
   ArrowRight,
   Mail,
+  HeartHandshake,
+  BookOpen,
+  Wallet,
+  Film,
+  Image,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { projects, articles } from "@/lib/content";
@@ -90,6 +95,11 @@ export function Footer() {
   );
 }
 export function ProjectIcon({ slug }: { slug: string }) {
+  if (slug.startsWith("sekret-bip")) return <HeartHandshake />;
+  if (slug === "storyengine") return <BookOpen />;
+  if (slug === "jusspay") return <Wallet />;
+  if (slug === "make-video") return <Film />;
+  if (slug === "make-image") return <Image />;
   return slug === "fcr" ? (
     <Command />
   ) : slug === "chief" ? (
