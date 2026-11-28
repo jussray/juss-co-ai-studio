@@ -57,7 +57,7 @@ function ProjectDetail() {
               </div>
               <div>
                 <dt>Source</dt>
-                <dd>Public GitHub repository</dd>
+                <dd>{data.error ? "Public access not confirmed" : "Public GitHub repository"}</dd>
               </div>
               <div>
                 <dt>Original runtime</dt>
@@ -124,8 +124,13 @@ function ProjectDetail() {
           <div className="mt-4">
             <SourceBadge />
           </div>
+          {data.observedAt && (
+            <p className="text-xs text-muted-foreground mt-3">Source checked: {data.observedAt} (UTC). Not a launch or milestone receipt.</p>
+          )}
           {data.error ? (
             <p className="error-note">{data.error}</p>
+          ) : data.updates.length === 0 ? (
+            <p className="intro-copy">No recent public commits returned.</p>
           ) : (
             data.updates.map((c) => (
               <a key={c.sha} href={c.url} target="_blank" rel="noreferrer" className="update-row">

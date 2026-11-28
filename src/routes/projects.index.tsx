@@ -40,8 +40,13 @@ function Builds() {
             Current repository facts from GitHub. Code activity and product readiness are different
             things.
           </p>
+          {data.observedAt && (
+            <p className="text-xs text-muted-foreground mt-3">Source checked: {data.observedAt} (UTC). Activity is not milestone completion.</p>
+          )}
           {data.error ? (
             <p className="error-note">{data.error} You can still open the repositories below.</p>
+          ) : data.repos.length === 0 ? (
+            <p className="intro-copy">No allowlisted public repositories returned.</p>
           ) : (
             data.repos.map((r) => (
               <a
