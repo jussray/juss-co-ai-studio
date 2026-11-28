@@ -4,6 +4,7 @@ import { readPublicReleases } from "./public-releases";
 import { selectPublicPortfolio } from "./portfolio";
 import { readPublicUpdates, readPublicMilestones } from "./public-telemetry";
 import { z } from "zod";
+import { readBoundedJson } from "./bounded-json";
 const repoSchema = z.object({
   name: z.string(),
   language: z.string().nullable(),
@@ -17,19 +18,16 @@ async function github(path: string) {
   const response = await fetch(`https://api.github.com${path}`, {
     headers: { Accept: "application/vnd.github+json" },
     redirect: "error",
+    credentials: "omit",
     signal: AbortSignal.timeout(8000),
   });
-  if (!response.ok) {
-    console.error(`GitHub request failed (${response.status})`);
-    throw new Error(`GitHub request failed (${response.status}).`);
-  }
-  return response.json();
+  return readBoundedJson(response, 2097152);
 }
 export const getProjects = createServerFn({ method: "GET" }).handler(async () => {
   try {
     const result: z.infer<typeof repoSchema>[] = [];
     for (let page = 1; page <= 10; page++) {
-      const batch = z.array(repoSchema).parse(await github(`/users/Jussray/repos?per_page=100&sort=updated&page=${page}`));
+      const batch = z.array(repoSchema).max(100).parse(await github(`/users/Jussray/repos?per_page=100&sort=updated&page=${page}`));
       result.push(...batch);
       if (batch.length < 100 || selectPublicPortfolio(result).length === projects.length) break;
       if (page === 10) throw new Error("Public repository listing incomplete");

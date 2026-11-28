@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { findProject } from "./content";
+import { readBoundedJson } from "./bounded-json";
 
 const commitSchema = z.array(z.object({
   sha: z.string().regex(/^[a-f0-9]{40}$/),
@@ -17,17 +18,17 @@ export async function readPublicUpdates(slug: string, request: typeof fetch = fe
   const options: RequestInit = {
     headers: { Accept: "application/vnd.github+json" },
     redirect: "error",
+    credentials: "omit",
     signal: AbortSignal.timeout(8000),
   };
   try {
     // Anonymous access is intentional: even a visibility change between requests
     // cannot grant this public endpoint access to private commit history.
     const metadata = await request(path, options);
-    if (!metadata.ok || z.object({ private: z.literal(false) }).safeParse(await metadata.json()).success === false)
+    if (z.object({ private: z.literal(false) }).safeParse(await readBoundedJson(metadata, 131072)).success === false)
       return unavailable;
     const commits = await request(`${path}/commits?per_page=5`, options);
-    if (!commits.ok) return unavailable;
-    const data = commitSchema.parse(await commits.json());
+    const data = commitSchema.max(5).parse(await readBoundedJson(commits, 524288));
     return {
       updates: data.map((c) => ({
         sha: c.sha,
@@ -64,15 +65,15 @@ export async function readPublicMilestones(slug: string, request: typeof fetch =
   const options: RequestInit = {
     headers: { Accept: "application/vnd.github+json" },
     redirect: "error",
+    credentials: "omit",
     signal: AbortSignal.timeout(8000),
   };
   try {
     const metadata = await request(path, options);
-    if (!metadata.ok || !z.object({ private: z.literal(false) }).safeParse(await metadata.json()).success)
+    if (!z.object({ private: z.literal(false) }).safeParse(await readBoundedJson(metadata, 131072)).success)
       return unavailable;
     const response = await request(`${path}/milestones?state=all&per_page=20&sort=due_on&direction=asc`, options);
-    if (!response.ok) return unavailable;
-    const milestones = milestoneSchema.parse(await response.json());
+    const milestones = milestoneSchema.max(20).parse(await readBoundedJson(response, 524288));
     return {
       milestones: milestones.map((m) => ({
         number: m.number,
