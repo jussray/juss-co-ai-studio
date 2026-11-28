@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { EditorialDesk } from "@/components/editorial-desk";
 import { ArticleCards, NewsletterBand } from "@/components/site";
 import { articles, pageHead } from "@/lib/content";
 export const Route = createFileRoute("/journal/")({
@@ -56,6 +57,7 @@ function Journal() {
           ) : (
             <p className="empty-state">No stories match. Try another word.</p>
           )}
+          <EditorialDesk />
         </div>
       </div>
       <NewsletterBand />
