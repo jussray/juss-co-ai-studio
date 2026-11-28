@@ -6,9 +6,17 @@ Juss & Co is a creative technology ecosystem. This site presents plain-English e
 - GitHub owner: https://github.com/Jussray
 - Company brand reference: https://jussco.company
 - Founder Control Room: https://github.com/Jussray/founder-control-room — founder missions, approvals, and change proposals. Building.
-- Chief AI: https://github.com/Jussray/chief-ai-machine — AI prompt operating system. In progress. Private controls are not exposed here.
-- PromptOS: https://github.com/Jussray/promptos — prompt library. Building. Listed app: https://www.promptos.jussco.company
-- SOL: https://github.com/Jussray/solcontinuity — developing continuity project. Building. Capabilities unverified.
+- Chief AI: https://github.com/Jussray/chief-ai-machine — Standalone executive intelligence and capability orchestration. In progress. Private controls are not exposed here.
+- PromptOS: https://github.com/Jussray/promptos — standalone governed prompt and instruction system. Building. Listed app: https://www.promptos.jussco.company
+- SOL: https://github.com/Jussray/solcontinuity — application continuity and resilience tooling. Building. Runtime capabilities unverified.
+
+- Se’kret Bip: https://github.com/Jussray/Sekret-Bip — A teen emotional wellness and creative expression project. Public source listed; operational status unverified.
+- Se’kret Bip Parents: https://github.com/Jussray/Sekret-Bip-Parents — The parent-facing project in the Se’kret Bip ecosystem. Public source listed; operational status unverified.
+- Se’kret Bip Companions: https://github.com/Jussray/sekret-bip-companions — The companion project in the Se’kret Bip ecosystem. Public source listed; operational status unverified.
+- StoryEngine: https://github.com/Jussray/StoryEngine — A creative storytelling project. Public source listed; operational status unverified.
+- JussPay: https://github.com/Jussray/JussPay — The Juss & Co payment infrastructure project. Public source listed; operational status unverified.
+- Make Video: https://github.com/Jussray/make-video- — A video creation project in the Juss & Co portfolio. Public source listed; operational status unverified.
+- Make Image: https://github.com/Jussray/make-image — An image creation project in the Juss & Co portfolio. Public source listed; operational status unverified.
 
 ## Evidence boundaries
 Repository activity is not proof of launch, deployment, security, revenue, adoption, or original runtime availability. The on-site AI guide is a separate advisory assistant. Newsletter subscriptions are not open until Beehiiv is connected. No investment results or guarantees are claimed.

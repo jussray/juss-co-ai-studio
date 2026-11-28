@@ -120,6 +120,42 @@ function ProjectDetail() {
           </div>
         )}
         <section className="section">
+          <h2 className="section-title">The public roadmap.</h2>
+          <p className="intro-copy">
+            Up to 20 GitHub milestones. Percentages measure closed items within each listed
+            milestone, not overall product readiness or verified delivery.
+          </p>
+          {data.roadmap.error ? (
+            <p className="error-note">{data.roadmap.error}</p>
+          ) : data.roadmap.milestones.length === 0 ? (
+            <p className="intro-copy">No public milestones returned. Overall progress is unknown.</p>
+          ) : (
+            <div className="space-y-4">
+              {data.roadmap.milestones.map((m) => (
+                <div key={m.number} className="detail-note">
+                  <a href={m.url} target="_blank" rel="noreferrer" className="text-link">
+                    {m.title} <ArrowUpRight />
+                  </a>
+                  <p className="text-sm mt-2">
+                    {m.state} · {m.closed} closed / {m.open} open
+                  </p>
+                  {m.progress === null ? (
+                    <p className="text-xs">No scoped items; progress unknown.</p>
+                  ) : (
+                    <>
+                      <progress className="w-full accent-primary" aria-label={m.title} value={m.progress} max={100} />
+                      <span className="text-xs">{m.progress}% of scoped items closed</span>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          {data.roadmap.observedAt && (
+            <p className="text-xs text-muted-foreground mt-3">Roadmap checked: {data.roadmap.observedAt} (UTC).</p>
+          )}
+        </section>
+        <section className="section">
           <h2 className="section-title">Latest source updates.</h2>
           <div className="mt-4">
             <SourceBadge />
