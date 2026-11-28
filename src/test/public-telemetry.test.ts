@@ -60,3 +60,18 @@ describe("Public milestone receipts", () => {
     expect(result.milestones).toEqual([{ number: 1, title: "Public milestone", state: "open", open: 3, closed: 1, progress: 25, url: "https://github.com/Jussray/promptos/milestone/1" }]);
   });
 });
+
+describe("Bounded public telemetry", () => {
+  it("rejects commit counts exceeding the requested limit", async () => {
+    const request = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response({ private: false }))
+      .mockResolvedValueOnce(response(Array.from({ length: 6 }, () => ({ sha, commit: { message: "Change", author: null } }))));
+    expect((await readPublicUpdates("promptos", request)).observedAt).toBeNull();
+  });
+  it("rejects oversized milestone responses", async () => {
+    const request = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response({ private: false }))
+      .mockResolvedValueOnce(response("x".repeat(524289)));
+    expect((await readPublicMilestones("promptos", request)).observedAt).toBeNull();
+  });
+});
