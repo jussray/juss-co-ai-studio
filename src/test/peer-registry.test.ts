@@ -43,4 +43,26 @@ describe("Public peer registry boundary", () => {
     const request = vi.fn<typeof fetch>().mockResolvedValue(new Response("unavailable", { status: 503 }));
     expect(await readRegistry(request)).toEqual({ state: "unavailable", observedAt: null, peers: [] });
   });
+  it("cancels oversized streams without consuming the entire response", async () => {
+    let cancelled = false;
+    let pulls = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulls++;
+        controller.enqueue(new Uint8Array(16384).fill(32));
+        if (pulls === 8) controller.close();
+      },
+      cancel() { cancelled = true; },
+    });
+    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(body));
+    expect((await readRegistry(request)).state).toBe("unavailable");
+    expect(cancelled).toBe(true);
+    expect(pulls).toBeLessThan(8);
+  });
+  it("rejects invalid UTF-8 even inside ignored upstream fields", async () => {
+    const bytes = new TextEncoder().encode(JSON.stringify({ ...fixture(), ignored: "x" }));
+    bytes[bytes.length - 3] = 255;
+    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(bytes));
+    expect((await readRegistry(request)).state).toBe("unavailable");
+  });
 });

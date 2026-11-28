@@ -51,9 +51,29 @@ export async function readRegistry(request: typeof fetch = fetch) {
       credentials: "omit",
       signal: AbortSignal.timeout(6000),
     });
-    if (!response.ok) return unavailable;
-    const raw = await response.text();
-    if (raw.length > 32768) return unavailable;
+    if (!response.ok || !response.body) return unavailable;
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    let size = 0;
+    let raw = "";
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > 32768) {
+          await reader.cancel();
+          return unavailable;
+        }
+        raw += decoder.decode(value, { stream: true });
+      }
+      raw += decoder.decode();
+    } catch (error) {
+      await reader.cancel().catch(() => undefined);
+      throw error;
+    } finally {
+      reader.releaseLock();
+    }
     const checked = parseRegistry(JSON.parse(raw));
     return checked ? { state: "metadata-observed" as const, observedAt: new Date().toISOString(), peers: checked } : unavailable;
   } catch {
