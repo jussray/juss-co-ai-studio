@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { readPublicUpdates } from "@/lib/public-telemetry";
+import { readPublicUpdates, readPublicMilestones, milestoneProgress } from "@/lib/public-telemetry";
 
 const sha = "a".repeat(40);
 const response = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status });
@@ -36,5 +36,27 @@ describe("Public source telemetry", () => {
     expect(result.updates).toEqual([]);
     expect(result.observedAt).toBeNull();
     expect(result.error).not.toContain("internal detail");
+  });
+});
+
+describe("Public milestone receipts", () => {
+  it("reports no percentage for an empty milestone", () => {
+    expect(milestoneProgress(0, 0)).toBeNull();
+  });
+  it("calculates only the scoped issue closure ratio", () => {
+    expect(milestoneProgress(3, 1)).toBe(25);
+  });
+  it("does not fetch milestones from a private repository", async () => {
+    const request = vi.fn<typeof fetch>().mockResolvedValue(response({ private: true }));
+    expect((await readPublicMilestones("promptos", request)).milestones).toEqual([]);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+  it("returns a public milestone link and source-derived count", async () => {
+    const request = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response({ private: false }))
+      .mockResolvedValueOnce(response([{ number: 1, title: "Public milestone", state: "open", open_issues: 3, closed_issues: 1 }]));
+    const result = await readPublicMilestones("promptos", request);
+    expect(result.error).toBeNull();
+    expect(result.milestones).toEqual([{ number: 1, title: "Public milestone", state: "open", open: 3, closed: 1, progress: 25, url: "https://github.com/Jussray/promptos/milestone/1" }]);
   });
 });

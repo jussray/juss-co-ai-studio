@@ -12,7 +12,7 @@ export const Route = createFileRoute("/projects/")({
   head: () =>
     pageHead(
       "The AI builds",
-      "Explore Founder Control Room, Chief AI, PromptOS, and SOL. See Jussray’s public GitHub source and honest project status.",
+      "Explore the Juss & Co technology portfolio, including the Se’kret Bip family, StoryEngine, JussPay and creative tools.",
     ),
   loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery),
   component: Builds,
@@ -25,7 +25,7 @@ function Builds() {
         <div className="eyebrow">The Juss & Co ecosystem</div>
         <h1>Thoughts becoming things.</h1>
         <p>
-          Four builds. Different jobs. One belief: technology should turn possibility into something
+          Many builds. Different jobs. One belief: technology should turn possibility into something
           useful.
         </p>
         <div className="mt-6">
@@ -37,8 +37,7 @@ function Builds() {
         <section className="section">
           <h2 className="section-title">The public source trail.</h2>
           <p className="intro-copy">
-            Current repository facts from GitHub. Code activity and product readiness are different
-            things.
+            Current repository facts from GitHub. Open issue and pull-request counts describe the work queue, not a completion percentage. Code activity and product readiness are different things.
           </p>
           {data.observedAt && (
             <p className="text-xs text-muted-foreground mt-3">Source checked: {data.observedAt} (UTC). Activity is not milestone completion.</p>
@@ -59,7 +58,7 @@ function Builds() {
                 <div>
                   <p>{projects.find((p) => p.repo === r.name)?.name}</p>
                   <span>
-                    {r.language ?? "Language not listed"} · {r.stargazers_count} stars
+                    {r.language ?? "Language not listed"} · {r.stargazers_count} stars · {r.open_issues_count} open issues and pull requests
                   </span>
                 </div>
                 <span>
