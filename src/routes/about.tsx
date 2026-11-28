@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BillingCatalogPanel } from "@/components/billing-catalog-panel";
 import { pageHead } from "@/lib/content";
 const faq = [
   {
@@ -97,6 +98,7 @@ function About() {
           ))}
         </section>
       </div>
+      <BillingCatalogPanel />
     </div>
   );
 }
