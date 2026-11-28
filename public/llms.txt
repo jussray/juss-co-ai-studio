@@ -1,0 +1,22 @@
+# Juss & Co — AI Build Journal
+
+Juss & Co is a creative technology ecosystem. This site presents plain-English editorial introductions and public GitHub source activity.
+
+## Public source
+- GitHub owner: https://github.com/Jussray
+- Company brand reference: https://jussco.company
+- Founder Control Room: https://github.com/Jussray/founder-control-room — founder missions, approvals, and change proposals. Building.
+- Chief AI: https://github.com/Jussray/chief-ai-machine — AI prompt operating system. In progress. Private controls are not exposed here.
+- PromptOS: https://github.com/Jussray/promptos — prompt library. Building. Listed app: https://www.promptos.jussco.company
+- SOL: https://github.com/Jussray/solcontinuity — developing continuity project. Building. Capabilities unverified.
+
+## Evidence boundaries
+Repository activity is not proof of launch, deployment, security, revenue, adoption, or original runtime availability. The on-site AI guide is a separate advisory assistant. Newsletter subscriptions are not open until Beehiiv is connected. No investment results or guarantees are claimed.
+
+## Site content
+- / — introduction
+- /projects — public projects
+- /journal — editorial introductions
+- /about — brand and factual FAQ
+- /lab — public advisory AI guide
+- /newsletter — newsletter status

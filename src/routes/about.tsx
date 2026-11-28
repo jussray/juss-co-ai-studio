@@ -1,0 +1,102 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { pageHead } from "@/lib/content";
+const faq = [
+  {
+    q: "What is Juss & Co?",
+    a: "Juss & Co is a creative technology ecosystem building AI systems, products, brands, and experiences. This journal follows its public AI builds.",
+  },
+  {
+    q: "Which AI projects are featured?",
+    a: "Founder Control Room, Chief AI, PromptOS, and SOL continuity. Their public repositories belong to Jussray on GitHub.",
+  },
+  {
+    q: "Are these products all live?",
+    a: "No. The main company site lists Founder Control Room, PromptOS, and SOL as building, and Chief AI as in progress. Public code activity is not a launch announcement.",
+  },
+  {
+    q: "Can I try the original systems here?",
+    a: "The AI guide here is a separate assistant. It does not execute original private systems. PromptOS has a listed external destination; original runtime access and availability are not verified here.",
+  },
+  {
+    q: "How can customers, partners, or investors reach Juss & Co?",
+    a: "Visit the main company site at jussco.company and use its Contact section. This journal does not claim fundraising results or product adoption.",
+  },
+];
+export const Route = createFileRoute("/about")({
+  head: () => ({
+    ...pageHead(
+      "Our world",
+      "Learn about Juss & Co creative technology, its AI project ecosystem, and ways to explore or collaborate.",
+    ),
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faq.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        }),
+      },
+    ],
+  }),
+  component: About,
+});
+function About() {
+  return (
+    <div className="container-page page-content">
+      <div className="page-heading">
+        <div className="eyebrow">Create · Build · Launch · Grow · Protect</div>
+        <h1>Technology, with a human reason.</h1>
+        <p>
+          Building intelligent products and beautiful experiences for a more creative, free, and
+          abundant life.
+        </p>
+      </div>
+      <img
+        src="/images/juss-world.jpg"
+        className="article-cover"
+        alt="Juss & Co celestial mountains and illuminated lake"
+      />
+      <div className="project-detail-grid">
+        <section>
+          <h2 className="section-title">One world. Many possibilities.</h2>
+          <p className="intro-copy">
+            This is the AI build journal for Juss & Co. A place for curious minds to follow the
+            projects, understand the ideas, and see the work without the jargon.
+          </p>
+          <p className="intro-copy">
+            Readers can learn. Customers can explore. Partners and investors can inspect the public
+            trail and start a conversation about what comes next.
+          </p>
+          <div className="hero-actions">
+            <Button asChild>
+              <a href="https://jussco.company" target="_blank" rel="noreferrer">
+                Meet the company <ArrowUpRight />
+              </a>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link to="/projects">
+                Explore the work <ArrowUpRight />
+              </Link>
+            </Button>
+          </div>
+        </section>
+        <section className="faq">
+          <h2 className="section-title">A few clear answers.</h2>
+          {faq.map((f) => (
+            <details key={f.q}>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </section>
+      </div>
+    </div>
+  );
+}

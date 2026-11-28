@@ -1,0 +1,153 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { ArrowUpRight, ArrowLeft, ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ProjectIcon, SourceBadge } from "@/components/site";
+import { findProject, pageHead } from "@/lib/content";
+import { getProjectUpdates } from "@/lib/github.functions";
+const updatesQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["project-updates", slug],
+    queryFn: () => getProjectUpdates({ data: { slug } }),
+    staleTime: 15 * 60 * 1000,
+  });
+export const Route = createFileRoute("/projects/$slug")({
+  loader: async ({ params, context }) => {
+    const project = findProject(params.slug);
+    if (!project) throw notFound();
+    await context.queryClient.ensureQueryData(updatesQuery(params.slug));
+    return project;
+  },
+  head: ({ loaderData }) =>
+    pageHead(
+      loaderData?.name ?? "Project unavailable",
+      loaderData?.description ?? "This Juss & Co project could not be found.",
+    ),
+  component: ProjectDetail,
+});
+function ProjectDetail() {
+  const project = Route.useLoaderData();
+  const { data } = useSuspenseQuery(updatesQuery(project.slug));
+  const [embed, setEmbed] = useState(false);
+  return (
+    <div className="container-page">
+      <div className="page-heading">
+        <Link to="/projects" className="text-link">
+          <ArrowLeft /> All builds
+        </Link>
+        <div className="eyebrow mt-7">{project.code} / Juss & Co</div>
+        <h1>{project.name}</h1>
+        <p>{project.description}</p>
+      </div>
+      <div className="page-content">
+        <div className="project-detail-grid">
+          <div>
+            <div className="project-art detail-art" data-project={project.slug}>
+              <ProjectIcon slug={project.slug} />
+            </div>
+            <div className="facts">
+              <div>
+                <dt>Build status</dt>
+                <dd>{project.status}</dd>
+              </div>
+              <div>
+                <dt>Owner</dt>
+                <dd>Jussray / Juss & Co</dd>
+              </div>
+              <div>
+                <dt>Source</dt>
+                <dd>Public GitHub repository</dd>
+              </div>
+              <div>
+                <dt>Original runtime</dt>
+                <dd>Not verified here</dd>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h2 className="section-title mt-0">The simple version.</h2>
+            <p className="intro-copy">{project.purpose}</p>
+            <div className="detail-note">
+              This page shows public source activity. The AI guide is a separate assistant—not the
+              original {project.name} runtime. Private founder controls remain private.
+            </div>
+            <div className="hero-actions">
+              <Button asChild>
+                <a
+                  href={`https://github.com/Jussray/${project.repo}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open the source <ArrowUpRight />
+                </a>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link to="/lab">
+                  Ask the AI guide <ArrowUpRight />
+                </Link>
+              </Button>
+            </div>
+            {project.homepage && (
+              <div className="mt-6 flex gap-3 flex-wrap">
+                <Button variant="outline" asChild>
+                  <a href={project.homepage} target="_blank" rel="noreferrer">
+                    Visit listed app <ExternalLink />
+                  </a>
+                </Button>
+                <Button variant="ghost" onClick={() => setEmbed(!embed)}>
+                  {embed ? "Close app view" : "Open app view"}
+                </Button>
+                <p className="text-xs text-muted-foreground w-full">
+                  Listed destination. Availability and sign-in are controlled by that app.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+        {embed && project.homepage && (
+          <div>
+            <iframe
+              className="embed-frame"
+              title={`${project.name} listed application`}
+              src={project.homepage}
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+              loading="lazy"
+            />
+            <p className="text-xs text-muted-foreground mt-2">
+              If the app blocks this view, use “Visit listed app” above.
+            </p>
+          </div>
+        )}
+        <section className="section">
+          <h2 className="section-title">Latest source updates.</h2>
+          <div className="mt-4">
+            <SourceBadge />
+          </div>
+          {data.error ? (
+            <p className="error-note">{data.error}</p>
+          ) : (
+            data.updates.map((c) => (
+              <a key={c.sha} href={c.url} target="_blank" rel="noreferrer" className="update-row">
+                <div>
+                  <p>{c.message}</p>
+                  <span>{c.sha.slice(0, 7)}</span>
+                </div>
+                <span>
+                  {c.date
+                    ? new Date(c.date).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        timeZone: "UTC",
+                      })
+                    : "Date unavailable"}{" "}
+                  <ArrowUpRight className="inline size-3" />
+                </span>
+              </a>
+            ))
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
