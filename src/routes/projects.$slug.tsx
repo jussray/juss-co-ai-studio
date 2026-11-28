@@ -156,6 +156,33 @@ function ProjectDetail() {
           )}
         </section>
         <section className="section">
+          <h2 className="section-title">Published release notes.</h2>
+          <p className="intro-copy">
+            Up to five public GitHub releases, including clearly labeled prereleases.
+            A release record does not establish deployment or product readiness.
+          </p>
+          {data.releaseNotes.error ? (
+            <p className="error-note">{data.releaseNotes.error}</p>
+          ) : data.releaseNotes.releases.length === 0 ? (
+            <p className="intro-copy">No published release notes returned.</p>
+          ) : (
+            data.releaseNotes.releases.map((release) => (
+              <article key={release.id} className="detail-note mb-4">
+                <a href={release.url} target="_blank" rel="noreferrer" className="text-link">
+                  {release.title} <ArrowUpRight />
+                </a>
+                <p className="text-xs mt-2">
+                  {release.tag} · {release.prerelease ? "Prerelease" : "Release"} · {release.publishedAt} (UTC)
+                </p>
+                {release.notes && <p className="text-sm whitespace-pre-wrap break-words mt-2">{release.notes}</p>}
+              </article>
+            ))
+          )}
+          {data.releaseNotes.observedAt && (
+            <p className="text-xs text-muted-foreground mt-3">Release notes checked: {data.releaseNotes.observedAt} (UTC).</p>
+          )}
+        </section>
+        <section className="section">
           <h2 className="section-title">Latest source updates.</h2>
           <div className="mt-4">
             <SourceBadge />
