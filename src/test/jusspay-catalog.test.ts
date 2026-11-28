@@ -40,4 +40,14 @@ describe("JussPay catalog reader", () => {
       expect((await readCatalog(vi.fn<typeof fetch>().mockResolvedValue(response))).state).toBe("unavailable");
     }
   });
+  it("cancels the upstream stream when UTF-8 decoding fails", async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) { controller.enqueue(Uint8Array.of(255)); },
+      cancel() { cancelled = true; },
+    });
+    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(body));
+    expect((await readCatalog(request)).state).toBe("unavailable");
+    expect(cancelled).toBe(true);
+  });
 });

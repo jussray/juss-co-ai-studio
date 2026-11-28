@@ -65,6 +65,9 @@ export async function readCatalog(request: typeof fetch = fetch) {
         raw += decoder.decode(value, { stream: true });
       }
       raw += decoder.decode();
+    } catch (error) {
+      await reader.cancel().catch(() => undefined);
+      throw error;
     } finally {
       reader.releaseLock();
     }
