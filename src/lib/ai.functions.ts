@@ -8,7 +8,7 @@ export const askGuide = createServerFn({ method: "POST" })
       .object({
         question: z.string().trim().min(3).max(2000),
         mode: z.enum(["Explore", "Red team", "OODA", "Long view", "Draft post"]),
-        project: z.enum(["all", "fcr", "chief", "sol", "promptos"]),
+        project: z.string().refine((value) => value === "all" || projects.some((project) => project.slug === value)),
       })
       .parse(input),
   )

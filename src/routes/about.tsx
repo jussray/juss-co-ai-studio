@@ -9,11 +9,11 @@ const faq = [
   },
   {
     q: "Which AI projects are featured?",
-    a: "Founder Control Room, Chief AI, PromptOS, and SOL continuity. Their public repositories belong to Jussray on GitHub.",
+    a: "Founder Control Room, Chief AI, PromptOS, SOL, the Se’kret Bip family, StoryEngine, JussPay, Make Video and Make Image. The showcase uses an explicit public-source allowlist.",
   },
   {
     q: "Are these products all live?",
-    a: "No. The main company site lists Founder Control Room, PromptOS, and SOL as building, and Chief AI as in progress. Public code activity is not a launch announcement.",
+    a: "Launch status is not established for the whole portfolio. Public code activity is not a launch announcement.",
   },
   {
     q: "Can I try the original systems here?",

@@ -40,6 +40,76 @@ export const projects = [
       "Follow SOL continuity through its public repository. Product capabilities are not yet independently verified.",
     homepage: null,
   },
+{
+  "slug": "sekret-bip",
+  "name": "Se’kret Bip",
+  "repo": "Sekret-Bip",
+  "code": "BIP",
+  "description": "A teen emotional wellness and creative expression project.",
+  "status": "Source listed",
+  "purpose": "Explore its public source. Launch and safety readiness are not established by repository activity.",
+  "homepage": null
+},
+{
+  "slug": "sekret-bip-parents",
+  "name": "Se’kret Bip Parents",
+  "repo": "Sekret-Bip-Parents",
+  "code": "PARENTS",
+  "description": "The parent-facing project in the Se’kret Bip ecosystem.",
+  "status": "Source listed",
+  "purpose": "Follow public development of the parent experience; private family data is not part of this showcase.",
+  "homepage": null
+},
+{
+  "slug": "sekret-bip-companions",
+  "name": "Se’kret Bip Companions",
+  "repo": "sekret-bip-companions",
+  "code": "COMPANIONS",
+  "description": "The companion project in the Se’kret Bip ecosystem.",
+  "status": "Source listed",
+  "purpose": "Explore the public companion source. Runtime availability is not verified here.",
+  "homepage": null
+},
+{
+  "slug": "storyengine",
+  "name": "StoryEngine",
+  "repo": "StoryEngine",
+  "code": "STORY",
+  "description": "A creative storytelling project.",
+  "status": "Source listed",
+  "purpose": "Follow public development of storytelling tools; available features are not independently verified here.",
+  "homepage": null
+},
+{
+  "slug": "jusspay",
+  "name": "JussPay",
+  "repo": "JussPay",
+  "code": "PAY",
+  "description": "The Juss & Co payment infrastructure project.",
+  "status": "Source listed",
+  "purpose": "Follow public engineering activity. This showcase is not a checkout or proof of payment readiness.",
+  "homepage": null
+},
+{
+  "slug": "make-video",
+  "name": "Make Video",
+  "repo": "make-video-",
+  "code": "VIDEO",
+  "description": "A video creation project in the Juss & Co portfolio.",
+  "status": "Source listed",
+  "purpose": "Explore the public source without assuming rendering or production availability.",
+  "homepage": null
+},
+{
+  "slug": "make-image",
+  "name": "Make Image",
+  "repo": "make-image",
+  "code": "IMAGE",
+  "description": "An image creation project in the Juss & Co portfolio.",
+  "status": "Source listed",
+  "purpose": "Explore the public source without assuming generation or production availability.",
+  "homepage": null
+},
 ] as const;
 export type ProjectSlug = (typeof projects)[number]["slug"];
 export function findProject(slug: string) {
@@ -50,7 +120,7 @@ export const articles = [
     slug: "from-thought-to-living-work",
     title: "From a thought to a living work.",
     category: "Build notes",
-    description: "A look inside the Juss & Co ecosystem—and the four AI builds taking shape.",
+    description: "A look inside the original four featured AI builds.",
     read: "4 min read",
     art: 0,
     sections: [
@@ -59,7 +129,7 @@ export const articles = [
         text: "Juss & Co builds creative technology, AI systems, brands, and experiences. This journal follows that work in plain words: what an idea is, what is being built, and what still needs proof.",
       },
       {
-        title: "Four builds. Different jobs.",
+        title: "The original four builds. Different jobs.",
         text: "Founder Control Room brings missions, approvals, and proposed changes together. Chief AI is a prompt operating system for the ecosystem. PromptOS is a prompt library. SOL continuity is a developing project with a public repository. Each has a separate purpose and a separate build status.",
       },
       {
@@ -120,7 +190,7 @@ export const articles = [
       },
       {
         title: "Follow the public trail.",
-        text: "Explore the four featured projects and the latest public source updates. For the wider ecosystem and ways to get in touch, visit jussco.company.",
+        text: "Explore the featured projects and the latest public source updates. For the wider ecosystem and ways to get in touch, visit jussco.company.",
       },
     ],
   },
