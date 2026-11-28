@@ -11,6 +11,7 @@ import {
   FilePenLine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { StudioPlayground } from "@/components/studio-playground";
 import { askGuide } from "@/lib/ai.functions";
 import { pageHead, projects, type ProjectSlug } from "@/lib/content";
 export const Route = createFileRoute("/lab")({
@@ -65,6 +66,7 @@ function Lab() {
           or get a draft to review.
         </p>
       </div>
+      <StudioPlayground />
       <div className="lab-layout">
         <aside className="lab-sidebar">
           <h3>A different point of view.</h3>
