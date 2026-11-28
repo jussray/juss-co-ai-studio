@@ -11,12 +11,12 @@ export const projects = [
   },
   {
     slug: "chief",
-    name: "Chief AI",
+    name: "Chief AI Machine",
     repo: "chief-ai-machine",
     code: "CHIEF",
-    description: "An AI prompt operating system for the Juss & Co ecosystem.",
+    description: "A standalone executive intelligence and capability-orchestration product.",
     status: "In progress",
-    purpose: "Bring prompts and project thinking into one system. The control room is private.",
+    purpose: "Reason through decisions and prepare recommendations; execution authority remains separate.",
     homepage: null,
   },
   {
@@ -24,20 +24,20 @@ export const projects = [
     name: "PromptOS",
     repo: "promptos",
     code: "PROMPTOS",
-    description: "A library of prompts. Better starting points for your next idea.",
+    description: "A standalone governed prompt, skill, and instruction system.",
     status: "Building",
-    purpose: "Keep useful prompts in one place. Start with a clear task and improve it.",
+    purpose: "Structure intent, constraints, reusable instructions and reviewable workflows.",
     homepage: "https://www.promptos.jussco.company",
   },
   {
     slug: "sol",
-    name: "SOL",
+    name: "SolContinuity",
     repo: "solcontinuity",
     code: "SOL",
-    description: "A developing project in the Juss & Co technology ecosystem.",
+    description: "Application continuity and resilience tooling for multi-provider infrastructure.",
     status: "Building",
     purpose:
-      "Follow SOL continuity through its public repository. Product capabilities are not yet independently verified.",
+      "Explore route diversity, failover and recovery concepts. Original runtime capabilities are not independently verified here.",
     homepage: null,
   },
 {
@@ -130,7 +130,7 @@ export const articles = [
       },
       {
         title: "The original four builds. Different jobs.",
-        text: "Founder Control Room brings missions, approvals, and proposed changes together. Chief AI is a prompt operating system for the ecosystem. PromptOS is a prompt library. SOL continuity is a developing project with a public repository. Each has a separate purpose and a separate build status.",
+        text: "Founder Control Room brings missions, approvals, and proposed changes together. Chief AI Machine focuses on executive intelligence. PromptOS governs instructions and workflows. SolContinuity focuses on resilience and recovery. Each has a separate purpose and a separate build status.",
       },
       {
         title: "A commit is not a launch.",

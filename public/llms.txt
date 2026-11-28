@@ -6,9 +6,9 @@ Juss & Co is a creative technology ecosystem. This site presents plain-English e
 - GitHub owner: https://github.com/Jussray
 - Company brand reference: https://jussco.company
 - Founder Control Room: https://github.com/Jussray/founder-control-room — founder missions, approvals, and change proposals. Building.
-- Chief AI: https://github.com/Jussray/chief-ai-machine — AI prompt operating system. In progress. Private controls are not exposed here.
-- PromptOS: https://github.com/Jussray/promptos — prompt library. Building. Listed app: https://www.promptos.jussco.company
-- SOL: https://github.com/Jussray/solcontinuity — developing continuity project. Building. Capabilities unverified.
+- Chief AI: https://github.com/Jussray/chief-ai-machine — Standalone executive intelligence and capability orchestration. In progress. Private controls are not exposed here.
+- PromptOS: https://github.com/Jussray/promptos — standalone governed prompt and instruction system. Building. Listed app: https://www.promptos.jussco.company
+- SOL: https://github.com/Jussray/solcontinuity — application continuity and resilience tooling. Building. Runtime capabilities unverified.
 
 - Se’kret Bip: https://github.com/Jussray/Sekret-Bip — A teen emotional wellness and creative expression project. Public source listed; operational status unverified.
 - Se’kret Bip Parents: https://github.com/Jussray/Sekret-Bip-Parents — The parent-facing project in the Se’kret Bip ecosystem. Public source listed; operational status unverified.

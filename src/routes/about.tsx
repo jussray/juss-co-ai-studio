@@ -9,7 +9,7 @@ const faq = [
   },
   {
     q: "Which AI projects are featured?",
-    a: "Founder Control Room, Chief AI, PromptOS, SOL, the Se’kret Bip family, StoryEngine, JussPay, Make Video and Make Image. The showcase uses an explicit public-source allowlist.",
+    a: "Founder Control Room, Chief AI Machine, PromptOS, SolContinuity, the Se’kret Bip family, StoryEngine, JussPay, Make Video and Make Image. The showcase uses an explicit public-source allowlist.",
   },
   {
     q: "Are these products all live?",

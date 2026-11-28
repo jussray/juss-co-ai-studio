@@ -5,26 +5,18 @@ import { readPublicUpdates, readPublicMilestones } from "./public-telemetry";
 import { z } from "zod";
 const repoSchema = z.object({
   name: z.string(),
-  description: z.string().nullable(),
-  html_url: z.string(),
-  homepage: z.string().nullable(),
   language: z.string().nullable(),
   stargazers_count: z.number(),
   pushed_at: z.string(),
   private: z.boolean(),
-  default_branch: z.string(),
   open_issues_count: z.number().int().nonnegative(),
 });
 async function github(path: string) {
-  const appKey = process.env["LOVABLE_API_KEY"];
-  const connectionKey = process.env["GITHUB_API_KEY"];
-  if (!appKey || !connectionKey) throw new Error("GitHub is not connected.");
-  const response = await fetch(`https://connector-gateway.lovable.dev/github${path}`, {
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${appKey}`,
-      "X-Connection-Api-Key": connectionKey,
-    },
+  // This public showcase must never acquire private GitHub visibility.
+  const response = await fetch(`https://api.github.com${path}`, {
+    headers: { Accept: "application/vnd.github+json" },
+    redirect: "error",
+    signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) {
     console.error(`GitHub request failed (${response.status})`);
