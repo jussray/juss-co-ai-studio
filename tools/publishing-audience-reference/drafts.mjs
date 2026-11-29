@@ -46,8 +46,12 @@ export function draftRequest(provider, edition, config) {
   }
   if (provider === "resend") {
     if (!uuid.test(config.segmentId ?? "") || !sender(config.from)) invalid();
+    const scoped = config.topicId !== undefined || config.templateId !== undefined;
+    if (scoped && (!uuid.test(config.topicId ?? "") || !uuid.test(config.templateId ?? "")))
+      invalid();
     return {
       url: "https://api.resend.com/broadcasts",
+      ...(scoped ? { topicBinding: { topicId: config.topicId, templateId: config.templateId } } : {}),
       body: {
         segment_id: config.segmentId,
         from: `${brand} <${config.from}>`,
