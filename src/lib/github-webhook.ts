@@ -8,22 +8,7 @@ export const ECOSYSTEM_REPOS = [
 ] as const;
 export type EcosystemRepo = (typeof ECOSYSTEM_REPOS)[number];
 
-export async function verifyGithubSignature(body: string, header: string | null, secret: string) {
-  if (!header?.startsWith("sha256=") || !secret) return false;
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body)));
-  const expected = "sha256=" + [...mac].map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (expected.length !== header.length) return false;
-  let diff = 0;
-  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ header.charCodeAt(i);
-  return diff === 0;
-}
+export { verifyGithubSignature } from "./webhook-request";
 
 const pushSchema = z.object({
   ref: z.string(),
