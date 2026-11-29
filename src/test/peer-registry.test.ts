@@ -3,13 +3,27 @@ import { parseRegistry, peers, readRegistry, registryUrl } from "@/lib/peer-regi
 
 function fixture() {
   const routes = ["founder-control-room", "", "solcontinuity", "promptos"];
-  return { metadata: { count: 4 }, servers: peers.map((p, i) => ({ server: {
-    name: p.id, version: "1.0.0", remotes: [{
-      type: "streamable-http",
-      url: i === 1 ? "https://chief-ai.mcgill-raylene.workers.dev/mcp" : "https://api.foundercontrolroom.org/mcp/portfolio/" + routes[i],
-      ...(p.auth ? { headers: [{ name: "Authorization", isRequired: true, isSecret: true }] } : {}),
-    }],
-  } })) };
+  return {
+    metadata: { count: 4 },
+    servers: peers.map((p, i) => ({
+      server: {
+        name: p.id,
+        version: "1.0.0",
+        remotes: [
+          {
+            type: "streamable-http",
+            url:
+              i === 1
+                ? "https://chief-ai.mcgill-raylene.workers.dev/mcp"
+                : "https://api.foundercontrolroom.org/mcp/portfolio/" + routes[i],
+            ...(p.auth
+              ? { headers: [{ name: "Authorization", isRequired: true, isSecret: true }] }
+              : {}),
+          },
+        ],
+      },
+    })),
+  };
 }
 
 describe("Public peer registry boundary", () => {
@@ -31,7 +45,9 @@ describe("Public peer registry boundary", () => {
     expect(parseRegistry(input)).toBeNull();
   });
   it("does not claim runtime status or invoke transports", async () => {
-    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(fixture())));
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(JSON.stringify(fixture())));
     const result = await readRegistry(request);
     expect(result.state).toBe("metadata-observed");
     expect(request).toHaveBeenCalledTimes(1);
@@ -40,8 +56,14 @@ describe("Public peer registry boundary", () => {
     expect(request.mock.calls[0]?.[1]?.credentials).toBe("omit");
   });
   it("fails closed on unavailable metadata", async () => {
-    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response("unavailable", { status: 503 }));
-    expect(await readRegistry(request)).toEqual({ state: "unavailable", observedAt: null, peers: [] });
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response("unavailable", { status: 503 }));
+    expect(await readRegistry(request)).toEqual({
+      state: "unavailable",
+      observedAt: null,
+      peers: [],
+    });
   });
   it("cancels oversized streams without consuming the entire response", async () => {
     let cancelled = false;
@@ -52,7 +74,9 @@ describe("Public peer registry boundary", () => {
         controller.enqueue(new Uint8Array(16384).fill(32));
         if (pulls === 8) controller.close();
       },
-      cancel() { cancelled = true; },
+      cancel() {
+        cancelled = true;
+      },
     });
     const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(body));
     expect((await readRegistry(request)).state).toBe("unavailable");

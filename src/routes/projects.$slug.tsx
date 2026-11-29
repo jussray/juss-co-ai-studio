@@ -128,7 +128,9 @@ function ProjectDetail() {
           {data.roadmap.error ? (
             <p className="error-note">{data.roadmap.error}</p>
           ) : data.roadmap.milestones.length === 0 ? (
-            <p className="intro-copy">No public milestones returned. Overall progress is unknown.</p>
+            <p className="intro-copy">
+              No public milestones returned. Overall progress is unknown.
+            </p>
           ) : (
             <div className="space-y-4">
               {data.roadmap.milestones.map((m) => (
@@ -143,7 +145,12 @@ function ProjectDetail() {
                     <p className="text-xs">No scoped items; progress unknown.</p>
                   ) : (
                     <>
-                      <progress className="w-full accent-primary" aria-label={m.title} value={m.progress} max={100} />
+                      <progress
+                        className="w-full accent-primary"
+                        aria-label={m.title}
+                        value={m.progress}
+                        max={100}
+                      />
                       <span className="text-xs">{m.progress}% of scoped items closed</span>
                     </>
                   )}
@@ -152,14 +159,16 @@ function ProjectDetail() {
             </div>
           )}
           {data.roadmap.observedAt && (
-            <p className="text-xs text-muted-foreground mt-3">Roadmap checked: {data.roadmap.observedAt} (UTC).</p>
+            <p className="text-xs text-muted-foreground mt-3">
+              Roadmap checked: {data.roadmap.observedAt} (UTC).
+            </p>
           )}
         </section>
         <section className="section">
           <h2 className="section-title">Published release notes.</h2>
           <p className="intro-copy">
-            Up to five public GitHub releases, including clearly labeled prereleases.
-            A release record does not establish deployment or product readiness.
+            Up to five public GitHub releases, including clearly labeled prereleases. A release
+            record does not establish deployment or product readiness.
           </p>
           {data.releaseNotes.error ? (
             <p className="error-note">{data.releaseNotes.error}</p>
@@ -172,14 +181,19 @@ function ProjectDetail() {
                   {release.title} <ArrowUpRight />
                 </a>
                 <p className="text-xs mt-2">
-                  {release.tag} · {release.prerelease ? "Prerelease" : "Release"} · {release.publishedAt} (UTC)
+                  {release.tag} · {release.prerelease ? "Prerelease" : "Release"} ·{" "}
+                  {release.publishedAt} (UTC)
                 </p>
-                {release.notes && <p className="text-sm whitespace-pre-wrap break-words mt-2">{release.notes}</p>}
+                {release.notes && (
+                  <p className="text-sm whitespace-pre-wrap break-words mt-2">{release.notes}</p>
+                )}
               </article>
             ))
           )}
           {data.releaseNotes.observedAt && (
-            <p className="text-xs text-muted-foreground mt-3">Release notes checked: {data.releaseNotes.observedAt} (UTC).</p>
+            <p className="text-xs text-muted-foreground mt-3">
+              Release notes checked: {data.releaseNotes.observedAt} (UTC).
+            </p>
           )}
         </section>
         <section className="section">
@@ -188,7 +202,9 @@ function ProjectDetail() {
             <SourceBadge />
           </div>
           {data.observedAt && (
-            <p className="text-xs text-muted-foreground mt-3">Source checked: {data.observedAt} (UTC). Not a launch or milestone receipt.</p>
+            <p className="text-xs text-muted-foreground mt-3">
+              Source checked: {data.observedAt} (UTC). Not a launch or milestone receipt.
+            </p>
           )}
           {data.error ? (
             <p className="error-note">{data.error}</p>

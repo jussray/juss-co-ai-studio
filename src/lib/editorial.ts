@@ -6,12 +6,19 @@ type Source = {
 };
 
 export function prepareEditorial(source: Source, now = Date.now()) {
-  const unavailable = { status: "unavailable" as const, reason: "Fresh public source evidence is unavailable." };
+  const unavailable = {
+    status: "unavailable" as const,
+    reason: "Fresh public source evidence is unavailable.",
+  };
   const observed = Date.parse(source.observedAt ?? "");
   if (!Number.isFinite(observed) || observed > now || now - observed > 24 * 60 * 60 * 1000)
     return unavailable;
   if (!/^[a-zA-Z0-9_-]+$/.test(source.repo)) return unavailable;
-  const commits = [...new Set(source.updates.filter((item) => /^[a-f0-9]{40}$/.test(item.sha)).map((item) => item.sha))].slice(0, 5);
+  const commits = [
+    ...new Set(
+      source.updates.filter((item) => /^[a-f0-9]{40}$/.test(item.sha)).map((item) => item.sha),
+    ),
+  ].slice(0, 5);
   if (!commits.length) return unavailable;
   const headline = `${source.name}: the public source trail`;
   const links = commits.map((sha) => `https://github.com/Jussray/${source.repo}/commit/${sha}`);

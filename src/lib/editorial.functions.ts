@@ -10,6 +10,12 @@ export const draftEditorial = createServerFn({ method: "GET" })
     const project = findProject(data.slug);
     if (!project) return { status: "unavailable" as const, reason: "Project not listed." };
     const result = await readPublicUpdates(project.slug);
-    if (result.error) return { status: "unavailable" as const, reason: "Public source could not be checked." };
-    return prepareEditorial({ name: project.name, repo: project.repo, observedAt: result.observedAt, updates: result.updates });
+    if (result.error)
+      return { status: "unavailable" as const, reason: "Public source could not be checked." };
+    return prepareEditorial({
+      name: project.name,
+      repo: project.repo,
+      observedAt: result.observedAt,
+      updates: result.updates,
+    });
   });
