@@ -39,8 +39,10 @@ export function createSuppressionAdapter({ provider, scopeId, apiKey, server, ht
       if (provider === "mailchimp") {
         if (typeof contactId !== "string" || !memberId.test(contactId))
           throw Error("invalid_contact");
-        const url = "https://" + server + ".api.mailchimp.com/3.0/lists/" + scopeId + "/members/" + contactId;
-        const check = (r) => r?.id === contactId && r.list_id === scopeId && matches(r.email_address, email);
+        const url =
+          "https://" + server + ".api.mailchimp.com/3.0/lists/" + scopeId + "/members/" + contactId;
+        const check = (r) =>
+          r?.id === contactId && r.list_id === scopeId && matches(r.email_address, email);
         const before = await call(url);
         if (!check(before)) throw Error("contact_mismatch");
         if (before.status !== "unsubscribed") {
@@ -51,15 +53,21 @@ export function createSuppressionAdapter({ provider, scopeId, apiKey, server, ht
         return receipt;
       }
       if (provider === "beehiiv") {
-        if (typeof contactId !== "string" || !contactId.startsWith("sub_") || !uuid.test(contactId.slice(4)))
+        if (
+          typeof contactId !== "string" ||
+          !contactId.startsWith("sub_") ||
+          !uuid.test(contactId.slice(4))
+        )
           throw Error("invalid_contact");
-        const url = "https://api.beehiiv.com/v2/publications/" + scopeId + "/subscriptions/" + contactId;
+        const url =
+          "https://api.beehiiv.com/v2/publications/" + scopeId + "/subscriptions/" + contactId;
         const check = (r) => r?.data?.id === contactId && matches(r.data.email, email);
         const before = await call(url);
         if (!check(before)) throw Error("contact_mismatch");
         if (before.data.status !== "inactive") await call(url, "PUT", { unsubscribe: true });
         const after = await call(url);
-        if (!check(after) || after.data.status !== "inactive") throw Error("suppression_unverified");
+        if (!check(after) || after.data.status !== "inactive")
+          throw Error("suppression_unverified");
         return receipt;
       }
       // Resend scope means the dedicated editorial topic, not a global contact opt-out.
@@ -80,7 +88,8 @@ export function createSuppressionAdapter({ provider, scopeId, apiKey, server, ht
         if (before !== "opt_in") throw Error("topic_scope_unverified");
         await call(url + "/topics", "PATCH", [{ id: scopeId, subscription: "opt_out" }]);
       }
-      if (!check(await call(url)) || (await topic()) !== "opt_out") throw Error("suppression_unverified");
+      if (!check(await call(url)) || (await topic()) !== "opt_out")
+        throw Error("suppression_unverified");
       return receipt;
     },
   };
