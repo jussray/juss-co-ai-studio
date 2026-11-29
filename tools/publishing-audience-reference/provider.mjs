@@ -1,6 +1,6 @@
 // Pure gate. Inputs must come from authenticated server-owned records, never a client.
 // This does not send mail, claim a campaign, or establish live provider readiness.
-const providers={editorial:new Set(['mailchimp','beehiiv']),marketing:new Set(['mailchimp']),confirmation:new Set(['cloudflare'])};
+const providers={editorial:new Set(['mailchimp','beehiiv','resend']),marketing:new Set(['mailchimp','resend']),confirmation:new Set(['cloudflare','resend'])};
 const digest=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const deny=reason=>({ok:false,reason});
 export function authorizeDelivery({campaign:c,approval:a,evidence:e,now}={}){
