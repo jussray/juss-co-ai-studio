@@ -34,14 +34,20 @@ async function setup(t) {
   sql.exec(schema);
   const db = {
     prepare: (q) => ({
-      bind: (...args) => ({ all: async () => ({ success: true, results: sql.prepare(q).all(...args) }) }),
+      bind: (...args) => ({
+        all: async () => ({ success: true, results: sql.prepare(q).all(...args) }),
+      }),
     }),
   };
   const envelope = (g = grant) => {
     const payload = Buffer.from(JSON.stringify(g)).toString("base64url");
-    return { payload, signature: sign(null, Buffer.from(payload), privateKey).toString("base64url") };
+    return {
+      payload,
+      signature: sign(null, Buffer.from(payload), privateKey).toString("base64url"),
+    };
   };
-  const submit = (e = envelope(), clock = now) => importEditorialGrant({ envelope: e, key, db, now: clock });
+  const submit = (e = envelope(), clock = now) =>
+    importEditorialGrant({ envelope: e, key, db, now: clock });
   return { sql, submit, envelope };
 }
 
@@ -64,9 +70,14 @@ test("altered payload and wrong signature are rejected", async (t) => {
 test("wrong action, issuer, scope, expiry and excessive lifetime are rejected", async (t) => {
   const s = await setup(t);
   for (const change of [
-    { action: "send" }, { issuer: "other" }, { audience: "other" },
-    { expiresAt: now }, { issuedAt: now + 1 }, { expiresAt: now + 1800001 },
-    { provider: "ghost" }, { digest: "wrong" },
+    { action: "send" },
+    { issuer: "other" },
+    { audience: "other" },
+    { expiresAt: now },
+    { issuedAt: now + 1 },
+    { expiresAt: now + 1800001 },
+    { provider: "ghost" },
+    { digest: "wrong" },
   ]) {
     assert.equal(await s.submit(s.envelope({ ...grant, ...change })), "blocked");
   }
@@ -77,5 +88,8 @@ test("a different signed payload with the same ID cannot alter its original reco
   const s = await setup(t);
   assert.equal(await s.submit(), "imported");
   assert.equal(await s.submit(s.envelope({ ...grant, digest: "b".repeat(64) })), "exists");
-  assert.equal(s.sql.prepare("SELECT digest FROM editorial_draft_approval").get().digest, grant.digest);
+  assert.equal(
+    s.sql.prepare("SELECT digest FROM editorial_draft_approval").get().digest,
+    grant.digest,
+  );
 });
