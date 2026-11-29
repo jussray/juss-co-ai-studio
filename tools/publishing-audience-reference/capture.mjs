@@ -31,8 +31,10 @@ export async function handleAudience(req,d,cfg){
   if(!await d.verifyBot(body.botToken))return json(403,{error:'verification_failed'});
   const token=hex(crypto.getRandomValues(new Uint8Array(32)));
   const tokenHash=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))));
-  const now=Date.now();const created=await d.createPending({email,tokenHash,consentVersion:VERSION,source:SOURCES.has(body.source)?body.source:'the-edit',createdAt:now,expiresAt:now+24*60*60*1000});
-  if(created){const receipt=await d.sendConfirmation({email,token});if(receipt?.accepted!==true)return json(503,{error:'unavailable'});}
+  const unsubscribeToken=hex(crypto.getRandomValues(new Uint8Array(32)));
+  const unsubscribeHash=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(unsubscribeToken))));
+  const now=Date.now();const created=await d.createPending({email,tokenHash,unsubscribeHash,consentVersion:VERSION,source:SOURCES.has(body.source)?body.source:'the-edit',createdAt:now,expiresAt:now+24*60*60*1000});
+  if(created){const receipt=await d.sendConfirmation({email,token,unsubscribeToken});if(receipt?.accepted!==true)return json(503,{error:'unavailable'});}
   return json(202,{status:'confirmation_pending'});
  }catch{return json(503,{error:'unavailable'});}
 }

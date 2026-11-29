@@ -14,7 +14,7 @@ export function createRuntime(env,http=fetch){
  return {
   ready:env.CAPTURE_LIVE==='true'&&!!env.DB&&!!env.TURNSTILE_SECRET&&!!env.RESEND_API_KEY&&/^[-a-z0-9.]+@jussco\.company$/i.test(env.CONFIRMATION_FROM??''),
   verifyBot:token=>verifySignupBot(token,{secret:env.TURNSTILE_SECRET,hostname:'www.jussco.company'},http),
-  createPending:x=>changed("INSERT INTO editorial_subscriber(email,state,confirm_hash,consent_version,source,created_at,expires_at) VALUES (?,'pending',?,?,?,?,?) ON CONFLICT(email) DO NOTHING",x.email,x.tokenHash,x.consentVersion,x.source,x.createdAt,x.expiresAt),
+  createPending:x=>changed("INSERT INTO editorial_subscriber(email,state,confirm_hash,unsubscribe_hash,consent_version,source,created_at,expires_at) VALUES (?,'pending',?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING",x.email,x.tokenHash,x.unsubscribeHash,x.consentVersion,x.source,x.createdAt,x.expiresAt),
   async sendConfirmation(message){const receipt=await sendResendConfirmation(message,{apiKey:env.RESEND_API_KEY,from:env.CONFIRMATION_FROM},http);await changed("UPDATE editorial_subscriber SET delivery_state='accepted' WHERE email=? AND confirm_hash=?",message.email,await hash(message.token));return receipt;},
   async confirm(token){if(!tokenValid(token))return false;return changed("UPDATE editorial_subscriber SET state='confirmed',confirmed_at=? WHERE confirm_hash=? AND state='pending' AND expires_at>?",Date.now(),await hash(token),Date.now());},
   async unsubscribe(token){if(!tokenValid(token))return false;return changed("UPDATE editorial_subscriber SET state='unsubscribed',unsubscribed_at=? WHERE unsubscribe_hash=? AND state IN ('pending','confirmed')",Date.now(),await hash(token));}
