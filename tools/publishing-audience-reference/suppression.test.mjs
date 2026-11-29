@@ -87,3 +87,15 @@ test("corrupted encrypted storage never releases an address", async (t) => {
   assert.equal(f.calls.length, 0);
   assert.equal(f.state(), "needs_review");
 });
+
+test("one editorial provider has only one canonical mapped scope per subscriber", async (t) => {
+  const f = await fixture(t);
+  const row = f.sql.prepare("SELECT subscriber_id FROM editorial_v2_subscriber").get();
+  assert.throws(() =>
+    f.sql
+      .prepare("INSERT INTO editorial_v2_provider_contact VALUES (?,'mailchimp','scope2','contact2')")
+      .run(row.subscriber_id),
+  );
+  assert.equal(f.state(), "pending");
+  assert.equal(f.calls.length, 0);
+});
