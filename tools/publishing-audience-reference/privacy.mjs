@@ -27,13 +27,25 @@ export function privacyConfigured({ identityKey, encryptionKey } = {}) {
 export function createSubscriberPrivacy(keys) {
   if (!privacyConfigured(keys)) throw Error("subscriber_privacy_unavailable");
   const identityKey = crypto.subtle.importKey(
-    "raw", decode(keys.identityKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+    "raw",
+    decode(keys.identityKey),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
   );
   const encryptionKey = crypto.subtle.importKey(
-    "raw", decode(keys.encryptionKey), "AES-GCM", false, ["encrypt", "decrypt"],
+    "raw",
+    decode(keys.encryptionKey),
+    "AES-GCM",
+    false,
+    ["encrypt", "decrypt"],
   );
   const identity = async (email) =>
-    hex(new Uint8Array(await crypto.subtle.sign("HMAC", await identityKey, text.encode(domain + normalize(email)))));
+    hex(
+      new Uint8Array(
+        await crypto.subtle.sign("HMAC", await identityKey, text.encode(domain + normalize(email))),
+      ),
+    );
   const aad = (id) => text.encode(domain + "email:" + id);
   return {
     identity,
@@ -42,7 +54,9 @@ export function createSubscriberPrivacy(keys) {
       const id = await identity(normalized);
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const encrypted = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv, additionalData: aad(id) }, await encryptionKey, text.encode(normalized),
+        { name: "AES-GCM", iv, additionalData: aad(id) },
+        await encryptionKey,
+        text.encode(normalized),
       );
       return { id, ciphertext: "v2:" + hex(iv) + ":" + hex(new Uint8Array(encrypted)) };
     },
@@ -53,7 +67,9 @@ export function createSubscriberPrivacy(keys) {
       const match = /^v2:([a-f0-9]{24}):([a-f0-9]{32,2064})$/.exec(ciphertext);
       if (!match || match[2].length % 2 !== 0) throw Error("invalid_subscriber_record");
       const decrypted = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: decode(match[1]), additionalData: aad(id) }, await encryptionKey, decode(match[2]),
+        { name: "AES-GCM", iv: decode(match[1]), additionalData: aad(id) },
+        await encryptionKey,
+        decode(match[2]),
       );
       const email = normalize(new TextDecoder("utf-8", { fatal: true }).decode(decrypted));
       if ((await identity(email)) !== id) throw Error("identity_mismatch");

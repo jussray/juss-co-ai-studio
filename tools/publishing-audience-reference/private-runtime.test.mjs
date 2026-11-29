@@ -18,7 +18,9 @@ async function setup(t, live = "true", failFirst = false, overrides = {}) {
   sql.exec(PRIVATE_SCHEMA);
   const keys = { identityKey: "11".repeat(32), encryptionKey: "22".repeat(32) };
   const sentinel = await createSubscriberPrivacy(keys).seal(STORAGE_SENTINEL);
-  sql.prepare("INSERT INTO editorial_v2_storage_guard VALUES(1,?,?)").run(sentinel.id,sentinel.ciphertext);
+  sql
+    .prepare("INSERT INTO editorial_v2_storage_guard VALUES(1,?,?)")
+    .run(sentinel.id, sentinel.ciphertext);
   t.after(() => sql.close());
   const DB = {
     prepare: (q) => ({
@@ -115,7 +117,10 @@ test("persistent signup, duplicate suppression, confirmation, replay and unsubsc
   assert.equal((await s.request("/api/audience/unsubscribe", { token: unsub })).status, 200);
   assert.equal((await s.request("/api/audience/subscribe", body)).status, 202);
   assert.equal(s.sent.length, 1);
-  assert.equal(s.sql.prepare("SELECT state FROM editorial_v2_subscriber").get().state, "unsubscribed");
+  assert.equal(
+    s.sql.prepare("SELECT state FROM editorial_v2_subscriber").get().state,
+    "unsubscribed",
+  );
 });
 test("expired confirmation cannot activate subscriber", async (t) => {
   const s = await setup(t);
@@ -155,7 +160,10 @@ test("explicit recovery after expiry rotates confirmation and preserves cancella
   s.sql.exec("UPDATE editorial_v2_subscriber SET expires_at=0");
   assert.equal((await s.request("/api/audience/subscribe", body)).status, 202);
   assert.equal(s.sent.length, 2);
-  assert.equal(s.sql.prepare("SELECT state FROM editorial_v2_subscriber").get().state, "unsubscribed");
+  assert.equal(
+    s.sql.prepare("SELECT state FROM editorial_v2_subscriber").get().state,
+    "unsubscribed",
+  );
 });
 
 test("consent transitions and three suppression tasks are atomic and replay safe", async (t) => {
@@ -185,7 +193,10 @@ test("consent transitions and three suppression tasks are atomic and replay safe
       ["resend", "pending"],
     ],
   );
-  assert.equal(s.sql.prepare("SELECT COUNT(*) AS n FROM editorial_v2_suppression_outbox").get().n, 3);
+  assert.equal(
+    s.sql.prepare("SELECT COUNT(*) AS n FROM editorial_v2_suppression_outbox").get().n,
+    3,
+  );
 });
 test("failed suppression outbox write rolls back unsubscribe and does not claim success", async (t) => {
   const s = await setup(t);
@@ -221,7 +232,10 @@ test("encrypted storage contains neither the address nor a plaintext history col
     identityKey: s.env.AUDIENCE_IDENTITY_KEY,
     encryptionKey: s.env.AUDIENCE_ENCRYPTION_KEY,
   });
-  assert.equal(await p.open({ id: row.subscriber_id, ciphertext: row.email_ciphertext }), body.email);
+  assert.equal(
+    await p.open({ id: row.subscriber_id, ciphertext: row.email_ciphertext }),
+    body.email,
+  );
   s.sql.exec("UPDATE editorial_v2_subscriber SET expires_at=0");
   assert.equal((await s.request("/api/audience/subscribe", body)).status, 202);
   const history = s.sql.prepare("SELECT * FROM editorial_v2_confirmation_history").get();
@@ -243,6 +257,8 @@ test("wrong keys, missing sentinel, and legacy data block capture", async (t) =>
   s.sql.exec("UPDATE editorial_v2_storage_guard SET email_ciphertext='v2:broken'");
   assert.equal((await createPrivateRuntime(s.env, s.http)).ready, false);
   const legacy = await setup(t);
-  legacy.sql.exec("INSERT INTO editorial_subscriber(email,state,confirm_hash,consent_version,source,created_at,expires_at) VALUES('legacy@example.test','pending','legacy-hash','v1','the-edit',1,2)");
+  legacy.sql.exec(
+    "INSERT INTO editorial_subscriber(email,state,confirm_hash,consent_version,source,created_at,expires_at) VALUES('legacy@example.test','pending','legacy-hash','v1','the-edit',1,2)",
+  );
   assert.equal((await createPrivateRuntime(legacy.env, legacy.http)).ready, false);
 });

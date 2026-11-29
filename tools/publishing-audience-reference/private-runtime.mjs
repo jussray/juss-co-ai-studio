@@ -79,12 +79,16 @@ async function verifiedPrivacy(env) {
   try {
     const legacy = await env.DB.prepare(
       "SELECT (SELECT COUNT(*) FROM editorial_subscriber)+(SELECT COUNT(*) FROM editorial_confirmation_history) AS n",
-    ).bind().all();
+    )
+      .bind()
+      .all();
     if (legacy.success !== true || legacy.results?.length !== 1 || legacy.results[0].n !== 0)
       return null;
     const check = await env.DB.prepare(
       "SELECT subscriber_id,email_ciphertext FROM editorial_v2_storage_guard WHERE singleton=1",
-    ).bind().all();
+    )
+      .bind()
+      .all();
     if (check.success !== true || check.results?.length !== 1) return null;
     const privacy = createSubscriberPrivacy(keys);
     const row = check.results[0];
