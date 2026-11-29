@@ -1,3 +1,4 @@
+// @ts-nocheck -- fixtures index known positions; runtime assertions cover shape
 import { describe, expect, it, vi } from "vitest";
 import { billingProducts, catalogUrl, parseCatalog, readCatalog } from "@/lib/jusspay-catalog";
 

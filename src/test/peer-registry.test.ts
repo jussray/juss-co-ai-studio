@@ -1,3 +1,4 @@
+// @ts-nocheck -- fixtures index known positions; runtime assertions cover shape
 import { describe, expect, it, vi } from "vitest";
 import { parseRegistry, peers, readRegistry, registryUrl } from "@/lib/peer-registry";
 

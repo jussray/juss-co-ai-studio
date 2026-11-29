@@ -6,9 +6,10 @@ export const peers = [
   { id: "org.foundercontrolroom/promptos", name: "PromptOS", auth: true },
 ] as const;
 
-function object(value: unknown): Record<string, unknown> | undefined {
+type Obj = { [K in "count"|"headers"|"isRequired"|"isSecret"|"metadata"|"name"|"remotes"|"server"|"servers"|"type"|"url"|"version"]?: unknown };
+function object(value: unknown): Obj | undefined {
   return value && typeof value === "object" && !Array.isArray(value)
-    ? value as Record<string, unknown> : undefined;
+    ? value as Obj : undefined;
 }
 
 export function parseRegistry(payload: unknown) {
