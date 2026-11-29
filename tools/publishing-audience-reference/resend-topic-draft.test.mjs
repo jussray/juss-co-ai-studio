@@ -5,7 +5,12 @@ import { draftRequest } from "./drafts.mjs";
 import { executeTopicBoundResendDraft } from "./resend-topic-draft.mjs";
 
 const uid = (n) => "00000000-0000-4000-8000-00000000000" + n;
-const config = { topicId: uid(1), templateId: uid(2), segmentId: uid(3), from: "editorial@jussco.company" };
+const config = {
+  topicId: uid(1),
+  templateId: uid(2),
+  segmentId: uid(3),
+  from: "editorial@jussco.company",
+};
 const edition = { title: "Synthetic editorial", html: "<p>Proof only.</p>" };
 const id = uid(4);
 const body = draftRequest("resend", edition, config).body;
@@ -42,7 +47,10 @@ async function fixture(responses) {
     assert.ok(responses.length);
     return Response.json(responses.shift());
   };
-  return { calls, input: { approvalId: "proof", edition, config, store, apiKey: "synthetic", http, now: 1 } };
+  return {
+    calls,
+    input: { approvalId: "proof", edition, config, store, apiKey: "synthetic", http, now: 1 },
+  };
 }
 test("duplicate preserves exact topic and segment; only the new draft is patched", async () => {
   const f = await fixture([
@@ -53,16 +61,25 @@ test("duplicate preserves exact topic and segment; only the new draft is patched
     { ...template, id, subject: body.subject, html: body.html },
   ]);
   assert.deepEqual(await executeTopicBoundResendDraft(f.input), { state: "draft", providerId: id });
-  assert.deepEqual(f.calls.map((c) => c.method), ["GET", "POST", "GET", "PATCH", "GET"]);
+  assert.deepEqual(
+    f.calls.map((c) => c.method),
+    ["GET", "POST", "GET", "PATCH", "GET"],
+  );
   assert.match(f.calls[1].url, /\/duplicate$/);
   assert.equal(f.calls[3].url, "https://api.resend.com/broadcasts/" + id);
   assert.deepEqual(JSON.parse(f.calls[3].body), { subject: body.subject, html: body.html });
 });
 test("different approved topic cannot claim the grant", async () => {
   const f = await fixture([]);
-  assert.equal((await executeTopicBoundResendDraft({
-    ...f.input, config: { ...config, topicId: uid(5) },
-  })).state, "blocked");
+  assert.equal(
+    (
+      await executeTopicBoundResendDraft({
+        ...f.input,
+        config: { ...config, topicId: uid(5) },
+      })
+    ).state,
+    "blocked",
+  );
   assert.equal(f.calls.length, 0);
 });
 test("mismatched source cannot be duplicated", async () => {

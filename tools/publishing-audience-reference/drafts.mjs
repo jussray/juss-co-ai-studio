@@ -51,7 +51,9 @@ export function draftRequest(provider, edition, config) {
       invalid();
     return {
       url: "https://api.resend.com/broadcasts",
-      ...(scoped ? { topicBinding: { topicId: config.topicId, templateId: config.templateId } } : {}),
+      ...(scoped
+        ? { topicBinding: { topicId: config.topicId, templateId: config.templateId } }
+        : {}),
       body: {
         segment_id: config.segmentId,
         from: `${brand} <${config.from}>`,

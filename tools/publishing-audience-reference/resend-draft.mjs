@@ -16,7 +16,8 @@ export async function executeResendDraft({
   now = Date.now(),
 }) {
   if (typeof apiKey !== "string" || !apiKey.trim()) return { state: "blocked" };
-  if (config?.topicId !== undefined || config?.templateId !== undefined) return { state: "blocked" };
+  if (config?.topicId !== undefined || config?.templateId !== undefined)
+    return { state: "blocked" };
   return executeApprovedDraft({
     approvalId,
     provider: "resend",
