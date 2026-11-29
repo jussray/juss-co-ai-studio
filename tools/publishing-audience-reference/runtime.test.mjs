@@ -17,10 +17,23 @@ function setup(t, live = "true", failFirst = false) {
   const DB = {
     prepare: (q) => ({
       bind: (...args) => ({
-        run: async () => ({
-          success: true,
-          meta: { changes: Number(sql.prepare(q).run(...args).changes) },
-        }),
+        all: async () => {
+          const before = sql.prepare("SELECT total_changes() AS n").get().n;
+          const results = sql.prepare(q).all(...args);
+          return {
+            success: true,
+            results,
+            meta: { changes: sql.prepare("SELECT total_changes() AS n").get().n - before },
+          };
+        },
+        run: async () => {
+          const before = sql.prepare("SELECT total_changes() AS n").get().n;
+          sql.prepare(q).run(...args);
+          return {
+            success: true,
+            meta: { changes: sql.prepare("SELECT total_changes() AS n").get().n - before },
+          };
+        },
       }),
     }),
   };
