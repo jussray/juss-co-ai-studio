@@ -2,6 +2,7 @@ import { handleAudience } from "./capture.mjs";
 import { createSubscriberPrivacy, privacyConfigured } from "./privacy.mjs";
 import { createRuntime as createLegacyRuntime } from "./runtime.mjs";
 import { verifySignupBot, sendResendConfirmation } from "./integrations.mjs";
+import { runSuppressionBatch } from "./suppression-batch.mjs";
 export const PRIVATE_SCHEMA = `CREATE TABLE IF NOT EXISTS editorial_v2_subscriber (
  subscriber_id TEXT PRIMARY KEY CHECK(length(subscriber_id)=64), email_ciphertext TEXT NOT NULL CHECK(email_ciphertext LIKE 'v2:%'), state TEXT NOT NULL CHECK(state IN ('pending','confirmed','unsubscribed')),
  confirm_hash TEXT UNIQUE NOT NULL, unsubscribe_hash TEXT UNIQUE,
@@ -194,6 +195,12 @@ export async function createPrivateRuntime(env, http = fetch) {
   };
 }
 export default {
+  async scheduled(_event, env) {
+    if (env.SUPPRESSION_LIVE !== "true") return;
+    const result = await runSuppressionBatch({ env, privacy: await verifiedPrivacy(env) });
+    if (result.state === "blocked" || result.needsReview > 0 || result.unconfigured > 0)
+      throw Error("editorial_suppression_requires_review");
+  },
   async fetch(request, env) {
     const deps = await createPrivateRuntime(env);
     const path = new URL(request.url).pathname;

@@ -27,3 +27,7 @@ Require exact-head CI, human founder release approval, verified public routing, 
 If readiness fails, disable capture immediately. Preserve v2 confirmation and cancellation routes, keys, records and suppression jobs. Never revert to an older runtime that cannot handle existing v2 cancellation links after any v2 signup. For a pre-capture rollback with verified zero v2 records, restore the last approved disabled version. No database deletion or reset.
 
 The public route proof is read-only and expects disabled capture; do not convert failures to success.
+
+## Suppression scheduling
+
+The encrypted Worker includes a bounded scheduled handler. SUPPRESSION_LIVE defaults to false; no cron is configured by this template. Enable only after verified canonical provider scope bindings, credentials, key sentinel, contact mappings and suppression readback are ready. Configure EDITORIAL_MAILCHIMP_LIST_ID, EDITORIAL_MAILCHIMP_SERVER, EDITORIAL_RESEND_TOPIC_ID and EDITORIAL_BEEHIIV_PUBLICATION_ID as server-owned scope bindings, and the corresponding provider credentials as secrets. The handler processes at most two mapped pending jobs per provider per invocation, never creates contacts, and leaves ambiguous claims in needs_review. A disabled capture flag must not be used to disable a separately authorized suppression schedule. Missing config or ambiguous outcomes require operator review; no retry of uncertain mutations.

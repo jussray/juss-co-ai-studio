@@ -8,6 +8,8 @@ test("release configuration uses encrypted entry point and both activation gates
   for (const env of [config, config.env.production]) {
     assert.equal(env.vars.CAPTURE_LIVE, "false");
     assert.equal(env.vars.PRIVATE_STORAGE_READY, "false");
+    assert.equal(env.vars.SUPPRESSION_LIVE, "false");
+    assert.equal(env.triggers, undefined);
     assert.equal(env.workers_dev, false);
     assert.equal(env.preview_urls, false);
     assert.equal(env.d1_databases[0].binding, "DB");
