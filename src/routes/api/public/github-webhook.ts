@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { normalizePush, verifyGithubSignature } from "@/lib/github-webhook";
+import { normalizePush } from "@/lib/github-webhook";
+import { authenticateGithubRequest } from "@/lib/webhook-request";
 import { buildDraft, editorialCheck } from "@/lib/sauce-guard";
 import { projects } from "@/lib/content";
 
@@ -7,13 +8,18 @@ export const Route = createFileRoute("/api/public/github-webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const body = await request.text();
-        if (body.length > 1_000_000) return new Response("Too large", { status: 413 });
         const secret = process.env["GITHUB_WEBHOOK_SECRET"] ?? "";
-        if (
-          !(await verifyGithubSignature(body, request.headers.get("x-hub-signature-256"), secret))
-        )
-          return new Response("Invalid signature", { status: 401 });
+        const authenticated = await authenticateGithubRequest(request, secret);
+        if (!authenticated.ok) {
+          const message =
+            authenticated.status === 413
+              ? "Too large"
+              : authenticated.status === 401
+                ? "Invalid signature"
+                : "Bad request body";
+          return new Response(message, { status: authenticated.status });
+        }
+        const { body } = authenticated;
         const delivery = request.headers.get("x-github-delivery") ?? "";
         const event = request.headers.get("x-github-event") ?? "";
         if (!/^[A-Za-z0-9-]{8,100}$/.test(delivery))
