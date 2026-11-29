@@ -145,3 +145,36 @@ test("explicit recovery after expiry rotates confirmation and preserves cancella
   assert.equal(s.sent.length, 2);
   assert.equal(s.sql.prepare("SELECT state FROM editorial_subscriber").get().state, "unsubscribed");
 });
+
+test("consent transitions and three suppression tasks are atomic and replay safe", async (t) => {
+  const s = setup(t);
+  const body = { email: "reader@example.test", consent: true, botToken: "ok" };
+  assert.equal((await s.request("/api/audience/subscribe", body)).status, 202);
+  const confirm = s.sent[0].text.match(/confirm-editorial\.html#token=([a-f0-9]{64})/)[1];
+  const cancel = s.sent[0].text.match(/unsubscribe-editorial\.html#token=([a-f0-9]{64})/)[1];
+  assert.equal((await s.request("/api/audience/confirm", { token: confirm })).status, 200);
+  assert.equal((await s.request("/api/audience/unsubscribe", { token: cancel })).status, 200);
+  assert.equal((await s.request("/api/audience/unsubscribe", { token: cancel })).status, 400);
+  assert.deepEqual(
+    s.sql.prepare("SELECT event FROM editorial_consent_event ORDER BY rowid").all().map((r) => r.event),
+    ["requested", "confirmed", "suppressed"],
+  );
+  assert.deepEqual(
+    s.sql.prepare("SELECT provider,state FROM editorial_suppression_outbox ORDER BY provider").all().map((r) => [r.provider, r.state]),
+    [["beehiiv", "pending"], ["mailchimp", "pending"], ["resend", "pending"]],
+  );
+  assert.equal(s.sql.prepare("SELECT COUNT(*) AS n FROM editorial_suppression_outbox").get().n, 3);
+});
+test("failed suppression outbox write rolls back unsubscribe and does not claim success", async (t) => {
+  const s = setup(t);
+  await s.request("/api/audience/subscribe", {
+    email: "reader@example.test",
+    consent: true,
+    botToken: "ok",
+  });
+  const cancel = s.sent[0].text.match(/unsubscribe-editorial\.html#token=([a-f0-9]{64})/)[1];
+  s.sql.exec("CREATE TRIGGER fail_outbox BEFORE INSERT ON editorial_suppression_outbox BEGIN SELECT RAISE(ABORT,'synthetic failure'); END");
+  assert.equal((await s.request("/api/audience/unsubscribe", { token: cancel })).status, 503);
+  assert.equal(s.sql.prepare("SELECT state FROM editorial_subscriber").get().state, "pending");
+  assert.equal(s.sql.prepare("SELECT COUNT(*) AS n FROM editorial_consent_event WHERE event='suppressed'").get().n, 0);
+});
