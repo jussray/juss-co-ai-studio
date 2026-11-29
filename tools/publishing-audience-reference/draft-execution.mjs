@@ -27,7 +27,10 @@ export async function draftDigest(provider, edition, config) {
 
 export function createDraftStore(db) {
   async function one(sql, ...args) {
-    const result = await db.prepare(sql).bind(...args).all();
+    const result = await db
+      .prepare(sql)
+      .bind(...args)
+      .all();
     if (
       result.success !== true ||
       !Array.isArray(result.results) ||
@@ -88,7 +91,8 @@ export async function executeApprovedDraft({
   try {
     receipt = await create(request);
     if (receipt?.state !== "draft" || !validId(receipt.id)) throw Error("unverified_draft");
-    if (!(await store.settle(approvalId, "draft", receipt.id))) throw Error("unverified_settlement");
+    if (!(await store.settle(approvalId, "draft", receipt.id)))
+      throw Error("unverified_settlement");
     return { state: "draft", providerId: receipt.id };
   } catch {
     // A failed settlement must not reopen the claim. Reconciliation is manual.

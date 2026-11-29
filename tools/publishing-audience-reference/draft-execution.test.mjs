@@ -28,9 +28,11 @@ async function setup(t) {
   };
   const store = createDraftStore(db);
   const digest = await draftDigest("resend", edition, config);
-  sql.prepare(
-    "INSERT INTO editorial_draft_approval(id,digest,provider,expires_at,state) VALUES (?,?,?,?,?)",
-  ).run("approval-1", digest, "resend", now + 100, "approved");
+  sql
+    .prepare(
+      "INSERT INTO editorial_draft_approval(id,digest,provider,expires_at,state) VALUES (?,?,?,?,?)",
+    )
+    .run("approval-1", digest, "resend", now + 100, "approved");
   const input = { approvalId: "approval-1", provider: "resend", edition, config, store, now };
   const calls = [];
   const create = async (request) => {
@@ -46,10 +48,7 @@ test("one exact approval permits only one draft execution", async (t) => {
     executeApprovedDraft({ ...s.input, create: s.create }),
     executeApprovedDraft({ ...s.input, create: s.create }),
   ]);
-  assert.deepEqual(
-    results.map((r) => r.state).sort(),
-    ["blocked", "draft"],
-  );
+  assert.deepEqual(results.map((r) => r.state).sort(), ["blocked", "draft"]);
   assert.equal(s.calls.length, 1);
   assert.equal(s.calls[0].body.send, false);
   assert.equal(s.sql.prepare("SELECT state FROM editorial_draft_approval").get().state, "draft");
