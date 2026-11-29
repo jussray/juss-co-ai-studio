@@ -12,7 +12,10 @@ export const SUPPRESSION_SCHEMA = `CREATE TABLE IF NOT EXISTS editorial_v2_provi
 );`;
 
 async function rows(db, sql, ...args) {
-  const result = await db.prepare(sql).bind(...args).all();
+  const result = await db
+    .prepare(sql)
+    .bind(...args)
+    .all();
   if (result.success !== true || !Array.isArray(result.results) || result.results.length > 1)
     throw Error("unverified_suppression_result");
   return result.results;
