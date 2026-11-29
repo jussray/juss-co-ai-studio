@@ -10,7 +10,7 @@ const post = (path, body) =>
     headers: { origin, "content-type": "application/json" },
     body: JSON.stringify(body),
   });
-function setup(t, live = "true") {
+function setup(t, live = "true", failFirst = false) {
   const sql = new DatabaseSync(":memory:");
   sql.exec(SCHEMA);
   t.after(() => sql.close());
@@ -41,6 +41,7 @@ function setup(t, live = "true") {
         action: "editorial_signup",
       });
     sent.push(JSON.parse(init.body));
+    if (failFirst && sent.length === 1) throw Error("ambiguous");
     return Response.json({ id: "synthetic-receipt" });
   };
   const deps = createRuntime(env, http);
@@ -102,4 +103,32 @@ test("expired confirmation cannot activate subscriber", async (t) => {
   s.sql.exec("UPDATE editorial_subscriber SET expires_at=0");
   assert.equal((await s.request("/api/audience/confirm", { token })).status, 400);
   assert.equal(s.sql.prepare("SELECT state FROM editorial_subscriber").get().state, "pending");
+});
+test("explicit recovery after expiry rotates confirmation and preserves cancellation", async (t) => {
+  const s = setup(t, "true", true);
+  const body = { email: "reader@example.test", consent: true, botToken: "ok" };
+  assert.equal((await s.request("/api/audience/subscribe", body)).status, 503);
+  const old = s.sent[0].text.match(/confirm-editorial\.html#token=([a-f0-9]{64})/)[1];
+  const cancel = s.sent[0].text.match(/unsubscribe-editorial\.html#token=([a-f0-9]{64})/)[1];
+  assert.equal((await s.request("/api/audience/subscribe", body)).status, 202);
+  assert.equal(s.sent.length, 1);
+  s.sql.exec("UPDATE editorial_subscriber SET expires_at=0");
+  const results = await Promise.all([
+    s.request("/api/audience/subscribe", body),
+    s.request("/api/audience/subscribe", body),
+  ]);
+  assert.deepEqual(
+    results.map((r) => r.status),
+    [202, 202],
+  );
+  assert.equal(s.sent.length, 2);
+  const fresh = s.sent[1].text.match(/confirm-editorial\.html#token=([a-f0-9]{64})/)[1];
+  assert.notEqual(old, fresh);
+  assert.equal((await s.request("/api/audience/confirm", { token: old })).status, 400);
+  assert.equal((await s.request("/api/audience/confirm", { token: fresh })).status, 200);
+  assert.equal((await s.request("/api/audience/unsubscribe", { token: cancel })).status, 200);
+  s.sql.exec("UPDATE editorial_subscriber SET expires_at=0");
+  assert.equal((await s.request("/api/audience/subscribe", body)).status, 202);
+  assert.equal(s.sent.length, 2);
+  assert.equal(s.sql.prepare("SELECT state FROM editorial_subscriber").get().state, "unsubscribed");
 });
