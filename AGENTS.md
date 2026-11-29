@@ -34,3 +34,4 @@ use the editor.
 - Keep public project facts and editorial content in a browser-safe content module; fetch only allowlisted public repository data through server functions, so connector secrets and private founder data never reach visitors.
 - Keep AI calls server-side; advisory perspectives and unpublished drafts are separate from original project runtimes, so the UI cannot imply deployment or execution proof.
 - Do not collect newsletter addresses until the selected provider is connected and consent can be fulfilled, so disabled signups never imply successful subscriptions.
+- GitHub webhooks are verified by HMAC, claimed once per X-GitHub-Delivery before any side effect, and only create Ghost drafts after the sauce-guard check; commit messages never leave normalization, so retries and internals cannot leak or duplicate.
