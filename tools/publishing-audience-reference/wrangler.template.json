@@ -1,0 +1,44 @@
+{
+  "name": "jussco-audience-staging",
+  "main": "runtime.mjs",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "CAPTURE_LIVE": "false",
+    "RELEASE_SHA": "REPLACE_WITH_APPROVED_COMMIT_SHA"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jussco-audience-proof",
+      "database_id": "REPLACE_WITH_STAGING_D1_UUID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "env": {
+    "production": {
+      "name": "jussco-audience",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        {
+          "pattern": "www.jussco.company/api/audience/*",
+          "zone_name": "jussco.company"
+        }
+      ],
+      "vars": {
+        "CAPTURE_LIVE": "false",
+        "RELEASE_SHA": "REPLACE_WITH_APPROVED_COMMIT_SHA"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "jussco-audience",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_UUID",
+          "migrations_dir": "migrations"
+        }
+      ]
+    }
+  }
+}
