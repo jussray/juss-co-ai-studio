@@ -4,8 +4,17 @@ import { normalizePush, verifyGithubSignature } from "@/lib/github-webhook";
 import { projects } from "@/lib/content";
 
 const sha = "b".repeat(40);
-const push = (over: object = {}) => ({ ref: "refs/heads/main", repository: { name: "promptos", private: false, owner: { login: "Jussray" }, default_branch: "main" },
-  commits: [{ id: sha, timestamp: "2026-11-28T00:00:00Z", message: "add secret endpoint" }], ...over });
+const push = (over: object = {}) => ({
+  ref: "refs/heads/main",
+  repository: {
+    name: "promptos",
+    private: false,
+    owner: { login: "Jussray" },
+    default_branch: "main",
+  },
+  commits: [{ id: sha, timestamp: "2026-11-28T00:00:00Z", message: "add secret endpoint" }],
+  ...over,
+});
 
 describe("sauce guard", () => {
   it("passes reader-first drafts for all four repos", () => {
@@ -13,21 +22,55 @@ describe("sauce guard", () => {
       expect(editorialCheck(buildDraft(p, 3, "2026-11-28T00:00:00Z").text).decision).toBe("passed");
   });
   it("withholds internal details and unverified claims", () => {
-    expect(editorialCheck("You get our system prompt and API key").reasons).toContain("internal_detail");
-    expect(editorialCheck("You will love it, launched with revenue").reasons).toContain("unverified_claim");
+    expect(editorialCheck("You get our system prompt and API key").reasons).toContain(
+      "internal_detail",
+    );
+    expect(editorialCheck("You will love it, launched with revenue").reasons).toContain(
+      "unverified_claim",
+    );
   });
   it("drops commit messages when normalizing", () => {
     const r = normalizePush(push());
     expect(r.ok && JSON.stringify(r.updates)).not.toMatch(/secret/);
   });
   it("rejects non-allowlisted, private, or non-default-branch pushes", () => {
-    expect(normalizePush(push({ repository: { name: "other", private: false, owner: { login: "Jussray" }, default_branch: "main" } })).ok).toBe(false);
-    expect(normalizePush(push({ repository: { name: "promptos", private: true, owner: { login: "Jussray" }, default_branch: "main" } })).ok).toBe(false);
+    expect(
+      normalizePush(
+        push({
+          repository: {
+            name: "other",
+            private: false,
+            owner: { login: "Jussray" },
+            default_branch: "main",
+          },
+        }),
+      ).ok,
+    ).toBe(false);
+    expect(
+      normalizePush(
+        push({
+          repository: {
+            name: "promptos",
+            private: true,
+            owner: { login: "Jussray" },
+            default_branch: "main",
+          },
+        }),
+      ).ok,
+    ).toBe(false);
     expect(normalizePush(push({ ref: "refs/heads/dev" })).ok).toBe(false);
   });
   it("verifies GitHub signatures", async () => {
     // Known vector from GitHub docs
-    expect(await verifyGithubSignature("Hello, World!", "sha256=757107ea0eb2509fc211221cce984b8a37570b6d7586c22c46f4379c8b043e17", "It's a Secret to Everybody")).toBe(true);
-    expect(await verifyGithubSignature("Hello, World!", "sha256=00", "It's a Secret to Everybody")).toBe(false);
+    expect(
+      await verifyGithubSignature(
+        "Hello, World!",
+        "sha256=757107ea0eb2509fc211221cce984b8a37570b6d7586c22c46f4379c8b043e17",
+        "It's a Secret to Everybody",
+      ),
+    ).toBe(true);
+    expect(
+      await verifyGithubSignature("Hello, World!", "sha256=00", "It's a Secret to Everybody"),
+    ).toBe(false);
   });
 });

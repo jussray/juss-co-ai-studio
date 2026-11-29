@@ -15,7 +15,12 @@ export function runStudioDemo(mode: string, raw: string) {
       break;
     case "sol":
       if (!scenarios.some((s) => s === input)) throw new Error("Choose a synthetic scenario.");
-      output = input === "healthy" ? "Route A eligible; Route B available as fallback." : input === "primary-down" ? "Route A unavailable; Route B eligible in this synthetic example." : "No eligible route. Stop and request recovery evidence.";
+      output =
+        input === "healthy"
+          ? "Route A eligible; Route B available as fallback."
+          : input === "primary-down"
+            ? "Route A unavailable; Route B eligible in this synthetic example."
+            : "No eligible route. Stop and request recovery evidence.";
       break;
     default:
       throw new Error("Unknown demonstration.");
@@ -26,7 +31,21 @@ export const goals = ["new-build", "integration", "repair"] as const;
 export const evidenceLevels = ["unknown", "source", "runtime"] as const;
 export const stages = ["planning", "prototype", "production"] as const;
 export function buildDiagnostic(goal: string, evidence: string, stage: string) {
-  if (!goals.some((v) => v === goal) || !evidenceLevels.some((v) => v === evidence) || !stages.some((v) => v === stage)) throw new Error("Choose valid diagnostic options.");
-  const nextStep = evidence === "unknown" ? "Document scope and gather current evidence." : evidence === "source" ? "Verify the exact source behavior in a controlled runtime." : "Review runtime evidence, authority, security, and acceptance criteria.";
-  return { status: "draft" as const, nextStep, summary: `Goal: ${goal}\nStage: ${stage}\nEvidence: ${evidence} (self-reported)\nNext step: ${nextStep}\nNo request has been submitted.` };
+  if (
+    !goals.some((v) => v === goal) ||
+    !evidenceLevels.some((v) => v === evidence) ||
+    !stages.some((v) => v === stage)
+  )
+    throw new Error("Choose valid diagnostic options.");
+  const nextStep =
+    evidence === "unknown"
+      ? "Document scope and gather current evidence."
+      : evidence === "source"
+        ? "Verify the exact source behavior in a controlled runtime."
+        : "Review runtime evidence, authority, security, and acceptance criteria.";
+  return {
+    status: "draft" as const,
+    nextStep,
+    summary: `Goal: ${goal}\nStage: ${stage}\nEvidence: ${evidence} (self-reported)\nNext step: ${nextStep}\nNo request has been submitted.`,
+  };
 }

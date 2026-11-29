@@ -6,16 +6,35 @@ export const peers = [
   { id: "org.foundercontrolroom/promptos", name: "PromptOS", auth: true },
 ] as const;
 
-type Obj = { [K in "count"|"headers"|"isRequired"|"isSecret"|"metadata"|"name"|"remotes"|"server"|"servers"|"type"|"url"|"version"]?: unknown };
+type Obj = {
+  [
+    K in
+      | "count"
+      | "headers"
+      | "isRequired"
+      | "isSecret"
+      | "metadata"
+      | "name"
+      | "remotes"
+      | "server"
+      | "servers"
+      | "type"
+      | "url"
+      | "version"
+  ]?: unknown;
+};
 function object(value: unknown): Obj | undefined {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? value as Obj : undefined;
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Obj) : undefined;
 }
 
 export function parseRegistry(payload: unknown) {
   const root = object(payload);
   const entries = root?.servers;
-  if (!Array.isArray(entries) || entries.length !== peers.length || object(root?.metadata)?.count !== peers.length)
+  if (
+    !Array.isArray(entries) ||
+    entries.length !== peers.length ||
+    object(root?.metadata)?.count !== peers.length
+  )
     return null;
   const names = new Set<string>();
   for (const entry of entries) {
@@ -29,13 +48,23 @@ export function parseRegistry(payload: unknown) {
     const expected = peer.id.endsWith("/chief")
       ? "https://chief-ai.mcgill-raylene.workers.dev/mcp"
       : "https://api.foundercontrolroom.org/mcp/portfolio/" +
-        (peer.id.endsWith("/fcr") ? "founder-control-room" : peer.id.endsWith("/sol") ? "solcontinuity" : "promptos");
+        (peer.id.endsWith("/fcr")
+          ? "founder-control-room"
+          : peer.id.endsWith("/sol")
+            ? "solcontinuity"
+            : "promptos");
     if (remote.url !== expected) return null;
     if (peer.auth) {
       if (!Array.isArray(remote.headers) || remote.headers.length !== 1) return null;
       const header = object(remote.headers[0]);
-      if (header?.name !== "Authorization" || header.isRequired !== true || header.isSecret !== true ||
-          "value" in header || "default" in header) return null;
+      if (
+        header?.name !== "Authorization" ||
+        header.isRequired !== true ||
+        header.isSecret !== true ||
+        "value" in header ||
+        "default" in header
+      )
+        return null;
     } else if (remote.headers !== undefined) return null;
     names.add(peer.id);
   }
@@ -44,7 +73,11 @@ export function parseRegistry(payload: unknown) {
 }
 
 export async function readRegistry(request: typeof fetch = fetch) {
-  const unavailable = { state: "unavailable" as const, observedAt: null, peers: [] as {name: string; auth: boolean}[] };
+  const unavailable = {
+    state: "unavailable" as const,
+    observedAt: null,
+    peers: [] as { name: string; auth: boolean }[],
+  };
   try {
     const response = await request(registryUrl, {
       headers: { Accept: "application/json" },
@@ -76,7 +109,13 @@ export async function readRegistry(request: typeof fetch = fetch) {
       reader.releaseLock();
     }
     const checked = parseRegistry(JSON.parse(raw));
-    return checked ? { state: "metadata-observed" as const, observedAt: new Date().toISOString(), peers: checked } : unavailable;
+    return checked
+      ? {
+          state: "metadata-observed" as const,
+          observedAt: new Date().toISOString(),
+          peers: checked,
+        }
+      : unavailable;
   } catch {
     return unavailable;
   }

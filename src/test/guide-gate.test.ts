@@ -16,7 +16,8 @@ describe("AI guide deployment interlock", () => {
   it("does not invoke the gateway when configuration is missing", async () => {
     const work = vi.fn(async () => ({ text: "reply", error: null }));
     expect(await withGuideApproval(undefined, work)).toEqual({
-      text: null, error: "The AI guide is paused. Local examples remain available.",
+      text: null,
+      error: "The AI guide is paused. Local examples remain available.",
     });
     expect(work).not.toHaveBeenCalled();
   });

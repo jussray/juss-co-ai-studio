@@ -5,7 +5,11 @@ export async function createGhostDraft(title: string, html: string) {
   if (!lovable || !ghost) return { ok: false as const, reason: "ghost_not_connected" };
   const res = await fetch("https://connector-gateway.lovable.dev/ghost/posts/?source=html", {
     method: "POST",
-    headers: { Authorization: `Bearer ${lovable}`, "X-Connection-Api-Key": ghost, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${lovable}`,
+      "X-Connection-Api-Key": ghost,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify({ posts: [{ title, html, status: "draft", tags: ["Build notes"] }] }),
     signal: AbortSignal.timeout(10000),
   });

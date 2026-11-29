@@ -27,7 +27,10 @@ export const getProjects = createServerFn({ method: "GET" }).handler(async () =>
   try {
     const result: z.infer<typeof repoSchema>[] = [];
     for (let page = 1; page <= 10; page++) {
-      const batch = z.array(repoSchema).max(100).parse(await github(`/users/Jussray/repos?per_page=100&sort=updated&page=${page}`));
+      const batch = z
+        .array(repoSchema)
+        .max(100)
+        .parse(await github(`/users/Jussray/repos?per_page=100&sort=updated&page=${page}`));
       result.push(...batch);
       if (batch.length < 100 || selectPublicPortfolio(result).length === projects.length) break;
       if (page === 10) throw new Error("Public repository listing incomplete");

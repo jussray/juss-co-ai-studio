@@ -37,10 +37,14 @@ function Builds() {
         <section className="section">
           <h2 className="section-title">The public source trail.</h2>
           <p className="intro-copy">
-            Current repository facts from GitHub. Open issue and pull-request counts describe the work queue, not a completion percentage. Code activity and product readiness are different things.
+            Current repository facts from GitHub. Open issue and pull-request counts describe the
+            work queue, not a completion percentage. Code activity and product readiness are
+            different things.
           </p>
           {data.observedAt && (
-            <p className="text-xs text-muted-foreground mt-3">Source checked: {data.observedAt} (UTC). Activity is not milestone completion.</p>
+            <p className="text-xs text-muted-foreground mt-3">
+              Source checked: {data.observedAt} (UTC). Activity is not milestone completion.
+            </p>
           )}
           {data.error ? (
             <p className="error-note">{data.error} You can still open the repositories below.</p>
@@ -58,7 +62,8 @@ function Builds() {
                 <div>
                   <p>{projects.find((p) => p.repo === r.name)?.name}</p>
                   <span>
-                    {r.language ?? "Language not listed"} · {r.stargazers_count} stars · {r.open_issues_count} open issues and pull requests
+                    {r.language ?? "Language not listed"} · {r.stargazers_count} stars ·{" "}
+                    {r.open_issues_count} open issues and pull requests
                   </span>
                 </div>
                 <span>

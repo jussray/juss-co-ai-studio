@@ -10,22 +10,33 @@ export const Route = createFileRoute("/api/public/github-webhook")({
         const body = await request.text();
         if (body.length > 1_000_000) return new Response("Too large", { status: 413 });
         const secret = process.env["GITHUB_WEBHOOK_SECRET"] ?? "";
-        if (!(await verifyGithubSignature(body, request.headers.get("x-hub-signature-256"), secret)))
+        if (
+          !(await verifyGithubSignature(body, request.headers.get("x-hub-signature-256"), secret))
+        )
           return new Response("Invalid signature", { status: 401 });
         const delivery = request.headers.get("x-github-delivery") ?? "";
         const event = request.headers.get("x-github-event") ?? "";
-        if (!/^[A-Za-z0-9-]{8,100}$/.test(delivery)) return new Response("Missing delivery", { status: 400 });
+        if (!/^[A-Za-z0-9-]{8,100}$/.test(delivery))
+          return new Response("Missing delivery", { status: 400 });
         if (event === "ping") return Response.json({ ok: true });
         if (event !== "push") return Response.json({ ignored: event });
 
         let payload: unknown;
-        try { payload = JSON.parse(body); } catch { return new Response("Bad JSON", { status: 400 }); }
+        try {
+          payload = JSON.parse(body);
+        } catch {
+          return new Response("Bad JSON", { status: 400 });
+        }
         const normalized = normalizePush(payload);
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
         // Idempotency: first writer wins; retries of the same delivery stop here.
-        const { data: claimed, error } = await supabaseAdmin.from("webhook_deliveries")
-          .upsert({ delivery_id: delivery, event, repo: normalized.ok ? normalized.repo : null }, { onConflict: "delivery_id", ignoreDuplicates: true })
+        const { data: claimed, error } = await supabaseAdmin
+          .from("webhook_deliveries")
+          .upsert(
+            { delivery_id: delivery, event, repo: normalized.ok ? normalized.repo : null },
+            { onConflict: "delivery_id", ignoreDuplicates: true },
+          )
           .select("delivery_id");
         if (error) return new Response("Storage unavailable", { status: 503 });
         if (!claimed?.length) return Response.json({ duplicate: true });
@@ -43,8 +54,12 @@ export const Route = createFileRoute("/api/public/github-webhook")({
           if (!result.ok) reasons.push(result.reason);
         }
         await supabaseAdmin.from("editorial_audit").insert({
-          delivery_id: delivery, repo: normalized.repo, commit_count: normalized.updates.length,
-          decision: check.decision, reasons, ghost_draft_created: created,
+          delivery_id: delivery,
+          repo: normalized.repo,
+          commit_count: normalized.updates.length,
+          decision: check.decision,
+          reasons,
+          ghost_draft_created: created,
         });
         return Response.json({ decision: check.decision, draft_created: created });
       },

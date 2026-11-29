@@ -24,9 +24,13 @@ export function parseCatalog(value: unknown): Offer[] | null {
     if (!product || offers.has(product.id)) return null;
     if (typeof entry.offerConfigured !== "boolean" || entry.providerAvailabilityVerified !== false)
       return null;
-    if (entry.purchaseStatus !== "unavailable" && entry.purchaseStatus !== "requires_provider_validation")
+    if (
+      entry.purchaseStatus !== "unavailable" &&
+      entry.purchaseStatus !== "requires_provider_validation"
+    )
       return null;
-    if (entry.purchaseStatus === "requires_provider_validation" && !entry.offerConfigured) return null;
+    if (entry.purchaseStatus === "requires_provider_validation" && !entry.offerConfigured)
+      return null;
     offers.set(product.id, {
       ...product,
       offerConfigured: entry.offerConfigured,
@@ -37,7 +41,11 @@ export function parseCatalog(value: unknown): Offer[] | null {
   return billingProducts.map((p) => offers.get(p.id)!);
 }
 
-const unavailable = () => ({ state: "unavailable" as const, observedAt: null, offers: [] as Offer[] });
+const unavailable = () => ({
+  state: "unavailable" as const,
+  observedAt: null,
+  offers: [] as Offer[],
+});
 
 export async function readCatalog(request: typeof fetch = fetch) {
   try {
@@ -72,7 +80,9 @@ export async function readCatalog(request: typeof fetch = fetch) {
       reader.releaseLock();
     }
     const offers = parseCatalog(JSON.parse(raw));
-    return offers ? { state: "catalog-observed" as const, observedAt: new Date().toISOString(), offers } : unavailable();
+    return offers
+      ? { state: "catalog-observed" as const, observedAt: new Date().toISOString(), offers }
+      : unavailable();
   } catch {
     return unavailable();
   }
