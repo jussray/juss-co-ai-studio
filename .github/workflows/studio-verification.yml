@@ -45,3 +45,50 @@ jobs:
         run: bun run build
       - name: Lint
         run: bun run lint
+
+      # Temporary PR #15 diagnostic. No repository writes or validation bypass.
+      - name: Generate exact formatting patch for review
+        if: ${{ failure() && github.event_name == 'pull_request' && github.event.pull_request.number == 15 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            'src/components/billing-catalog-panel.tsx'
+            'src/components/editorial-audit-panel.tsx'
+            'src/components/editorial-desk.tsx'
+            'src/components/peer-registry-panel.tsx'
+            'src/components/studio-playground.tsx'
+            'src/lib/ai.functions.ts'
+            'src/lib/audit.functions.ts'
+            'src/lib/content.ts'
+            'src/lib/editorial.functions.ts'
+            'src/lib/editorial.ts'
+            'src/lib/ghost.server.ts'
+            'src/lib/github-webhook.ts'
+            'src/lib/github.functions.ts'
+            'src/lib/jusspay-catalog.functions.ts'
+            'src/lib/jusspay-catalog.ts'
+            'src/lib/peer-registry.functions.ts'
+            'src/lib/peer-registry.ts'
+            'src/lib/portfolio.ts'
+            'src/lib/public-releases.ts'
+            'src/lib/public-telemetry.ts'
+            'src/lib/sauce-guard.ts'
+            'src/lib/studio-demo.ts'
+            'src/routes/api/public/github-webhook.ts'
+            'src/routes/projects.$slug.tsx'
+            'src/routes/projects.index.tsx'
+            'src/test/content.test.ts'
+            'src/test/editorial.test.ts'
+            'src/test/guide-gate.test.ts'
+            'src/test/jusspay-catalog.test.ts'
+            'src/test/peer-registry.test.ts'
+            'src/test/public-releases.test.ts'
+            'src/test/public-telemetry.test.ts'
+            'src/test/sauce-guard.test.ts'
+          )
+          trap 'git restore --worktree -- "${files[@]}"' EXIT
+          bun x --no-install prettier --write "${files[@]}"
+          printf 'STUDIO_FORMAT_PATCH_BEGIN\n'
+          git diff --no-ext-diff --no-color --full-index --unified=0 -- "${files[@]}"
+          printf 'STUDIO_FORMAT_PATCH_END\n'
