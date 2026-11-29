@@ -14,7 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      editorial_audit: {
+        Row: {
+          commit_count: number
+          created_at: string
+          decision: string
+          delivery_id: string
+          ghost_draft_created: boolean
+          id: string
+          reasons: string[]
+          repo: string
+        }
+        Insert: {
+          commit_count?: number
+          created_at?: string
+          decision: string
+          delivery_id: string
+          ghost_draft_created?: boolean
+          id?: string
+          reasons?: string[]
+          repo: string
+        }
+        Update: {
+          commit_count?: number
+          created_at?: string
+          decision?: string
+          delivery_id?: string
+          ghost_draft_created?: boolean
+          id?: string
+          reasons?: string[]
+          repo?: string
+        }
+        Relationships: []
+      }
+      webhook_deliveries: {
+        Row: {
+          delivery_id: string
+          event: string
+          received_at: string
+          repo: string | null
+        }
+        Insert: {
+          delivery_id: string
+          event: string
+          received_at?: string
+          repo?: string | null
+        }
+        Update: {
+          delivery_id?: string
+          event?: string
+          received_at?: string
+          repo?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

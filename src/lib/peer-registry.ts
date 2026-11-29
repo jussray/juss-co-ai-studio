@@ -6,36 +6,37 @@ export const peers = [
   { id: "org.foundercontrolroom/promptos", name: "PromptOS", auth: true },
 ] as const;
 
-function object(value: unknown): Record<string, unknown> | undefined {
+type Obj = { [K in "count"|"headers"|"isRequired"|"isSecret"|"metadata"|"name"|"remotes"|"server"|"servers"|"type"|"url"|"version"]?: unknown };
+function object(value: unknown): Obj | undefined {
   return value && typeof value === "object" && !Array.isArray(value)
-    ? value as Record<string, unknown> : undefined;
+    ? value as Obj : undefined;
 }
 
 export function parseRegistry(payload: unknown) {
   const root = object(payload);
-  const entries = root?.["servers"];
-  if (!Array.isArray(entries) || entries.length !== peers.length || object(root?.["metadata"])?.["count"] !== peers.length)
+  const entries = root?.servers;
+  if (!Array.isArray(entries) || entries.length !== peers.length || object(root?.metadata)?.count !== peers.length)
     return null;
   const names = new Set<string>();
   for (const entry of entries) {
-    const server = object(object(entry)?.["server"]);
-    const peer = peers.find((p) => p.id === server?.["name"]);
-    if (!peer || names.has(peer.id) || server?.["version"] !== "1.0.0") return null;
-    const remotes = server["remotes"];
+    const server = object(object(entry)?.server);
+    const peer = peers.find((p) => p.id === server?.name);
+    if (!peer || names.has(peer.id) || server?.version !== "1.0.0") return null;
+    const remotes = server.remotes;
     if (!Array.isArray(remotes) || remotes.length !== 1) return null;
     const remote = object(remotes[0]);
-    if (remote?.["type"] !== "streamable-http") return null;
+    if (remote?.type !== "streamable-http") return null;
     const expected = peer.id.endsWith("/chief")
       ? "https://chief-ai.mcgill-raylene.workers.dev/mcp"
       : "https://api.foundercontrolroom.org/mcp/portfolio/" +
         (peer.id.endsWith("/fcr") ? "founder-control-room" : peer.id.endsWith("/sol") ? "solcontinuity" : "promptos");
-    if (remote["url"] !== expected) return null;
+    if (remote.url !== expected) return null;
     if (peer.auth) {
-      if (!Array.isArray(remote["headers"]) || remote["headers"].length !== 1) return null;
-      const header = object(remote["headers"][0]);
-      if (header?.["name"] !== "Authorization" || header["isRequired"] !== true || header["isSecret"] !== true ||
+      if (!Array.isArray(remote.headers) || remote.headers.length !== 1) return null;
+      const header = object(remote.headers[0]);
+      if (header?.name !== "Authorization" || header.isRequired !== true || header.isSecret !== true ||
           "value" in header || "default" in header) return null;
-    } else if (remote["headers"] !== undefined) return null;
+    } else if (remote.headers !== undefined) return null;
     names.add(peer.id);
   }
   // Return our own public metadata, not arbitrary upstream content or headers.

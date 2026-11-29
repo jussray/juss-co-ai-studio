@@ -26,7 +26,7 @@ describe("Public peer registry boundary", () => {
   });
   it("rejects credential values rather than forwarding them", () => {
     const input = fixture();
-    const header = input.servers[0]!.server.remotes[0]!.headers![0];
+    const header = input.servers[0]!.server.remotes[0]!.headers![0]!;
     Object.assign(header, { value: "synthetic-secret" });
     expect(parseRegistry(input)).toBeNull();
   });

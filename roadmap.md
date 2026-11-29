@@ -6,4 +6,5 @@
 - [x] Verify desktop/mobile and central user flows.
 - [ ] Beehiiv newsletter subscriptions — blocked: connection was skipped.
 - [ ] Execute original FCR, SOL, Chief, PromptOS runtimes — blocked: authenticated runtime endpoints and deployment access are not provided; source activity does not prove runtime health.
-- [ ] Automatic AI posts from GitHub — blocked: not published; needs a live signed GitHub event receiver, durable job controls, and owner-only draft review. On-demand advisory drafting is available.
+- [x] Signed GitHub webhook → editorial check → Ghost draft (manual publish), idempotent by delivery ID, audit in /lab.
+- [ ] Activate webhook — blocked: GITHUB_WEBHOOK_SECRET, Ghost connection, and app publish needed.

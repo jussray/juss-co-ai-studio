@@ -1,0 +1,17 @@
+/** Creates Ghost drafts only. Never publishes or emails. */
+export async function createGhostDraft(title: string, html: string) {
+  const lovable = process.env["LOVABLE_API_KEY"];
+  const ghost = process.env["GHOST_API_KEY"];
+  if (!lovable || !ghost) return { ok: false as const, reason: "ghost_not_connected" };
+  const res = await fetch("https://connector-gateway.lovable.dev/ghost/posts/?source=html", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${lovable}`, "X-Connection-Api-Key": ghost, "Content-Type": "application/json" },
+    body: JSON.stringify({ posts: [{ title, html, status: "draft", tags: ["Build notes"] }] }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) {
+    console.error(`Ghost draft failed [${res.status}]: ${await res.text()}`);
+    return { ok: false as const, reason: `ghost_error_${res.status}` };
+  }
+  return { ok: true as const };
+}
