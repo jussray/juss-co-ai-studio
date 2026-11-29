@@ -24,7 +24,8 @@ function mailchimpMatches(c, id, body) {
     c.status === "save" &&
     c.emails_sent === 0 &&
     c.recipients?.list_id === body.recipients.list_id &&
-    c.recipients?.segment_opts?.saved_segment_id === body.recipients.segment_opts.saved_segment_id &&
+    c.recipients?.segment_opts?.saved_segment_id ===
+      body.recipients.segment_opts.saved_segment_id &&
     c.settings?.subject_line === body.settings.subject_line &&
     c.settings?.from_name === body.settings.from_name &&
     c.settings?.reply_to === body.settings.reply_to &&
@@ -102,10 +103,18 @@ export async function executeBeehiivDraft({
       if (typeof id !== "string" || !postId.test(id)) throw Error("invalid_provider_receipt");
       try {
         // Creation is asynchronous. A pending result is reconciled by ID, never by another POST.
-        const read = await call(url + "/" + id + "?expand[]=free_email_content&expand[]=free_web_content", "GET");
+        const read = await call(
+          url + "/" + id + "?expand[]=free_email_content&expand[]=free_web_content",
+          "GET",
+        );
         const p = read.data;
-        if (p?.id !== id || p.status !== "draft" || p.title !== body.title ||
-            p.content?.free?.email !== body.body_content || p.content?.free?.web !== body.body_content)
+        if (
+          p?.id !== id ||
+          p.status !== "draft" ||
+          p.title !== body.title ||
+          p.content?.free?.email !== body.body_content ||
+          p.content?.free?.web !== body.body_content
+        )
           return review(id);
         return { state: "draft", id };
       } catch {
