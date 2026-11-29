@@ -25,7 +25,7 @@ describe("JussPay catalog reader", () => {
     items[0]!.purchaseStatus = "requires_provider_validation";
     expect(parseCatalog(items)).toBeNull();
     items[0]!.offerConfigured = true;
-    expect(parseCatalog(items)?.[0].providerAvailabilityVerified).toBe(false);
+    expect(parseCatalog(items)?.[0]?.providerAvailabilityVerified).toBe(false);
   });
   it("uses a fixed credential-free GET without redirects", async () => {
     const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(fixture())));
