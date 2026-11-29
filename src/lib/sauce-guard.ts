@@ -6,7 +6,7 @@ const INTERNAL =
   /\b(api[ _-]?keys?|secrets?|tokens?|credentials?|endpoints?|webhooks?|schema|database|prompt templates?|system prompts?|source code|internal|proprietary|architecture|stack trace|env(ironment)? var|commit message|[a-f0-9]{40}|github\.com\/[^\s"]+\/commit)\b/i;
 // Claims we cannot verify from public commit evidence.
 const UNVERIFIED =
-  /\b(launch(ed)?|live now|production[- ]ready|revenue|customers? (are|love)|guarantee[sd]?|#1|best in class|fully (secure|compliant)|certified|investors? (have|backed))\b/i;
+  /\b(launch(ed)?|live now|production[- ]ready|revenue|customers? (are|love)|guarantee[sd]?|best in class|fully (secure|compliant)|certified|investors? (have|backed))\b|#1\b/i;
 const VALUE = /\b(you|your)\b/i;
 
 export function buildDraft(project: Project, commitCount: number, observedAt: string) {

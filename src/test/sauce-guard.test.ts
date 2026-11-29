@@ -29,6 +29,18 @@ describe("sauce guard", () => {
       "unverified_claim",
     );
   });
+  it.each(["#1 choice for you", "You get the #1 product", "Your (#1) choice", "You get #1!"])(
+    "withholds unsupported ranking claims: %s",
+    (claim) => {
+      expect(editorialCheck(claim).reasons).toContain("unverified_claim");
+    },
+  );
+  it.each(["You have #10 options", "Your #100 item", "You get updates"])(
+    "does not mistake ordinary references for a #1 claim: %s",
+    (text) => {
+      expect(editorialCheck(text).decision).toBe("passed");
+    },
+  );
   it("drops commit messages when normalizing", () => {
     const r = normalizePush(push());
     expect(r.ok && JSON.stringify(r.updates)).not.toMatch(/secret/);
