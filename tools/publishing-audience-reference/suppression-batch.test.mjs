@@ -34,7 +34,12 @@ async function fixture(t) {
     sql
       .prepare("INSERT INTO editorial_v2_provider_contact VALUES (?,'mailchimp',?,?)")
       .run(sealed.id, i === 4 ? "other" : "editorial", member);
-    contacts.set(member, { id: member, list_id: "editorial", email_address: email, status: "subscribed" });
+    contacts.set(member, {
+      id: member,
+      list_id: "editorial",
+      email_address: email,
+      status: "subscribed",
+    });
   }
   const DB = {
     prepare: (q) => ({
@@ -64,7 +69,11 @@ async function fixture(t) {
 test("disabled suppression does not touch the database or provider", async () => {
   const env = {
     SUPPRESSION_LIVE: "false",
-    DB: { prepare: () => { throw Error("unexpected database access"); } },
+    DB: {
+      prepare: () => {
+        throw Error("unexpected database access");
+      },
+    },
   };
   const result = await runSuppressionBatch({ env });
   assert.equal(result.state, "disabled");
@@ -83,7 +92,9 @@ test("bounded batch processes only the canonical mapped scope and preserves othe
   assert.equal(third.synced, 0);
   assert.equal(f.calls.filter((c) => c.method === "PATCH").length, 3);
   const row = f.sql
-    .prepare("SELECT state FROM editorial_v2_suppression_outbox WHERE provider='mailchimp' AND confirm_hash=?")
+    .prepare(
+      "SELECT state FROM editorial_v2_suppression_outbox WHERE provider='mailchimp' AND confirm_hash=?",
+    )
     .get("4".repeat(64));
   assert.equal(row.state, "pending");
   assert.ok(f.calls.every((c) => c.url.includes("/lists/editorial/members/")));
