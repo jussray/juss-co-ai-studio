@@ -1,4 +1,3 @@
-// @ts-nocheck -- fixtures index known positions; runtime assertions cover shape
 import { describe, expect, it, vi } from "vitest";
 import { parseRegistry, peers, readRegistry, registryUrl } from "@/lib/peer-registry";
 
@@ -19,15 +18,15 @@ describe("Public peer registry boundary", () => {
   });
   it("rejects unknown endpoints and duplicate identities", () => {
     const input = fixture();
-    input.servers[0].server.remotes[0].url = "https://example.com";
+    input.servers[0]!.server.remotes[0]!.url = "https://example.com";
     expect(parseRegistry(input)).toBeNull();
     const duplicate = fixture();
-    duplicate.servers[1] = duplicate.servers[0];
+    duplicate.servers[1] = duplicate.servers[0]!;
     expect(parseRegistry(duplicate)).toBeNull();
   });
   it("rejects credential values rather than forwarding them", () => {
     const input = fixture();
-    const header = input.servers[0].server.remotes[0].headers![0];
+    const header = input.servers[0]!.server.remotes[0]!.headers![0]!;
     Object.assign(header, { value: "synthetic-secret" });
     expect(parseRegistry(input)).toBeNull();
   });
@@ -36,9 +35,9 @@ describe("Public peer registry boundary", () => {
     const result = await readRegistry(request);
     expect(result.state).toBe("metadata-observed");
     expect(request).toHaveBeenCalledTimes(1);
-    expect(request.mock.calls[0][0]).toBe(registryUrl);
-    expect(new Headers(request.mock.calls[0][1]?.headers).has("Authorization")).toBe(false);
-    expect(request.mock.calls[0][1]?.credentials).toBe("omit");
+    expect(request.mock.calls[0]?.[0]).toBe(registryUrl);
+    expect(new Headers(request.mock.calls[0]?.[1]?.headers).has("Authorization")).toBe(false);
+    expect(request.mock.calls[0]?.[1]?.credentials).toBe("omit");
   });
   it("fails closed on unavailable metadata", async () => {
     const request = vi.fn<typeof fetch>().mockResolvedValue(new Response("unavailable", { status: 503 }));

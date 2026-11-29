@@ -1,4 +1,3 @@
-// @ts-nocheck -- fixtures index known positions; runtime assertions cover shape
 import { describe, expect, it, vi } from "vitest";
 import { billingProducts, catalogUrl, parseCatalog, readCatalog } from "@/lib/jusspay-catalog";
 
@@ -16,25 +15,25 @@ describe("JussPay catalog reader", () => {
   });
   it("rejects duplicate and unknown products", () => {
     const items = fixture();
-    items[1] = items[0];
+    items[1] = items[0]!;
     expect(parseCatalog(items)).toBeNull();
     expect(parseCatalog(fixture().map((p, i) => i === 0 ? { ...p, id: "unknown" } : p))).toBeNull();
   });
   it("rejects false readiness and inconsistent configuration", () => {
     expect(parseCatalog(fixture().map((p, i) => i === 0 ? { ...p, providerAvailabilityVerified: true } : p))).toBeNull();
     const items = fixture();
-    items[0].purchaseStatus = "requires_provider_validation";
+    items[0]!.purchaseStatus = "requires_provider_validation";
     expect(parseCatalog(items)).toBeNull();
-    items[0].offerConfigured = true;
+    items[0]!.offerConfigured = true;
     expect(parseCatalog(items)?.[0].providerAvailabilityVerified).toBe(false);
   });
   it("uses a fixed credential-free GET without redirects", async () => {
     const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(fixture())));
     expect((await readCatalog(request)).state).toBe("catalog-observed");
     expect(request).toHaveBeenCalledTimes(1);
-    expect(request.mock.calls[0][0]).toBe(catalogUrl);
-    expect(request.mock.calls[0][1]).toMatchObject({ method: "GET", credentials: "omit", redirect: "error" });
-    expect(new Headers(request.mock.calls[0][1]?.headers).has("Authorization")).toBe(false);
+    expect(request.mock.calls[0]?.[0]).toBe(catalogUrl);
+    expect(request.mock.calls[0]?.[1]).toMatchObject({ method: "GET", credentials: "omit", redirect: "error" });
+    expect(new Headers(request.mock.calls[0]?.[1]?.headers).has("Authorization")).toBe(false);
   });
   it("fails closed on HTTP errors, malformed JSON and oversized bodies", async () => {
     for (const response of [new Response("bad", { status: 503 }), new Response("bad"), new Response("x".repeat(32769))]) {
