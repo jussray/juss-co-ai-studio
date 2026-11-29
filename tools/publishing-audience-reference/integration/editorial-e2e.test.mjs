@@ -49,8 +49,14 @@ function supabaseFixture(db) {
         },
         async maybeSingle() {
           const sets = Object.keys(patch).map((name) => name + "=?");
-          const statement = "UPDATE " + table + " SET " + sets.join(",") +
-            " WHERE " + filters.join(" AND ") + " RETURNING *";
+          const statement =
+            "UPDATE " +
+            table +
+            " SET " +
+            sets.join(",") +
+            " WHERE " +
+            filters.join(" AND ") +
+            " RETURNING *";
           const data = db.prepare(statement).get(...Object.values(patch), ...values);
           return { data: data ?? null, error: null };
         },
@@ -74,9 +80,17 @@ async function fixture(t) {
   );
   audience.exec(DRAFT_SCHEMA);
   const digest = await draftDigest("resend", edition, config);
-  founder.prepare("INSERT INTO founder_editorial_draft_decisions VALUES (?,?,?,?,?,?,?,NULL)")
-    .run("decision-1", "synthetic-founder", "editorial-draft-create", "resend", digest,
-      "approved", now + 10000);
+  founder
+    .prepare("INSERT INTO founder_editorial_draft_decisions VALUES (?,?,?,?,?,?,?,NULL)")
+    .run(
+      "decision-1",
+      "synthetic-founder",
+      "editorial-draft-create",
+      "resend",
+      digest,
+      "approved",
+      now + 10000,
+    );
   const keys = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
   const decisionStore = createEditorialDecisionStore(supabaseFixture(founder));
   const db = {
@@ -99,8 +113,12 @@ async function fixture(t) {
     assert.equal(url, "https://api.resend.com/broadcasts/" + providerId);
     assert.equal(options.method, "GET");
     return Response.json({
-      ...draft, id: providerId, object: "broadcast", status: "draft",
-      sent_at: null, scheduled_at: null,
+      ...draft,
+      id: providerId,
+      object: "broadcast",
+      status: "draft",
+      sent_at: null,
+      scheduled_at: null,
     });
   };
   const issue = (founderUserId = "synthetic-founder") =>
@@ -111,12 +129,17 @@ async function fixture(t) {
       key: keys.privateKey,
       now,
     });
-  const ingest = (envelope) =>
-    importEditorialGrant({ envelope, key: keys.publicKey, db, now });
+  const ingest = (envelope) => importEditorialGrant({ envelope, key: keys.publicKey, db, now });
   const execute = (overrides = {}) =>
     executeResendDraft({
-      approvalId: "decision-1", edition, config, store: createDraftStore(db),
-      apiKey: "synthetic-only", now, http, ...overrides,
+      approvalId: "decision-1",
+      edition,
+      config,
+      store: createDraftStore(db),
+      apiKey: "synthetic-only",
+      now,
+      http,
+      ...overrides,
     });
   return { founder, audience, calls, issue, ingest, execute };
 }
@@ -137,8 +160,14 @@ test("FCR decision to signed grant to one verified Resend draft", async (t) => {
   const results = await Promise.all([f.execute(), f.execute()]);
   assert.deepEqual(results.map((r) => r.state).sort(), ["blocked", "draft"]);
   assert.equal(f.calls.length, 2);
-  assert.equal(f.founder.prepare("SELECT state FROM founder_editorial_draft_decisions").get().state, "consumed");
-  assert.equal(f.audience.prepare("SELECT state FROM editorial_draft_approval").get().state, "draft");
+  assert.equal(
+    f.founder.prepare("SELECT state FROM founder_editorial_draft_decisions").get().state,
+    "consumed",
+  );
+  assert.equal(
+    f.audience.prepare("SELECT state FROM editorial_draft_approval").get().state,
+    "draft",
+  );
   assert.equal(await f.ingest(envelope), "exists");
   assert.equal((await f.execute()).state, "blocked");
   assert.equal(f.calls.length, 2);
@@ -157,7 +186,10 @@ test("lost provider acknowledgement stops the cross-engine flow without retry", 
     },
   });
   assert.equal(result.state, "needs_review");
-  assert.equal(f.audience.prepare("SELECT state FROM editorial_draft_approval").get().state, "needs_review");
+  assert.equal(
+    f.audience.prepare("SELECT state FROM editorial_draft_approval").get().state,
+    "needs_review",
+  );
   assert.equal((await f.execute()).state, "blocked");
   assert.equal(attempts, 1);
   assert.equal(f.calls.length, 0);
