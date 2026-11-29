@@ -14,7 +14,7 @@ async function boundedJson(req){
 export async function handleAudience(req,d,cfg){
  const url=new URL(req.url);if(url.origin!==cfg.origin)return json(404,{error:'not_found'});
  const path=url.pathname;
- if(path==='/api/audience/status'&&req.method==='GET'){const status=captureReady(d)?'ready':'disabled';return json(200,{service:'jussco-audience',capture:status,confirmation:status});}
+ if(path==='/api/audience/status'&&req.method==='GET'){const status=captureReady(d)?'ready':'disabled';return json(200,{service:'jussco-audience',capture:status,confirmation:status,...(status==='ready'&&d.turnstileSiteKey?{turnstileSiteKey:d.turnstileSiteKey}:{})});}
  if(!['/api/audience/subscribe','/api/audience/confirm','/api/audience/unsubscribe'].includes(path))return json(404,{error:'not_found'});
  if(req.method!=='POST')return json(405,{error:'method_not_allowed'});
  if(req.headers.get('origin')!==cfg.origin)return json(403,{error:'origin_rejected'});

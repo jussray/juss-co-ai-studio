@@ -8,7 +8,7 @@ const post=(path,body)=>new Request(origin+path,{method:'POST',headers:{origin,'
 function setup(t, live='true'){
  const sql=new DatabaseSync(':memory:');sql.exec(SCHEMA);t.after(()=>sql.close());
  const DB={prepare:q=>({bind:(...args)=>({run:async()=>({success:true,meta:{changes:Number(sql.prepare(q).run(...args).changes)}})})})};
- const env={DB,CAPTURE_LIVE:live,TURNSTILE_SECRET:'synthetic',RESEND_API_KEY:'synthetic',CONFIRMATION_FROM:'editorial@jussco.company'};
+ const env={DB,CAPTURE_LIVE:live,TURNSTILE_SITE_KEY:'0x4AAAAAA_exampleKey',TURNSTILE_SECRET:'synthetic',RESEND_API_KEY:'synthetic',CONFIRMATION_FROM:'editorial@jussco.company'};
  const sent=[];const http=async(url,init)=>{if(url.includes('siteverify'))return Response.json({success:true,hostname:'www.jussco.company',action:'editorial_signup'});sent.push(JSON.parse(init.body));return Response.json({id:'synthetic-receipt'});};
  const deps=createRuntime(env,http);return {sql,sent,deps,request:(path,body)=>handleAudience(post(path,body),deps,{origin})};
 }
