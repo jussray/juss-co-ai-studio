@@ -1,0 +1,19 @@
+name: Audience public route proof
+on:
+  push:
+    branches: [build/audience-publishing-persistence-proof]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  disabled-route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public same-domain API responds with capture disabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          response="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 20 -H 'Cache-Control: no-cache' 'https://www.jussco.company/api/audience/status')"
+          printf '%s' "$response" | jq -e '.service == "jussco-audience" and .capture == "disabled" and .confirmation == "disabled" and (has("turnstileSiteKey") | not)' >/dev/null
+          echo "Public audience route verified; capture and confirmation disabled."

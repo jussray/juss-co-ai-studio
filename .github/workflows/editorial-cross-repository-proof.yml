@@ -1,0 +1,38 @@
+name: Editorial cross-repository proof
+on:
+  push:
+    branches: [build/audience-publishing-persistence-proof]
+    paths:
+      - 'tools/publishing-audience-reference/**'
+      - '.github/workflows/editorial-cross-repository-proof.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-lifecycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: jussray/founder-control-room
+          ref: '042af1d03f98fa02701680833305d787d5623827'
+          path: .proof-fcr
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify pinned sources and complete synthetic editorial lifecycle
+        env:
+          FCR_REFERENCE_DIR: .proof-fcr/tools/publishing-audience-reference
+          EXPECTED_FCR_SHA: '042af1d03f98fa02701680833305d787d5623827'
+          EXPECTED_STUDIO_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_STUDIO_SHA"
+          test "$(git -C .proof-fcr rev-parse HEAD)" = "$EXPECTED_FCR_SHA"
+          node --test tools/publishing-audience-reference/integration/editorial-e2e.test.mjs

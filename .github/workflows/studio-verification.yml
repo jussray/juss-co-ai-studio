@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, 'build/audience-publishing-persistence-proof']
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,6 +37,11 @@ jobs:
           bun-version: "1.4.5"
       - name: Install locked dependencies
         run: bun install --frozen-lockfile --ignore-scripts
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Audience persistence and provider reference tests
+        run: node --test tools/publishing-audience-reference/*.test.mjs tools/publishing-audience-reference/d1/*.test.mjs
       - name: Unit and routing tests
         run: bun run test
       - name: TypeScript
