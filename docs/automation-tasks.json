@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "policy": "preserve-existing-tasks-and-export",
+  "project": "jussray/juss-co-ai-studio",
+  "scheduler_authority": "existing ChatGPT tasks; do not recreate",
+  "tasks": [
+    {
+      "name": "Daily Brand Content Studio",
+      "schedule": "existing daily 09:00 America/New_York",
+      "enabled": true,
+      "change": "append Studio release-evidence and journal lanes",
+      "lanes": [
+        "exact-head CI and actionable failure remediation",
+        "release issue acceptance verification",
+        "public reader-first journal drafts"
+      ],
+      "public_sources": [
+        "founder-control-room",
+        "chief-ai-machine",
+        "promptos",
+        "solcontinuity"
+      ],
+      "delivery": "chat review; verified approved Ghost draft only",
+      "dedup_key": [
+        "product",
+        "source_sha",
+        "event_or_editorial_angle",
+        "destination"
+      ]
+    },
+    {
+      "name": "Refresh Juss & Co project availability",
+      "schedule": "existing hourly",
+      "enabled": false,
+      "change": "append task continuity and scoped release evidence guidance; preserve paused state"
+    }
+  ],
+  "verification": {
+    "require": [
+      "actual source inspection",
+      "exact-head CI",
+      "runtime evidence separately",
+      "issue acceptance criteria"
+    ],
+    "receipt": [
+      "what",
+      "who",
+      "when",
+      "where",
+      "why",
+      "how",
+      "sha_or_run",
+      "result",
+      "blockers"
+    ],
+    "prohibit": [
+      "new scheduled tasks without request",
+      "automatic publication",
+      "unknown-delivery retry",
+      "secret or private prompt export",
+      "unchecked merge",
+      "unverified completion"
+    ]
+  },
+  "runtime_status": "portable specification only; no provider activation"
+}
