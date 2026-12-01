@@ -31,7 +31,10 @@ export function EditorialAuditPanel() {
   const save = useServerFn(saveThresholds);
 
   const load = useCallback(async () => {
-    const [r, h] = await Promise.all([getEditorialAudit().catch(() => []), getLabHealth().catch(() => null)]);
+    const [r, h] = await Promise.all([
+      getEditorialAudit().catch(() => []),
+      getLabHealth().catch(() => null),
+    ]);
     setRows(r);
     setHealth(h);
     if (h) setDraft((d) => d ?? h.settings);
@@ -64,7 +67,11 @@ export function EditorialAuditPanel() {
     return rows.map((r) => ({
       r,
       next: decide(
-        { internalHits: r.internal_hits, unverifiedHits: r.unverified_hits, readerMentions: r.reader_mentions },
+        {
+          internalHits: r.internal_hits,
+          unverifiedHits: r.unverified_hits,
+          readerMentions: r.reader_mentions,
+        },
         draft,
       ).decision,
     }));
@@ -85,12 +92,25 @@ export function EditorialAuditPanel() {
       <div className="chat-panel min-h-0! space-y-4">
         {health ? (
           <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-            <div><dt className="text-muted-foreground">Deliveries</dt><dd className="text-xl">{health.total}</dd></div>
-            <div><dt className="text-muted-foreground">Duplicates blocked</dt><dd className="text-xl">{health.duplicates}</dd></div>
-            <div><dt className="text-muted-foreground">Processing failures</dt><dd className="text-xl">{health.failures}</dd></div>
+            <div>
+              <dt className="text-muted-foreground">Deliveries</dt>
+              <dd className="text-xl">{health.total}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Duplicates blocked</dt>
+              <dd className="text-xl">{health.duplicates}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Processing failures</dt>
+              <dd className="text-xl">{health.failures}</dd>
+            </div>
             <div>
               <dt className="text-muted-foreground">Latest successful ingestion</dt>
-              <dd>{health.latestSuccess ? `${health.latestSuccess.repo} · ${new Date(health.latestSuccess.at).toLocaleString()}` : "None yet"}</dd>
+              <dd>
+                {health.latestSuccess
+                  ? `${health.latestSuccess.repo} · ${new Date(health.latestSuccess.at).toLocaleString()}`
+                  : "None yet"}
+              </dd>
             </div>
           </dl>
         ) : (
@@ -99,7 +119,13 @@ export function EditorialAuditPanel() {
 
         <label className="block text-sm">
           Admin key (needed for retries and saving thresholds)
-          <input type="password" value={token} onChange={(e) => setToken(e.target.value)} className="mt-1 w-full rounded-md border border-border bg-transparent px-3 py-2" autoComplete="off" />
+          <input
+            type="password"
+            value={token}
+            onChange={(e) => setToken(e.target.value)}
+            className="mt-1 w-full rounded-md border border-border bg-transparent px-3 py-2"
+            autoComplete="off"
+          />
         </label>
 
         {health && health.failed.length > 0 && (
@@ -108,8 +134,16 @@ export function EditorialAuditPanel() {
             <ul className="space-y-2 text-sm">
               {health.failed.map((f) => (
                 <li key={f.id} className="flex flex-wrap items-center gap-2">
-                  {f.repo ?? "unknown"} · {f.attempts} attempt{f.attempts === 1 ? "" : "s"} · {(f.error ?? "").replace(/_/g, " ")}
-                  <button type="button" className="rounded-md border border-border px-2 py-1" onClick={() => runRetry("delivery", f.id)} disabled={!token}>Retry delivery</button>
+                  {f.repo ?? "unknown"} · {f.attempts} attempt{f.attempts === 1 ? "" : "s"} ·{" "}
+                  {(f.error ?? "").replace(/_/g, " ")}
+                  <button
+                    type="button"
+                    className="rounded-md border border-border px-2 py-1"
+                    onClick={() => runRetry("delivery", f.id)}
+                    disabled={!token}
+                  >
+                    Retry delivery
+                  </button>
                   {status[f.id] && <span className="text-muted-foreground">{status[f.id]}</span>}
                 </li>
               ))}
@@ -128,18 +162,31 @@ export function EditorialAuditPanel() {
           <ul className="space-y-3">
             {rows.map((r) => (
               <li key={r.id} className="text-sm">
-                <strong>{r.decision === "passed" ? "Passed" : "Withheld"}</strong> · {r.repo} · {r.commit_count} update{r.commit_count === 1 ? "" : "s"} · {new Date(r.created_at).toLocaleString()}
+                <strong>{r.decision === "passed" ? "Passed" : "Withheld"}</strong> · {r.repo} ·{" "}
+                {r.commit_count} update{r.commit_count === 1 ? "" : "s"} ·{" "}
+                {new Date(r.created_at).toLocaleString()}
                 {GHOST_LABEL[r.ghost_status] && ` · ${GHOST_LABEL[r.ghost_status]}`}
                 {r.ghost_status === "failed" && (
                   <>
                     {" "}
-                    <button type="button" className="rounded-md border border-border px-2 py-1" onClick={() => runRetry("ghost", r.delivery_id)} disabled={!token}>Retry Ghost draft</button>
+                    <button
+                      type="button"
+                      className="rounded-md border border-border px-2 py-1"
+                      onClick={() => runRetry("ghost", r.delivery_id)}
+                      disabled={!token}
+                    >
+                      Retry Ghost draft
+                    </button>
                   </>
                 )}
-                {status[r.delivery_id] && <span className="text-muted-foreground"> · {status[r.delivery_id]}</span>}
+                {status[r.delivery_id] && (
+                  <span className="text-muted-foreground"> · {status[r.delivery_id]}</span>
+                )}
                 <div className="text-muted-foreground">
                   {r.reasons.map((x) => x.replace(/_/g, " ")).join(", ")}
-                  {r.ghost_last_error && r.ghost_status !== "created" && ` · last Ghost issue: ${r.ghost_last_error.replace(/_/g, " ")}`}
+                  {r.ghost_last_error &&
+                    r.ghost_status !== "created" &&
+                    ` · last Ghost issue: ${r.ghost_last_error.replace(/_/g, " ")}`}
                 </div>
               </li>
             ))}
@@ -154,26 +201,61 @@ export function EditorialAuditPanel() {
             {FIELDS.map((f) => (
               <label key={f.key} className="text-sm">
                 {f.label}
-                <input type="number" min={0} max={20} value={draft[f.key]} onChange={(e) => setDraft({ ...draft, [f.key]: Math.max(0, Math.min(20, Number(e.target.value) || 0)) })} className="mt-1 w-full rounded-md border border-border bg-transparent px-3 py-2" />
+                <input
+                  type="number"
+                  min={0}
+                  max={20}
+                  value={draft[f.key]}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      [f.key]: Math.max(0, Math.min(20, Number(e.target.value) || 0)),
+                    })
+                  }
+                  className="mt-1 w-full rounded-md border border-border bg-transparent px-3 py-2"
+                />
               </label>
             ))}
           </div>
           <p className="text-sm" data-testid="compare-summary">
-            With these settings, {changed.length} of {rows?.length ?? 0} recent decision{rows?.length === 1 ? "" : "s"} would change.
+            With these settings, {changed.length} of {rows?.length ?? 0} recent decision
+            {rows?.length === 1 ? "" : "s"} would change.
           </p>
           {changed.length > 0 && (
             <ul className="text-sm text-muted-foreground">
               {changed.map(({ r, next }) => (
-                <li key={r.id}>{r.repo} · {new Date(r.created_at).toLocaleDateString()}: {r.decision} → {next}</li>
+                <li key={r.id}>
+                  {r.repo} · {new Date(r.created_at).toLocaleDateString()}: {r.decision} → {next}
+                </li>
               ))}
             </ul>
           )}
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className="rounded-md border border-border px-3 py-1" disabled={!token} onClick={async () => {
-              try { await save({ data: { token, settings: draft } }); setNote("Saved — applies to new deliveries."); await load(); }
-              catch (e) { setNote(e instanceof Error ? e.message : "Could not save"); }
-            }}>Save thresholds</button>
-            {health && <button type="button" className="rounded-md border border-border px-3 py-1" onClick={() => setDraft(health.settings)}>Reset to saved</button>}
+            <button
+              type="button"
+              className="rounded-md border border-border px-3 py-1"
+              disabled={!token}
+              onClick={async () => {
+                try {
+                  await save({ data: { token, settings: draft } });
+                  setNote("Saved — applies to new deliveries.");
+                  await load();
+                } catch (e) {
+                  setNote(e instanceof Error ? e.message : "Could not save");
+                }
+              }}
+            >
+              Save thresholds
+            </button>
+            {health && (
+              <button
+                type="button"
+                className="rounded-md border border-border px-3 py-1"
+                onClick={() => setDraft(health.settings)}
+              >
+                Reset to saved
+              </button>
+            )}
             {note && <span className="text-sm text-muted-foreground">{note}</span>}
           </div>
         </div>

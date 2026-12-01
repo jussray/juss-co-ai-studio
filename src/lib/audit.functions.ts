@@ -13,7 +13,8 @@ async function requireAdmin(token: string) {
   const [a, b] = await Promise.all(
     [token, expected].map((v) => crypto.subtle.digest("SHA-256", enc.encode(v))),
   );
-  const x = new Uint8Array(a!), y = new Uint8Array(b!);
+  const x = new Uint8Array(a!),
+    y = new Uint8Array(b!);
   let diff = expected.length ? 0 : 1;
   for (let i = 0; i < x.length; i++) diff |= x[i]! ^ y[i]!;
   if (diff) throw new Error("Admin key not accepted");
@@ -24,7 +25,9 @@ export const getEditorialAudit = createServerFn({ method: "GET" }).handler(async
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
     .from("editorial_audit")
-    .select("id, delivery_id, repo, commit_count, decision, reasons, ghost_draft_created, ghost_status, ghost_attempts, ghost_last_error, internal_hits, unverified_hits, reader_mentions, created_at")
+    .select(
+      "id, delivery_id, repo, commit_count, decision, reasons, ghost_draft_created, ghost_status, ghost_attempts, ghost_last_error, internal_hits, unverified_hits, reader_mentions, created_at",
+    )
     .order("created_at", { ascending: false })
     .limit(25);
   return data ?? [];
@@ -35,7 +38,9 @@ export const getLabHealth = createServerFn({ method: "GET" }).handler(async () =
   const { loadSettings } = await import("@/lib/ingest.server");
   const { data } = await supabaseAdmin
     .from("webhook_deliveries")
-    .select("delivery_id, repo, status, duplicate_count, attempts, last_error, received_at, processed_at")
+    .select(
+      "delivery_id, repo, status, duplicate_count, attempts, last_error, received_at, processed_at",
+    )
     .order("received_at", { ascending: false })
     .limit(500);
   const rows = data ?? [];
@@ -51,19 +56,32 @@ export const getLabHealth = createServerFn({ method: "GET" }).handler(async () =
     failed: rows
       .filter((r) => r.status === "failed")
       .slice(0, 20)
-      .map((r) => ({ id: r.delivery_id, repo: r.repo, attempts: r.attempts, error: r.last_error, at: r.received_at })),
+      .map((r) => ({
+        id: r.delivery_id,
+        repo: r.repo,
+        attempts: r.attempts,
+        error: r.last_error,
+        at: r.received_at,
+      })),
     settings: await loadSettings(),
   };
 });
 
 export const retryItem = createServerFn({ method: "POST" })
   .inputValidator((d) =>
-    z.object({ token: z.string().max(200), kind: z.enum(["delivery", "ghost"]), id: z.string().regex(/^[A-Za-z0-9-]{8,100}$/) }).parse(d),
+    z
+      .object({
+        token: z.string().max(200),
+        kind: z.enum(["delivery", "ghost"]),
+        id: z.string().regex(/^[A-Za-z0-9-]{8,100}$/),
+      })
+      .parse(d),
   )
   .handler(async ({ data }) => {
     await requireAdmin(data.token);
     const m = await import("@/lib/ingest.server");
-    if (data.kind === "delivery") return { status: (await m.retryDelivery(data.id)).status as string };
+    if (data.kind === "delivery")
+      return { status: (await m.retryDelivery(data.id)).status as string };
     return { status: (await m.publishGhostDraft(data.id)) as string };
   });
 
@@ -73,12 +91,15 @@ export const saveThresholds = createServerFn({ method: "POST" })
     await requireAdmin(data.token);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const s = data.settings;
-    const { error } = await supabaseAdmin.from("editorial_settings").update({
-      min_reader_mentions: s.minReaderMentions,
-      max_internal_hits: s.maxInternalHits,
-      max_unverified_hits: s.maxUnverifiedHits,
-      updated_at: new Date().toISOString(),
-    }).eq("id", true);
+    const { error } = await supabaseAdmin
+      .from("editorial_settings")
+      .update({
+        min_reader_mentions: s.minReaderMentions,
+        max_internal_hits: s.maxInternalHits,
+        max_unverified_hits: s.maxUnverifiedHits,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", true);
     if (error) throw new Error("Could not save settings");
     return { ok: true };
   });
