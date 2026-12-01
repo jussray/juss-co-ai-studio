@@ -86,3 +86,16 @@ describe("sauce guard", () => {
     ).toBe(false);
   });
 });
+
+import { decide as decideT, DEFAULT_SETTINGS as DS } from "@/lib/sauce-guard";
+describe("editorial thresholds", () => {
+  it("withholds any internal hit by default", () => {
+    expect(decideT({ internalHits: 1, unverifiedHits: 0, readerMentions: 2 }, DS).decision).toBe("withheld");
+  });
+  it("loosening internal threshold changes the decision", () => {
+    expect(decideT({ internalHits: 1, unverifiedHits: 0, readerMentions: 2 }, { ...DS, maxInternalHits: 1 }).decision).toBe("passed");
+  });
+  it("requires the minimum reader mentions", () => {
+    expect(decideT({ internalHits: 0, unverifiedHits: 0, readerMentions: 1 }, { ...DS, minReaderMentions: 2 }).reasons).toContain("no_reader_value");
+  });
+});

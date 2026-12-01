@@ -1,25 +1,84 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
+import { z } from "zod";
 
+const thresholds = z.object({
+  minReaderMentions: z.number().int().min(0).max(20),
+  maxInternalHits: z.number().int().min(0).max(20),
+  maxUnverifiedHits: z.number().int().min(0).max(20),
+});
+
+async function requireAdmin(token: string) {
+  const expected = process.env["LAB_ADMIN_TOKEN"] ?? "";
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all(
+    [token, expected].map((v) => crypto.subtle.digest("SHA-256", enc.encode(v))),
+  );
+  const x = new Uint8Array(a!), y = new Uint8Array(b!);
+  let diff = expected.length ? 0 : 1;
+  for (let i = 0; i < x.length; i++) diff |= x[i]! ^ y[i]!;
+  if (diff) throw new Error("Admin key not accepted");
+}
+
+/** Public-safe: decisions, counts and statuses only — never draft text, payloads or provider bodies. */
 export const getEditorialAudit = createServerFn({ method: "GET" }).handler(async () => {
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-  const sb = createClient<Database>(process.env["SUPABASE_URL"]!, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => {
-        const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`)
-          h.delete("Authorization");
-        h.set("apikey", key);
-        return fetch(input, { ...init, headers: h });
-      },
-    },
-  });
-  const { data } = await sb
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin
     .from("editorial_audit")
-    .select("id, repo, commit_count, decision, reasons, ghost_draft_created, created_at")
+    .select("id, delivery_id, repo, commit_count, decision, reasons, ghost_draft_created, ghost_status, ghost_attempts, ghost_last_error, internal_hits, unverified_hits, reader_mentions, created_at")
     .order("created_at", { ascending: false })
     .limit(25);
   return data ?? [];
 });
+
+export const getLabHealth = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { loadSettings } = await import("@/lib/ingest.server");
+  const { data } = await supabaseAdmin
+    .from("webhook_deliveries")
+    .select("delivery_id, repo, status, duplicate_count, attempts, last_error, received_at, processed_at")
+    .order("received_at", { ascending: false })
+    .limit(500);
+  const rows = data ?? [];
+  const latest = rows
+    .filter((r) => r.status === "processed" && r.processed_at)
+    .sort((a, b) => b.processed_at!.localeCompare(a.processed_at!))[0];
+  return {
+    total: rows.length,
+    duplicates: rows.reduce((n, r) => n + r.duplicate_count, 0),
+    failures: rows.filter((r) => r.status === "failed").length,
+    processing: rows.filter((r) => r.status === "processing").length,
+    latestSuccess: latest ? { repo: latest.repo, at: latest.processed_at! } : null,
+    failed: rows
+      .filter((r) => r.status === "failed")
+      .slice(0, 20)
+      .map((r) => ({ id: r.delivery_id, repo: r.repo, attempts: r.attempts, error: r.last_error, at: r.received_at })),
+    settings: await loadSettings(),
+  };
+});
+
+export const retryItem = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({ token: z.string().max(200), kind: z.enum(["delivery", "ghost"]), id: z.string().regex(/^[A-Za-z0-9-]{8,100}$/) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin(data.token);
+    const m = await import("@/lib/ingest.server");
+    if (data.kind === "delivery") return { status: (await m.retryDelivery(data.id)).status as string };
+    return { status: (await m.publishGhostDraft(data.id)) as string };
+  });
+
+export const saveThresholds = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ token: z.string().max(200), settings: thresholds }).parse(d))
+  .handler(async ({ data }) => {
+    await requireAdmin(data.token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const s = data.settings;
+    const { error } = await supabaseAdmin.from("editorial_settings").update({
+      min_reader_mentions: s.minReaderMentions,
+      max_internal_hits: s.maxInternalHits,
+      max_unverified_hits: s.maxUnverifiedHits,
+      updated_at: new Date().toISOString(),
+    }).eq("id", true);
+    if (error) throw new Error("Could not save settings");
+    return { ok: true };
+  });

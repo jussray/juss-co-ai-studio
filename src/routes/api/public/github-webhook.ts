@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { normalizePush } from "@/lib/github-webhook";
 import { authenticateGithubRequest } from "@/lib/webhook-request";
-import { buildDraft, editorialCheck } from "@/lib/sauce-guard";
-import { projects } from "@/lib/content";
 
 export const Route = createFileRoute("/api/public/github-webhook")({
   server: {
@@ -40,34 +38,28 @@ export const Route = createFileRoute("/api/public/github-webhook")({
         const { data: claimed, error } = await supabaseAdmin
           .from("webhook_deliveries")
           .upsert(
-            { delivery_id: delivery, event, repo: normalized.ok ? normalized.repo : null },
+            {
+              delivery_id: delivery,
+              event,
+              repo: normalized.ok ? normalized.repo : null,
+              commit_count: normalized.ok ? normalized.updates.length : 0,
+              status: normalized.ok ? "processing" : "ignored",
+              attempts: 1,
+              last_error: normalized.ok ? null : normalized.reason,
+            },
             { onConflict: "delivery_id", ignoreDuplicates: true },
           )
           .select("delivery_id");
         if (error) return new Response("Storage unavailable", { status: 503 });
-        if (!claimed?.length) return Response.json({ duplicate: true });
+        if (!claimed?.length) {
+          await supabaseAdmin.rpc("record_duplicate_delivery", { p_delivery_id: delivery });
+          return Response.json({ duplicate: true });
+        }
         if (!normalized.ok) return Response.json({ ignored: normalized.reason });
 
-        const project = projects.find((p) => p.repo === normalized.repo)!;
-        const draft = buildDraft(project, normalized.updates.length, new Date().toISOString());
-        const check = editorialCheck(draft.text);
-        let created = false;
-        const reasons = [...check.reasons];
-        if (check.decision === "passed") {
-          const { createGhostDraft } = await import("@/lib/ghost.server");
-          const result = await createGhostDraft(draft.title, draft.html);
-          created = result.ok;
-          if (!result.ok) reasons.push(result.reason);
-        }
-        await supabaseAdmin.from("editorial_audit").insert({
-          delivery_id: delivery,
-          repo: normalized.repo,
-          commit_count: normalized.updates.length,
-          decision: check.decision,
-          reasons,
-          ghost_draft_created: created,
-        });
-        return Response.json({ decision: check.decision, draft_created: created });
+        const { processDelivery } = await import("@/lib/ingest.server");
+        const result = await processDelivery(delivery, normalized.repo, normalized.updates.length);
+        return Response.json(result, { status: result.status === "failed" ? 500 : 200 });
       },
     },
   },

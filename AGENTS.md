@@ -38,3 +38,6 @@ use the editor.
 
 ## Scheduled task continuity and export
 - Follow [docs/automation-task-policy.md](docs/automation-task-policy.md) and the portable [task specification](docs/automation-tasks.json). Add to relevant existing scheduled tasks without replacing their purpose, ID, schedule, or enabled state; export sanitized changes and receipts. Do not create, close, delete, pause, or repurpose tasks merely to make room. GitHub issue closure remains evidence-gated.
+- editorial_audit, webhook_deliveries and editorial_settings are server-only (no RLS policies); /lab reads safe summaries via server functions, so audit internals are never directly queryable.
+- Retries claim rows with conditional status updates (failed → processing/pending) and Ghost "unknown" outcomes are never auto-retried, so retries cannot duplicate drafts.
+- Lab write actions (retry, save thresholds) require the LAB_ADMIN_TOKEN secret, compared in constant time on the server, because the site has no sign-in.
