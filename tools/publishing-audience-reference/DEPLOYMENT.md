@@ -4,7 +4,7 @@ GitHub owns source; Cloudflare owns execution and storage. The public canonical 
 
 ## Disabled deployment candidate
 
-Copy wrangler.template.json to an untracked local config. Replace the D1 IDs with independently verified, distinct staging and production IDs and RELEASE_SHA with the exact approved candidate. Do not deploy placeholders or commit secrets. The entry point is private-runtime.mjs, not the legacy plaintext runtime.
+Copy wrangler.template.json to an untracked local config. Replace the D1 IDs with independently verified, distinct staging and production IDs and RELEASE_SHA with the exact approved candidate. Do not deploy placeholders or commit secrets. The entry point is field-note-worker.mjs, which wraps private-runtime.mjs and preserves the encrypted audience runtime, not the legacy plaintext runtime.
 
 Apply migrations in numerical order only to the intended environment. Verify the existing subscriber and confirmation-history tables are empty before enabling v2 capture; if they contain records, stop and prepare an authorized migration preserving cancellation and suppression. Do not delete legacy tables or records. Capture and PRIVATE_STORAGE_READY must remain false during deployment.
 
@@ -31,3 +31,7 @@ The public route proof is read-only and expects disabled capture; do not convert
 ## Suppression scheduling
 
 The encrypted Worker includes a bounded scheduled handler. SUPPRESSION_LIVE defaults to false; no cron is configured by this template. Enable only after verified canonical provider scope bindings, credentials, key sentinel, contact mappings and suppression readback are ready. Configure EDITORIAL_MAILCHIMP_LIST_ID, EDITORIAL_MAILCHIMP_SERVER, EDITORIAL_RESEND_TOPIC_ID and EDITORIAL_BEEHIIV_PUBLICATION_ID as server-owned scope bindings, and the corresponding provider credentials as secrets. The handler processes at most two mapped pending jobs per provider per invocation, never creates contacts, and leaves ambiguous claims in needs_review. A disabled capture flag must not be used to disable a separately authorized suppression schedule. Missing config or ambiguous outcomes require operator review; no retry of uncertain mutations.
+
+## AI Field Note (disabled release candidate)
+
+See [Field Note release contract](FIELD-NOTE.md). Do not enable sync or add Notes routes during audience release; the frontend origin and provider scope require independent verification.

@@ -1,6 +1,6 @@
 {
   "name": "jussco-audience-staging",
-  "main": "private-runtime.mjs",
+  "main": "field-note-worker.mjs",
   "compatibility_date": "2026-11-29",
   "workers_dev": false,
   "preview_urls": false,
@@ -8,7 +8,8 @@
     "CAPTURE_LIVE": "false",
     "RELEASE_SHA": "REPLACE_WITH_APPROVED_COMMIT_SHA",
     "PRIVATE_STORAGE_READY": "false",
-    "SUPPRESSION_LIVE": "false"
+    "SUPPRESSION_LIVE": "false",
+    "FIELD_NOTE_SYNC_ENABLED": "false"
   },
   "d1_databases": [
     {
@@ -33,7 +34,8 @@
         "CAPTURE_LIVE": "false",
         "RELEASE_SHA": "REPLACE_WITH_APPROVED_COMMIT_SHA",
         "PRIVATE_STORAGE_READY": "false",
-        "SUPPRESSION_LIVE": "false"
+        "SUPPRESSION_LIVE": "false",
+        "FIELD_NOTE_SYNC_ENABLED": "false"
       },
       "d1_databases": [
         {
