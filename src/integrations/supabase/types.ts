@@ -20,51 +20,111 @@ export type Database = {
           created_at: string
           decision: string
           delivery_id: string
+          ghost_attempts: number
           ghost_draft_created: boolean
+          ghost_last_error: string | null
+          ghost_status: string
           id: string
+          internal_hits: number
+          reader_mentions: number
           reasons: string[]
           repo: string
+          unverified_hits: number
         }
         Insert: {
           commit_count?: number
           created_at?: string
           decision: string
           delivery_id: string
+          ghost_attempts?: number
           ghost_draft_created?: boolean
+          ghost_last_error?: string | null
+          ghost_status?: string
           id?: string
+          internal_hits?: number
+          reader_mentions?: number
           reasons?: string[]
           repo: string
+          unverified_hits?: number
         }
         Update: {
           commit_count?: number
           created_at?: string
           decision?: string
           delivery_id?: string
+          ghost_attempts?: number
           ghost_draft_created?: boolean
+          ghost_last_error?: string | null
+          ghost_status?: string
           id?: string
+          internal_hits?: number
+          reader_mentions?: number
           reasons?: string[]
           repo?: string
+          unverified_hits?: number
+        }
+        Relationships: []
+      }
+      editorial_settings: {
+        Row: {
+          id: boolean
+          max_internal_hits: number
+          max_unverified_hits: number
+          min_reader_mentions: number
+          updated_at: string
+        }
+        Insert: {
+          id?: boolean
+          max_internal_hits?: number
+          max_unverified_hits?: number
+          min_reader_mentions?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          max_internal_hits?: number
+          max_unverified_hits?: number
+          min_reader_mentions?: number
+          updated_at?: string
         }
         Relationships: []
       }
       webhook_deliveries: {
         Row: {
+          attempts: number
+          commit_count: number
           delivery_id: string
+          duplicate_count: number
           event: string
+          last_error: string | null
+          processed_at: string | null
           received_at: string
           repo: string | null
+          status: string
         }
         Insert: {
+          attempts?: number
+          commit_count?: number
           delivery_id: string
+          duplicate_count?: number
           event: string
+          last_error?: string | null
+          processed_at?: string | null
           received_at?: string
           repo?: string | null
+          status?: string
         }
         Update: {
+          attempts?: number
+          commit_count?: number
           delivery_id?: string
+          duplicate_count?: number
           event?: string
+          last_error?: string | null
+          processed_at?: string | null
           received_at?: string
           repo?: string | null
+          status?: string
         }
         Relationships: []
       }
@@ -73,7 +133,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      record_duplicate_delivery: {
+        Args: { p_delivery_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

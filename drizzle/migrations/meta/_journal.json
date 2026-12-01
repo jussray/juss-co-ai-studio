@@ -8,6 +8,13 @@
       "when": 1795910950787,
       "tag": "0000_webhook_idempotency_and_editorial_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796106923004,
+      "tag": "0001_lab_health_retry_settings",
+      "breakpoints": true
     }
   ]
 }

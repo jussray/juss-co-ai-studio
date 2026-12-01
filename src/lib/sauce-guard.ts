@@ -25,17 +25,46 @@ export function buildDraft(project: Project, commitCount: number, observedAt: st
   };
 }
 
-export function editorialCheck(text: string) {
+export type EditorialSettings = {
+  minReaderMentions: number;
+  maxInternalHits: number;
+  maxUnverifiedHits: number;
+};
+export const DEFAULT_SETTINGS: EditorialSettings = {
+  minReaderMentions: 1,
+  maxInternalHits: 0,
+  maxUnverifiedHits: 0,
+};
+export type CheckCounts = { internalHits: number; unverifiedHits: number; readerMentions: number };
+
+const count = (re: RegExp, text: string) =>
+  (text.match(new RegExp(re.source, re.flags.replace("g", "") + "g")) ?? []).length;
+
+/** Counts only; never stores or returns the text. */
+export function measure(text: string): CheckCounts {
+  return {
+    internalHits: count(INTERNAL, text),
+    unverifiedHits: count(UNVERIFIED, text),
+    readerMentions: count(VALUE, text),
+  };
+}
+
+export function decide(c: CheckCounts, s: EditorialSettings = DEFAULT_SETTINGS) {
   const reasons: string[] = [];
-  if (INTERNAL.test(text)) reasons.push("internal_detail");
-  if (UNVERIFIED.test(text)) reasons.push("unverified_claim");
-  if (!VALUE.test(text)) reasons.push("no_reader_value");
+  if (c.internalHits > s.maxInternalHits) reasons.push("internal_detail");
+  if (c.unverifiedHits > s.maxUnverifiedHits) reasons.push("unverified_claim");
+  if (c.readerMentions < s.minReaderMentions) reasons.push("no_reader_value");
   return reasons.length
     ? { decision: "withheld" as const, reasons }
     : {
         decision: "passed" as const,
         reasons: ["reader_value", "verified_claims_only", "no_internal_detail"],
       };
+}
+
+export function editorialCheck(text: string, s: EditorialSettings = DEFAULT_SETTINGS) {
+  const counts = measure(text);
+  return { ...decide(counts, s), counts };
 }
 
 function escapeHtml(s: string) {

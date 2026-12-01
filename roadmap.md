@@ -8,3 +8,6 @@
 - [ ] Execute original FCR, SOL, Chief, PromptOS runtimes — blocked: authenticated runtime endpoints and deployment access are not provided; source activity does not prove runtime health.
 - [x] Signed GitHub webhook → editorial check → Ghost draft (manual publish), idempotent by delivery ID, audit in /lab.
 - [ ] Activate webhook — blocked: GITHUB_WEBHOOK_SECRET, Ghost connection, and app publish needed.
+- [ ] /lab health view, idempotent retries for failed deliveries and Ghost drafts.
+- [ ] /lab editorial threshold controls with recent-decision comparison.
+- [ ] Put the site on the Cloudflare live domain — waiting on which address to use.
