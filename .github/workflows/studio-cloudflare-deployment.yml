@@ -1,0 +1,122 @@
+name: Studio Cloudflare deployment
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact green main commit SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+  checks: read
+concurrency:
+  group: studio-cloudflare-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: "1.4.5"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Validate generated Cloudflare deployment
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash tools/studio-deploy/prepare.sh "$EXPECTED_SHA"
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: studio-production
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require exact current main and successful Studio verification
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$EXPECTED_SHA" == "$GITHUB_SHA" ]]
+          [[ "$(git rev-parse HEAD)" == "$EXPECTED_SHA" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$EXPECTED_SHA" ]]
+          gh api "repos/$GITHUB_REPOSITORY/commits/$EXPECTED_SHA/check-runs" \
+            | jq -e '[.check_runs[] | select(.name == "verify" and .app.slug == "github-actions")] | length > 0 and all(.conclusion == "success")' >/dev/null
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: "1.4.5"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Rebuild exact approved source and validate package
+        run: bash tools/studio-deploy/prepare.sh "$GITHUB_SHA"
+      - name: Deploy dedicated Worker and verify release
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.STUDIO_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.STUDIO_CLOUDFLARE_ACCOUNT_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          LAB_ADMIN_TOKEN: ${{ secrets.LAB_ADMIN_TOKEN }}
+          GITHUB_WEBHOOK_SECRET: ${{ secrets.GITHUB_WEBHOOK_SECRET }}
+          GHOST_API_KEY: ${{ secrets.GHOST_API_KEY }}
+          LOVABLE_API_KEY: ${{ secrets.LOVABLE_API_KEY }}
+          STUDIO_WORKERS_DEV_URL: ${{ vars.STUDIO_WORKERS_DEV_URL }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-f0-9]{32}$ ]]
+          [[ "$STUDIO_WORKERS_DEV_URL" =~ ^https://jussray-juss-co-ai-studio\.[a-z0-9-]+\.workers\.dev$ ]]
+          for key in CLOUDFLARE_API_TOKEN SUPABASE_URL SUPABASE_PUBLISHABLE_KEY SUPABASE_SERVICE_ROLE_KEY LAB_ADMIN_TOKEN GITHUB_WEBHOOK_SECRET; do
+            [[ -n "${!key}" ]] || { echo "::error::Missing $key"; exit 1; }
+          done
+          umask 077
+          secrets_file="$(mktemp "$RUNNER_TEMP/studio-secrets.XXXXXX")"
+          trap 'rm -f "$secrets_file"' EXIT
+          node --input-type=module - "$secrets_file" <<'NODE'
+          import { writeFileSync } from "node:fs";
+          const keys = ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SERVICE_ROLE_KEY", "LAB_ADMIN_TOKEN", "GITHUB_WEBHOOK_SECRET", "GHOST_API_KEY", "LOVABLE_API_KEY"];
+          const secrets = Object.fromEntries(keys.filter(k => process.env[k]).map(k => [k, process.env[k]]));
+          writeFileSync(process.argv[2], JSON.stringify(secrets), { mode: 0o600 });
+          NODE
+          # Preserve an already-attached Notes domain; never claim it during initial deployment.
+          domains="$(curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/domains?hostname=notes.jussco.company")"
+          printf '%s' "$domains" | jq -e '.success == true and (.result | type == "array") and all(.result[]; .service == "jussray-juss-co-ai-studio")' >/dev/null
+          if printf '%s' "$domains" | jq -e '.result | length == 1' >/dev/null; then
+            node --input-type=module - <<'NODE'
+          import { readFileSync, writeFileSync } from "node:fs";
+          const file = ".output/server/wrangler.json";
+          const config = JSON.parse(readFileSync(file, "utf8"));
+          config.routes = [{ pattern: "notes.jussco.company", custom_domain: true }];
+          writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
+          NODE
+          fi
+          "$RUNNER_TEMP/studio-wrangler/node_modules/.bin/wrangler" deploy --config .output/server/wrangler.json --secrets-file "$secrets_file" --keep-vars
+          curl --fail --silent --show-error --retry 3 --max-time 20 -H 'Cache-Control: no-cache' "$STUDIO_WORKERS_DEV_URL/studio-release.json" \
+            | jq -e --arg sha "$GITHUB_SHA" '.service == "jussray-juss-co-ai-studio" and .source_sha == $sha' >/dev/null
+          curl --fail --silent --show-error --max-time 20 "$STUDIO_WORKERS_DEV_URL/" -o "$RUNNER_TEMP/studio-home.html"
+          grep -q 'Juss' "$RUNNER_TEMP/studio-home.html"
+          curl --fail --silent --show-error --max-time 20 "$STUDIO_WORKERS_DEV_URL/lab" -o "$RUNNER_TEMP/studio-lab.html"
+          grep -q 'Pipeline health' "$RUNNER_TEMP/studio-lab.html"
+          echo "Verified dedicated Worker source: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          if printf '%s' "$domains" | jq -e '.result | length == 1' >/dev/null; then
+            curl --fail --silent --show-error --retry 3 --max-time 20 -H 'Cache-Control: no-cache' https://notes.jussco.company/studio-release.json \
+              | jq -e --arg sha "$GITHUB_SHA" '.service == "jussray-juss-co-ai-studio" and .source_sha == $sha' >/dev/null
+          fi
