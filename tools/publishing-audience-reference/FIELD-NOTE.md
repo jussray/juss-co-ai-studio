@@ -8,7 +8,7 @@ AI Studio prepares reviewed public-source notes; The Edit owns provider draft ex
 
 ## Review and sync contract
 
-Use prepareFieldNoteReview in an authenticated founder review surface with server-owned provider configuration. The exact draft digest must be approved through the actual FCR decision creation path, then the existing interactive issuer can issue a signed grant. The review helper itself does not authorize or store decisions. The FCR reference issuer under test-fixtures is test-only, pinned to FCR commit 7f72e4c63987c28a5e75d4322c440b66138a44ee, blob 7147a32bba9415b09ad5133df938f2fa6d42c7c5.
+Use prepareFieldNoteReview in an authenticated founder review surface with server-owned provider configuration. The exact draft digest must be approved through the actual FCR decision creation path, then the existing interactive issuer can issue a signed grant. The review helper itself does not authorize or store decisions. The FCR reference issuer under test-fixtures is test-only, pinned to FCR commit 7f72e4c63987c28a5e75d4322c440b66138a44ee, blob 7147a32bba9415b09ad5133df938f2fa6d42c7c5. The copied fixture has been reformatted to comply with Studio's Prettier rules; its current blob is e25803b792afc1858b20bc4401e5dc7bbdcad67f.
 
 The Lovable server-side client must POST to https://notes.jussco.company/api/field-note/sync with JSON containing exactly note (title, text, source with repo, sha, observedAt), approvalId and grant (payload, signature). Use Content-Type: application/json and Authorization: Bearer followed by the dedicated sync token. Browser Origin headers are rejected; do not place credentials or grants in client-side storage. No publish/send API is implemented.
 
