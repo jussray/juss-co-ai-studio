@@ -37,15 +37,29 @@ export function StudioPlayground() {
           Prepare a local brief for research, integration, creative work or product feedback.
           Submissions are not open yet. No contact details are collected.
         </p>
-        <form className="space-y-3" onSubmit={(e) => {
-          e.preventDefault();
-          setBrief(prepareCollaboration(collaboration).summary);
-        }}>
-          <label className="block" htmlFor="collaboration-type">Collaboration type</label>
-          <select className="search-input" id="collaboration-type" value={collaboration}
-            onChange={(e) => { setCollaboration(e.target.value); setBrief(""); }}>
+        <form
+          className="space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setBrief(prepareCollaboration(collaboration).summary);
+          }}
+        >
+          <label className="block" htmlFor="collaboration-type">
+            Collaboration type
+          </label>
+          <select
+            className="search-input"
+            id="collaboration-type"
+            value={collaboration}
+            onChange={(e) => {
+              setCollaboration(e.target.value);
+              setBrief("");
+            }}
+          >
             {collaborationOptions.map((option) => (
-              <option key={option.id} value={option.id}>{option.label}</option>
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
             ))}
           </select>
           <Button type="submit">Prepare collaboration brief</Button>
