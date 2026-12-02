@@ -114,6 +114,19 @@ function Home() {
           <ArticleCards />
         </div>
       </section>
+      <section className="section">
+        <div className="container-page">
+          <SectionHeading eyebrow="Collaboration" title="Explore working together.">
+            <Link to="/lab" hash="collaborate" className="text-link">
+              Prepare a collaboration brief <ArrowRight />
+            </Link>
+          </SectionHeading>
+          <p className="intro-copy">
+            Explore research, technology integration, creative collaboration and product feedback.
+            Prepare a local brief; online submissions are not open.
+          </p>
+        </div>
+      </section>
       <NewsletterBand />
     </>
   );

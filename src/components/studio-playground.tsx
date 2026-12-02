@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { collaborationOptions, prepareCollaboration } from "@/lib/collaboration";
 import { Button } from "@/components/ui/button";
 import { buildDiagnostic, runStudioDemo, scenarios, type DemoMode } from "@/lib/studio-demo";
 
@@ -17,6 +18,8 @@ export function StudioPlayground() {
   const [stage, setStage] = useState("planning");
   const [evidence, setEvidence] = useState("unknown");
   const [diagnostic, setDiagnostic] = useState("");
+  const [collaboration, setCollaboration] = useState("research");
+  const [brief, setBrief] = useState("");
 
   return (
     <section className="section" aria-labelledby="studio-playground-title">
@@ -28,6 +31,43 @@ export function StudioPlayground() {
         These independent, browser-local examples demonstrate concepts, not the original product
         runtimes. No model calls, account access, submissions, or provider actions occur here.
       </p>
+      <div id="collaborate" className="chat-panel mb-6">
+        <h3>Explore a collaboration</h3>
+        <p className="intro-copy">
+          Prepare a local brief for research, integration, creative work or product feedback.
+          Submissions are not open yet. No contact details are collected.
+        </p>
+        <form
+          className="space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setBrief(prepareCollaboration(collaboration).summary);
+          }}
+        >
+          <label className="block" htmlFor="collaboration-type">
+            Collaboration type
+          </label>
+          <select
+            className="search-input"
+            id="collaboration-type"
+            value={collaboration}
+            onChange={(e) => {
+              setCollaboration(e.target.value);
+              setBrief("");
+            }}
+          >
+            {collaborationOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <Button type="submit">Prepare collaboration brief</Button>
+        </form>
+        <div aria-live="polite">
+          {brief && <pre className="chat-message whitespace-pre-wrap break-words">{brief}</pre>}
+        </div>
+      </div>
       <div className="project-detail-grid">
         <div className="chat-panel">
           <h3>Interactive sandbox</h3>
