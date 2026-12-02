@@ -1,0 +1,11 @@
+{
+  "application": "juss-co-ai-studio",
+  "repository": "jussray/juss-co-ai-studio",
+  "commitSHA": "5480f76193f74459a575d7d5abdebabf4fdb7324",
+  "criterion": "Ecosystem onboarding inventory: repository inventoried at an exact head with root structure and component presence read from the portfolio audit matrix; staged export set generated from the house skill sources.",
+  "observedAt": "2026-12-02T14:32:07Z",
+  "evidenceHash": "fe38543256656a11d84142d4b4657eea0f8f305356319365b7235c4367c807bc",
+  "evidenceSource": "Portfolio audit matrix row in matrix.json (ecosystem-build-20261202/matrix.json) \u2014 re-issued at firing bound to the fresh head",
+  "status": "VERIFIED",
+  "authorizationGranted": false
+}
