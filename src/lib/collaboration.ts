@@ -1,8 +1,24 @@
 export const collaborationOptions = [
-  { id: "research", label: "Research and education", scope: "Describe a public research question, expected learning, and a small experiment." },
-  { id: "integration", label: "Technology integration", scope: "Identify a public capability, a compatible interface, and a bounded validation plan." },
-  { id: "creative", label: "Creative collaboration", scope: "Identify a public project, an intended audience, and an example deliverable." },
-  { id: "feedback", label: "Product feedback", scope: "Identify a public product, a usability observation, and a proposed improvement." },
+  {
+    id: "research",
+    label: "Research and education",
+    scope: "Describe a public research question, expected learning, and a small experiment.",
+  },
+  {
+    id: "integration",
+    label: "Technology integration",
+    scope: "Identify a public capability, a compatible interface, and a bounded validation plan.",
+  },
+  {
+    id: "creative",
+    label: "Creative collaboration",
+    scope: "Identify a public project, an intended audience, and an example deliverable.",
+  },
+  {
+    id: "feedback",
+    label: "Product feedback",
+    scope: "Identify a public product, a usability observation, and a proposed improvement.",
+  },
 ] as const;
 
 export function prepareCollaboration(value: unknown) {
