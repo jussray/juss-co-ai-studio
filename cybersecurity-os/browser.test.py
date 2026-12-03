@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 import time
 from urllib.request import urlopen
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parent
 HUB = "http://127.0.0.1:8787"
@@ -65,7 +65,7 @@ try:
                 for selector, data in [("#source", a), ("#candidate", b)]:
                     page.locator(selector).set_input_files({"name": "synthetic.txt", "mimeType": "text/plain", "buffer": data})
                 page.get_by_role("button", name="Compare locally").click()
-                page.wait_for_function("document.querySelector('#result').textContent.includes('proofprint.comparison.v1')")
+                expect(page.locator("#result")).to_contain_text("proofprint.comparison.v1", timeout=10000)
                 result = json.loads(page.locator("#result").inner_text())
                 assert result["source_sha256"] == hashlib.sha256(a).hexdigest()
                 assert result["candidate_sha256"] == hashlib.sha256(b).hexdigest()
