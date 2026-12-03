@@ -16,3 +16,8 @@ test('HEAD has no body',async()=>assert.equal(await (await request(hub,{method:'
 test('known SHA-256 digest',async()=>assert.equal(await fingerprint(b('abc')),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'));
 test('exact and modified bytes cannot confer ownership or authority',async()=>{assert.equal((await compare(b('a'),b('a'))).result,'EXACT_BYTES');const r=await compare(b('a b c'),b('a b d'));assert.equal(r.token_similarity,.5);assert.equal(r.ownership_verified,false);assert.equal(r.can_authorize,false);});
 test('empty, invalid UTF-8 and size limit',async()=>{assert.equal((await compare(b(''),b(''))).token_similarity,null);assert.equal((await compare(Uint8Array.of(255),Uint8Array.of(254))).token_similarity,null);await assert.rejects(compare(new Uint8Array(1000001),b('x')),RangeError);});
+
+test('canonical receipt schema',async()=>assert.equal((await compare(b('a'),b('a'))).schema,'proofprint.comparison.v1'));
+test('Python Unicode whitespace: NEL and information separators',async()=>{for(const ch of ['\u0085','\u001c','\u001d','\u001e','\u001f'])assert.equal((await compare(b('a'+ch+'b'),b('a b'))).token_similarity,1);});
+test('UTF-8 BOM is a token, not whitespace',async()=>assert.equal((await compare(b('\ufeffa'),b('a'))).token_similarity,.5));
+test('fingerprint size and type guard',async()=>{await assert.rejects(fingerprint(new Uint8Array(1000001)),RangeError);await assert.rejects(fingerprint(new ArrayBuffer(1)),TypeError);});
