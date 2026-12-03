@@ -1,4 +1,4 @@
-import {prepareFieldNote} from '../tools/publishing-audience-reference/field-note.mjs';
+import {prepareFieldNote} from './generated/field-note.mjs';
 // Device-side format check only: selected repository is NOT a server-owned allowlist.
 export function reviewDraft(input,now=Date.now()){
  try{
