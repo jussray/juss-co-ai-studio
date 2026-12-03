@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createWorker,compare,fingerprint} from './runtime.mjs';
+const html=readFileSync(new URL('./hub.html',import.meta.url),'utf8');
+const worker=createWorker(html);
+const hub='https://cybersecurity.jussco.company',proof='https://proofprint.jussco.company';
+const request=(url,options)=>worker.fetch(new Request(url,options));
+const b=s=>new TextEncoder().encode(s);
+test('six independent product links and six embedded images',async()=>{const r=await request(hub);assert.equal(r.status,200);const h=await r.text();for(const p of ['protect','protect2','aegis','sarissa','medusa','proofprint'])assert.ok(h.includes('https://'+p+'.jussco.company'));assert.equal((h.match(/data:image\/webp;base64,/g)||[]).length,6);assert.match(h,/Aurelia/);assert.ok(!h.includes('<style>'));});
+test('stylesheet served externally',async()=>{const r=await request(hub+'/style.css');assert.equal(r.status,200);assert.match(await r.text(),/\.portal/);});
+test('proof page has local form and separate script',async()=>{const r=await request(proof);assert.match(await r.text(),/Compare locally/);assert.match(r.headers.get('content-security-policy'),/connect-src 'none'/);assert.equal((await request(proof+'/app.js')).status,200);assert.equal((await request(hub+'/app.js')).status,404);});
+test('unknown and administrative paths are not exposed',async()=>{for(const h of [hub,proof])for(const p of ['/admin','/api','/settings','/unknown'])assert.equal((await request(h+p)).status,404);assert.equal((await request('https://example.com')).status,404);});
+test('POST is rejected on both hosts',async()=>{for(const h of [hub,proof])assert.equal((await request(h,{method:'POST',body:'test'})).status,405);});
+test('HEAD has no body',async()=>assert.equal(await (await request(hub,{method:'HEAD'})).text(),''));
+test('known SHA-256 digest',async()=>assert.equal(await fingerprint(b('abc')),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'));
+test('exact and modified bytes cannot confer ownership or authority',async()=>{assert.equal((await compare(b('a'),b('a'))).result,'EXACT_BYTES');const r=await compare(b('a b c'),b('a b d'));assert.equal(r.token_similarity,.5);assert.equal(r.ownership_verified,false);assert.equal(r.can_authorize,false);});
+test('empty, invalid UTF-8 and size limit',async()=>{assert.equal((await compare(b(''),b(''))).token_similarity,null);assert.equal((await compare(Uint8Array.of(255),Uint8Array.of(254))).token_similarity,null);await assert.rejects(compare(new Uint8Array(1000001),b('x')),RangeError);});
