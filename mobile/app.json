@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Juss Field Notes",
+    "slug": "juss-field-notes",
+    "scheme": "jussfieldnotes",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "updates": {
+      "enabled": false
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.jussray.fieldnotes",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "com.jussray.fieldnotes",
+      "versionCode": 1
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
