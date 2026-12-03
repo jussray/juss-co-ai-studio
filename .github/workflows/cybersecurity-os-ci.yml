@@ -23,7 +23,8 @@ jobs:
           node-version: '22'
       - run: node --test cybersecurity-os/runtime.test.mjs
   browser:
-    runs-on: ubuntu-latest
+    # Playwright 1.57 supports Ubuntu 24.04; avoid untested runner upgrades.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
