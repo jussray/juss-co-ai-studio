@@ -2,9 +2,7 @@ name: Notes Mobile Source Readiness
 on:
   push:
     branches: [main, feat/notes-native-draft-20261203]
-    paths: ['mobile/**', 'tools/publishing-audience-reference/field-note.mjs', '.github/workflows/mobile-store-readiness.yml']
   pull_request:
-    paths: ['mobile/**', 'tools/publishing-audience-reference/field-note.mjs', '.github/workflows/mobile-store-readiness.yml']
 permissions:
   contents: read
 jobs:
