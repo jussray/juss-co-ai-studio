@@ -17,7 +17,8 @@ export const LANES = Object.freeze([
   "lint",
 ]);
 const OUTCOMES = new Set(["success", "failure", "cancelled", "skipped"]);
-const sha = (value) => (typeof value === "string" && /^[a-f0-9]{40}$/.test(value) && !/^0+$/.test(value) ? value : null);
+const sha = (value) =>
+  typeof value === "string" && /^[a-f0-9]{40}$/.test(value) && !/^0+$/.test(value) ? value : null;
 const id = (value) =>
   typeof value === "string" && /^[1-9][0-9]{0,19}$/.test(value) ? value : null;
 
