@@ -35,6 +35,7 @@ function fixture(mode) {
       "TypeScript",
       "Production build",
       "Lint",
+      "Retain sanitized exact-head CI receipt",
       "Upload attempt-specific CI evidence",
     ].map((name) => ({ name, status: "completed", conclusion: "success" })),
   };
@@ -46,6 +47,13 @@ function fixture(mode) {
   if (mode === "wrong attempt") job.run_attempt = 1;
   if (mode === "skip") job.steps.at(-1).conclusion = "skipped";
   if (mode === "duplicate step") job.steps.push(job.steps[0]);
+  const receiptStep = job.steps.find(
+    (step) => step.name === "Retain sanitized exact-head CI receipt",
+  );
+  if (mode === "receipt skipped") receiptStep.conclusion = "skipped";
+  if (mode === "receipt failed") receiptStep.conclusion = "failure";
+  if (mode === "receipt missing") job.steps = job.steps.filter((step) => step !== receiptStep);
+  if (mode === "receipt duplicated") job.steps.push({ ...receiptStep });
 
   let refs = 0;
   const read = async (path) => {
@@ -116,6 +124,10 @@ for (const [mode, error] of Object.entries({
   "wrong attempt": "EXACT_STUDIO_ATTEMPT_NOT_PROVEN",
   skip: "REQUIRED_STUDIO_STEP_NOT_PROVEN",
   "duplicate step": "REQUIRED_STUDIO_STEP_NOT_PROVEN",
+  "receipt skipped": "REQUIRED_STUDIO_STEP_NOT_PROVEN",
+  "receipt failed": "REQUIRED_STUDIO_STEP_NOT_PROVEN",
+  "receipt missing": "REQUIRED_STUDIO_STEP_NOT_PROVEN",
+  "receipt duplicated": "REQUIRED_STUDIO_STEP_NOT_PROVEN",
   "missing artifact": "STUDIO_ARTIFACT_NOT_PROVEN",
   "expired artifact": "STUDIO_ARTIFACT_NOT_PROVEN",
   "wrong artifact attempt": "STUDIO_ARTIFACT_NOT_PROVEN",

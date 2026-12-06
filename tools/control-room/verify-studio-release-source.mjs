@@ -12,6 +12,7 @@ const requiredSteps = [
   "TypeScript",
   "Production build",
   "Lint",
+  "Retain sanitized exact-head CI receipt",
   "Upload attempt-specific CI evidence",
 ];
 const exactSha = (s) => typeof s === "string" && /^[a-f0-9]{40}$/.test(s) && !/^0+$/.test(s);
