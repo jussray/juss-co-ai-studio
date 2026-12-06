@@ -56,3 +56,18 @@ test("retains attempt identity and never copies unrelated environment values", (
   assert.equal(r.lanes.lint, "failure");
   assert.doesNotMatch(JSON.stringify(r), /PRIVATE_MARKER|UNRELATED/);
 });
+
+test("all-zero placeholder SHA never establishes exact source identity", () => {
+  const zero = "0".repeat(40);
+  for (const patch of [
+    { EXPECTED_SHA: zero, OBSERVED_SHA: zero },
+    { EXPECTED_SHA: zero },
+    { OBSERVED_SHA: zero },
+  ]) {
+    const receipt = buildStudioReceipt({ ...base, ...patch });
+    assert.equal(receipt.state, "blocked");
+    assert.equal(receipt.exactHead, false);
+    assert.notEqual(receipt.expectedSha, zero);
+    assert.notEqual(receipt.observedSha, zero);
+  }
+});

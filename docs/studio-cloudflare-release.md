@@ -6,7 +6,8 @@ The Studio is a server-rendered Nitro Cloudflare module. Its dedicated target is
 ## Release gates
 
 1. Require Studio verification and Cloudflare dry-run CI on the exact PR head.
-2. Merge only when required checks pass. Verify the exact main SHA again.
+2. Merge only when required checks pass. The deployment preflight requires the canonical
+   Studio push run for the exact main SHA, its current successful attempt, and its CI evidence upload.
 3. Configure the GitHub environment `studio-production` with deployment approval and main-only rules.
    Set environment variables `STUDIO_CLOUDFLARE_ACCOUNT_ID` and
    `STUDIO_WORKERS_DEV_URL` (the existing account's dedicated Worker URL).
@@ -19,12 +20,18 @@ The Studio is a server-rendered Nitro Cloudflare module. Its dedicated target is
 4. Dispatch Studio Cloudflare deployment from main with the verified full SHA.
    It rebuilds, dry-runs, publishes only the dedicated Worker and verifies the release JSON,
    home and lab routes. Initial deployment does not attach any custom domain.
+   If the dedicated Worker does not yet exist and Notes has no custom-domain binding,
+   verify the first release on the dedicated workers.dev address. A Notes 503 or a TXT
+   verification record is not a deployment receipt. Do not replace a shared wildcard route
+   or remove a TXT record to create the attachment.
    Do not treat a failed smoke check as a verified release; inspect and roll back if needed.
 5. Only after successful smoke checks, verify that notes.jussco.company has no conflicting
    DNS, Worker custom domain or route, attach it to the dedicated Worker in Cloudflare,
    and verify HTTPS, the same exact release JSON, home and lab. Test webhook rejection and
    authenticated lab behavior using approved test credentials without creating public drafts.
-   Record deployment/version ID, SHA, domain and test receipts.
+   Record deployment/version ID, SHA, domain and test receipts. An ambiguous or mismatched
+   custom-domain API result blocks the deployment; a successful preview-only deployment
+   must not turn the Notes hostname green.
 
 The release JSON identifies the build source; it does not prove integrations are functional.
 This workflow does not activate checkout, newsletter capture, AI guide, scheduled publishing,
