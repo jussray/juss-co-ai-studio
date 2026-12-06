@@ -47,7 +47,9 @@ function fixture(mode) {
   if (mode === "wrong attempt") job.run_attempt = 1;
   if (mode === "skip") job.steps.at(-1).conclusion = "skipped";
   if (mode === "duplicate step") job.steps.push(job.steps[0]);
-  const receiptStep = job.steps.find((step) => step.name === "Retain sanitized exact-head CI receipt");
+  const receiptStep = job.steps.find(
+    (step) => step.name === "Retain sanitized exact-head CI receipt",
+  );
   if (mode === "receipt skipped") receiptStep.conclusion = "skipped";
   if (mode === "receipt failed") receiptStep.conclusion = "failure";
   if (mode === "receipt missing") job.steps = job.steps.filter((step) => step !== receiptStep);
