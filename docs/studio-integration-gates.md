@@ -11,3 +11,7 @@ This is a source-level integration checklist, not proof of provider readiness.
 - Verification: run the repository suite, production build, accessibility/browser flows and exact-head CI before claiming verified release.
 
 No provider action or payment activation is authorized by this document.
+
+## Editorial cross-repository regression
+
+The existing synthetic editorial lifecycle workflow runs on every main push and pull request targeting main, retains the historical proof branch and manual dispatch, checks out the exact Studio event head, and verifies the pinned FCR source revision before executing its synthetic draft tests. This is a pinned compatibility witness only; it does not establish compatibility with a newer FCR main, actual newsletter delivery, provider activation, or release authority. Studio's separate CI receipt remains scoped to its own repository checks. The cross-repository workflow must be independently observed before claiming integrated compatibility.
