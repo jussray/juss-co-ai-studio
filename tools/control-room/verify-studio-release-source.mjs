@@ -79,22 +79,26 @@ export async function verifyStudioReleaseSource({ repo, sha, read }) {
 
   const artifacts = await read(runPath + "/artifacts?per_page=100");
   const artifactName = "studio-ci-" + sha + "-" + run.id + "-" + run.run_attempt;
-  if (!Number.isSafeInteger(artifacts?.total_count) ||
-      !Array.isArray(artifacts.artifacts) ||
-      artifacts.total_count !== artifacts.artifacts.length) {
+  if (
+    !Number.isSafeInteger(artifacts?.total_count) ||
+    !Array.isArray(artifacts.artifacts) ||
+    artifacts.total_count !== artifacts.artifacts.length
+  ) {
     throw new Error("STUDIO_ARTIFACT_NOT_PROVEN");
   }
   const matches = artifacts.artifacts.filter((item) => item?.name === artifactName);
   const artifact = matches[0];
-  if (matches.length !== 1 ||
-      !positive(artifact?.id) ||
-      !positive(artifact.size_in_bytes) ||
-      artifact.expired !== false ||
-      artifact.workflow_run?.id !== run.id ||
-      artifact.workflow_run?.repository_id !== 1475057935 ||
-      artifact.workflow_run?.head_repository_id !== 1475057935 ||
-      artifact.workflow_run?.head_branch !== "main" ||
-      artifact.workflow_run?.head_sha !== sha) {
+  if (
+    matches.length !== 1 ||
+    !positive(artifact?.id) ||
+    !positive(artifact.size_in_bytes) ||
+    artifact.expired !== false ||
+    artifact.workflow_run?.id !== run.id ||
+    artifact.workflow_run?.repository_id !== 1475057935 ||
+    artifact.workflow_run?.head_repository_id !== 1475057935 ||
+    artifact.workflow_run?.head_branch !== "main" ||
+    artifact.workflow_run?.head_sha !== sha
+  ) {
     throw new Error("STUDIO_ARTIFACT_NOT_PROVEN");
   }
 
