@@ -107,7 +107,9 @@ test("FCR checkout and expected revision are the same immutable commit", () => {
     new URL("../../.github/workflows/editorial-cross-repository-proof.yml", import.meta.url),
     "utf8",
   );
-  const checkout = workflow.match(/repository: jussray\/founder-control-room\n\s+ref: '([a-f0-9]{40})'/);
+  const checkout = workflow.match(
+    /repository: jussray\/founder-control-room\n\s+ref: '([a-f0-9]{40})'/,
+  );
   const expected = workflow.match(/EXPECTED_FCR_SHA: '([a-f0-9]{40})'/);
   assert.ok(checkout && expected, "both FCR revision bindings must be immutable full SHAs");
   assert.equal(checkout[1], expected[1]);
