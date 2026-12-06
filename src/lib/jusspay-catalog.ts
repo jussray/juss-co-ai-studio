@@ -7,6 +7,12 @@ export const billingProducts = [
   { id: "fcr", name: "Founder Control Room" },
 ] as const;
 
+// Additional live JussPay product keys are validated but not promoted into Studio offers.
+const additionalProductIds = new Set([
+  "protect_one", "protect_two", "protect_one_business", "protect_two_business",
+  "exact_match",
+]);
+
 type Offer = {
   id: string;
   name: string;
@@ -16,12 +22,16 @@ type Offer = {
 };
 
 export function parseCatalog(value: unknown): Offer[] | null {
-  if (!Array.isArray(value) || value.length !== billingProducts.length) return null;
+  if (!Array.isArray(value) || value.length < billingProducts.length ||
+    value.length > billingProducts.length + additionalProductIds.size) return null;
   const offers = new Map<string, Offer>();
+  const seen = new Set<string>();
   for (const entry of value) {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) return null;
-    const product = billingProducts.find((p) => p.id === entry.id);
-    if (!product || offers.has(product.id)) return null;
+    const id = typeof entry.id === "string" ? entry.id : "";
+    const product = billingProducts.find((p) => p.id === id);
+    if ((!product && !additionalProductIds.has(id)) || seen.has(id)) return null;
+    seen.add(id);
     if (typeof entry.offerConfigured !== "boolean" || entry.providerAvailabilityVerified !== false)
       return null;
     if (
@@ -31,13 +41,14 @@ export function parseCatalog(value: unknown): Offer[] | null {
       return null;
     if (entry.purchaseStatus === "requires_provider_validation" && !entry.offerConfigured)
       return null;
-    offers.set(product.id, {
+    if (product) offers.set(product.id, {
       ...product,
       offerConfigured: entry.offerConfigured,
       purchaseStatus: entry.purchaseStatus,
       providerAvailabilityVerified: false,
     });
   }
+  if (offers.size !== billingProducts.length) return null;
   return billingProducts.map((p) => offers.get(p.id)!);
 }
 
