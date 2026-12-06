@@ -41,3 +41,12 @@ use the editor.
 - editorial_audit, webhook_deliveries and editorial_settings are server-only (no RLS policies); /lab reads safe summaries via server functions, so audit internals are never directly queryable.
 - Retries claim rows with conditional status updates (failed → processing/pending) and Ghost "unknown" outcomes are never auto-retried, so retries cannot duplicate drafts.
 - Lab write actions (retry, save thresholds) require the LAB_ADMIN_TOKEN secret, compared in constant time on the server, because the site has no sign-in.
+
+## Lean Build v2.0 adoption (candidate)
+
+For material build work, use the existing Lean Build incremental workflow and Goalfix for diagnosed failures. The shared contract is governed through Founder Control Room and PromptOS; a candidate does not supersede approved policy. Preserve existing repository and provider boundaries.
+
+- Scope one testable increment, record the files and acceptance criterion in a persistent project ledger, read existing source, make the smallest repair, test, and commit a checkpoint only with truthful evidence.
+- Run independent project increments in parallel; serialize overlapping writes and reuse existing pull requests. Investigate missing evidence rather than assuming missing implementation. Preserve prior failures and stop after two unsuccessful attempts on the same approach; record the blocker and alternate path.
+- Apply existing approved challenge, regression, and verification frameworks; minimize token use without skipping checks. Record exact-head evidence and distinguish source, test, merge, deployment, and runtime state.
+- This adoption grants no new execution, approval, credential, publication, or deployment authority. Preserve independent verification and project-specific restrictions.
