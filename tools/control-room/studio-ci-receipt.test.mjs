@@ -73,18 +73,31 @@ test("all-zero placeholder SHA never establishes exact source identity", () => {
   }
 });
 
-
 test("Studio editorial proof follows every main and PR head without losing the pinned FCR witness", () => {
-  const workflow = readFileSync(new URL("../../.github/workflows/editorial-cross-repository-proof.yml", import.meta.url), "utf8");
+  const workflow = readFileSync(
+    new URL("../../.github/workflows/editorial-cross-repository-proof.yml", import.meta.url),
+    "utf8",
+  );
   const trigger = workflow.slice(workflow.indexOf("on:\n"), workflow.indexOf("permissions:"));
   assert.match(trigger, /pull_request:\n    branches: \[main\]/);
-  assert.match(trigger, /push:\n    branches: \[main, build\/audience-publishing-persistence-proof\]/);
+  assert.match(
+    trigger,
+    /push:\n    branches: \[main, build\/audience-publishing-persistence-proof\]/,
+  );
   assert.doesNotMatch(trigger, /paths:/);
-  assert.ok(workflow.includes('ref: ${{ github.event.pull_request.head.sha || github.sha }}'));
-  assert.ok(workflow.includes('EXPECTED_STUDIO_SHA: ${{ github.event.pull_request.head.sha || github.sha }}'));
+  assert.ok(workflow.includes("ref: ${{ github.event.pull_request.head.sha || github.sha }}"));
+  assert.ok(
+    workflow.includes(
+      "EXPECTED_STUDIO_SHA: ${{ github.event.pull_request.head.sha || github.sha }}",
+    ),
+  );
   assert.ok(workflow.includes('test "$(git rev-parse HEAD)" = "$EXPECTED_STUDIO_SHA"'));
   assert.ok(workflow.includes('test "$(git -C .proof-fcr rev-parse HEAD)" = "$EXPECTED_FCR_SHA"'));
-  assert.ok(workflow.includes('node --test tools/publishing-audience-reference/integration/editorial-e2e.test.mjs'));
+  assert.ok(
+    workflow.includes(
+      "node --test tools/publishing-audience-reference/integration/editorial-e2e.test.mjs",
+    ),
+  );
   assert.equal((workflow.match(/persist-credentials: false/g) || []).length, 2);
   assert.match(workflow, /permissions:\n  contents: read/);
 });
