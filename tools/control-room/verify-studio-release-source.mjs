@@ -14,13 +14,10 @@ const requiredSteps = [
   "Lint",
   "Upload attempt-specific CI evidence",
 ];
-const exactSha = (s) =>
-  typeof s === "string" && /^[a-f0-9]{40}$/.test(s) && !/^0+$/.test(s);
+const exactSha = (s) => typeof s === "string" && /^[a-f0-9]{40}$/.test(s) && !/^0+$/.test(s);
 const positive = (n) => Number.isSafeInteger(n) && n > 0;
 const sole = (page, list) =>
-  page?.total_count === 1 &&
-  Array.isArray(page[list]) &&
-  page[list].length === 1
+  page?.total_count === 1 && Array.isArray(page[list]) && page[list].length === 1
     ? page[list][0]
     : undefined;
 
@@ -50,16 +47,12 @@ export async function verifyStudioReleaseSource({ repo, sha, read }) {
 
   await exactMain();
   const runs = root + "/actions/workflows/" + WORKFLOW + "/runs";
-  const page = await read(
-    runs + "?branch=main&event=push&head_sha=" + sha + "&per_page=2",
-  );
+  const page = await read(runs + "?branch=main&event=push&head_sha=" + sha + "&per_page=2");
   const run = sole(page, "workflow_runs");
   if (!canonicalRun(run)) throw new Error("CANONICAL_STUDIO_RUN_NOT_PROVEN");
 
   const runPath = root + "/actions/runs/" + run.id;
-  const jobs = await read(
-    runPath + "/attempts/" + run.run_attempt + "/jobs?per_page=2",
-  );
+  const jobs = await read(runPath + "/attempts/" + run.run_attempt + "/jobs?per_page=2");
   const job = sole(jobs, "jobs");
   if (
     !positive(job?.id) ||
@@ -101,10 +94,7 @@ export async function verifyStudioReleaseSource({ repo, sha, read }) {
   };
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const token = process.env.GH_TOKEN;
     if (!token) throw new Error("RELEASE_READ_NOT_CONFIGURED");
@@ -127,9 +117,7 @@ if (
     console.log(JSON.stringify(result));
   } catch (error) {
     const code =
-      error instanceof Error && /^[A-Z_]+$/.test(error.message)
-        ? error.message
-        : "READ_FAILED";
+      error instanceof Error && /^[A-Z_]+$/.test(error.message) ? error.message : "READ_FAILED";
     console.error("Studio exact-head release check held: " + code);
     process.exitCode = 1;
   }

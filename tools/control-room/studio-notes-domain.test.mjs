@@ -3,9 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const filter = fileURLToPath(
-  new URL("../studio-deploy/notes-domain-mode.jq", import.meta.url),
-);
+const filter = fileURLToPath(new URL("../studio-deploy/notes-domain-mode.jq", import.meta.url));
 const notes = {
   hostname: "notes.jussco.company",
   service: "jussray-juss-co-ai-studio",
@@ -16,16 +14,8 @@ for (const [name, input, expected] of [
   ["exact binding", { success: true, result: [notes] }, "attached"],
   ["failed provider read", { success: false, result: [] }, null],
   ["malformed result", { success: true, result: null }, null],
-  [
-    "wrong hostname",
-    { success: true, result: [{ ...notes, hostname: "other.example" }] },
-    null,
-  ],
-  [
-    "other worker",
-    { success: true, result: [{ ...notes, service: "other" }] },
-    null,
-  ],
+  ["wrong hostname", { success: true, result: [{ ...notes, hostname: "other.example" }] }, null],
+  ["other worker", { success: true, result: [{ ...notes, service: "other" }] }, null],
   ["ambiguous bindings", { success: true, result: [notes, notes] }, null],
 ]) {
   test("Notes route: " + name, () => {

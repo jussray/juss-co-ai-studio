@@ -41,10 +41,8 @@ function fixture(mode) {
   if (mode === "wrong workflow") run.workflow_id++;
   if (mode === "pull request") run.event = "pull_request";
   if (mode === "wrong commit") run.head_sha = "b".repeat(40);
-  if (mode === "wrong repository")
-    run.head_repository.full_name = "other/studio";
-  if (mode === "rerun queued")
-    Object.assign(run, { status: "queued", conclusion: null });
+  if (mode === "wrong repository") run.head_repository.full_name = "other/studio";
+  if (mode === "rerun queued") Object.assign(run, { status: "queued", conclusion: null });
   if (mode === "wrong attempt") job.run_attempt = 1;
   if (mode === "skip") job.steps.at(-1).conclusion = "skipped";
   if (mode === "duplicate step") job.steps.push(job.steps[0]);
@@ -60,11 +58,7 @@ function fixture(mode) {
         },
       };
     }
-    if (
-      path.includes(
-        "/workflows/433423013/runs?branch=main&event=push&head_sha=" + sha,
-      )
-    ) {
+    if (path.includes("/workflows/433423013/runs?branch=main&event=push&head_sha=" + sha)) {
       return {
         total_count: mode === "ambiguous runs" ? 2 : 1,
         workflow_runs: [run],
@@ -73,8 +67,7 @@ function fixture(mode) {
     if (path.endsWith("/runs/123/attempts/2/jobs?per_page=2")) {
       return { total_count: mode === "ambiguous jobs" ? 2 : 1, jobs: [job] };
     }
-    if (path.endsWith("/runs/123"))
-      return { ...run, run_attempt: mode === "new attempt" ? 3 : 2 };
+    if (path.endsWith("/runs/123")) return { ...run, run_attempt: mode === "new attempt" ? 3 : 2 };
     throw new Error("UNEXPECTED_READ");
   };
   return { repo, sha, read };
@@ -104,9 +97,6 @@ for (const [mode, error] of Object.entries({
   "moving main": "STALE_MAIN",
 })) {
   test("rejects " + mode, async () => {
-    await assert.rejects(
-      verifyStudioReleaseSource(fixture(mode)),
-      new RegExp(error),
-    );
+    await assert.rejects(verifyStudioReleaseSource(fixture(mode)), new RegExp(error));
   });
 }
