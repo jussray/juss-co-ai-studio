@@ -69,15 +69,25 @@ function fixture(mode) {
     }
     if (path.endsWith("/runs/123/artifacts?per_page=100")) {
       const artifact = {
-        id: 789, name: "studio-ci-" + sha + "-123-2", size_in_bytes: 465, expired: false,
-        workflow_run: { id: 123, repository_id: 1475057935, head_repository_id: 1475057935, head_branch: "main", head_sha: sha },
+        id: 789,
+        name: "studio-ci-" + sha + "-123-2",
+        size_in_bytes: 465,
+        expired: false,
+        workflow_run: {
+          id: 123,
+          repository_id: 1475057935,
+          head_repository_id: 1475057935,
+          head_branch: "main",
+          head_sha: sha,
+        },
       };
       if (mode === "missing artifact") return { total_count: 0, artifacts: [] };
       if (mode === "expired artifact") artifact.expired = true;
       if (mode === "wrong artifact attempt") artifact.name = "studio-ci-" + sha + "-123-1";
       if (mode === "wrong artifact sha") artifact.workflow_run.head_sha = "b".repeat(40);
       if (mode === "empty artifact") artifact.size_in_bytes = 0;
-      if (mode === "duplicate artifact") return { total_count: 2, artifacts: [artifact, { ...artifact, id: 790 }] };
+      if (mode === "duplicate artifact")
+        return { total_count: 2, artifacts: [artifact, { ...artifact, id: 790 }] };
       return { total_count: 1, artifacts: [artifact] };
     }
     if (path.endsWith("/runs/123")) return { ...run, run_attempt: mode === "new attempt" ? 3 : 2 };
