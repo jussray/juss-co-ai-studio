@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: jussray/founder-control-room
-          ref: '042af1d03f98fa02701680833305d787d5623827'
+          ref: 'f8f9738456aa099c9f0517168270d9dbcb83ec7e'
           path: .proof-fcr
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -28,7 +28,7 @@ jobs:
       - name: Verify pinned sources and complete synthetic editorial lifecycle
         env:
           FCR_REFERENCE_DIR: .proof-fcr/tools/publishing-audience-reference
-          EXPECTED_FCR_SHA: '042af1d03f98fa02701680833305d787d5623827'
+          EXPECTED_FCR_SHA: 'f8f9738456aa099c9f0517168270d9dbcb83ec7e'
           EXPECTED_STUDIO_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         shell: bash
         run: |
