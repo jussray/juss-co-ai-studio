@@ -38,10 +38,10 @@ export function buildStudioReceipt(env = process.env) {
   );
   const passed = Boolean(
     repository &&
-      exactHead &&
-      runId &&
-      runAttempt &&
-      Object.values(lanes).every((value) => value === "success"),
+    exactHead &&
+    runId &&
+    runAttempt &&
+    Object.values(lanes).every((value) => value === "success"),
   );
   return {
     schemaVersion: 1,
