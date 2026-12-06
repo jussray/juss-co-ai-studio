@@ -15,3 +15,7 @@ No provider action or payment activation is authorized by this document.
 ## Editorial cross-repository regression
 
 The existing synthetic editorial lifecycle workflow runs on every main push and pull request targeting main, retains the historical proof branch and manual dispatch, checks out the exact Studio event head, and verifies the pinned FCR source revision before executing its synthetic draft tests. This is a pinned compatibility witness only; it does not establish compatibility with a newer FCR main, actual newsletter delivery, provider activation, or release authority. Studio's separate CI receipt remains scoped to its own repository checks. The cross-repository workflow must be independently observed before claiming integrated compatibility.
+
+### FCR witness refresh (candidate)
+
+Previous reference: `042af1d03f98fa02701680833305d787d5623827`. New reference: `f8f9738456aa099c9f0517168270d9dbcb83ec7e`. The existing files in `tools/publishing-audience-reference/` were compared by Git blob identity and remain unchanged; the newer reference adds `decision-proof.sql`. The synthetic lifecycle exercises the existing JavaScript reference, not application of that SQL to a database. The prior witness remains historical evidence, and the new pair requires a fresh successful cross-repository workflow before any compatibility claim. Neither witness grants runtime, delivery, merge or deployment authority.
