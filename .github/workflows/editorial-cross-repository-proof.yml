@@ -1,10 +1,9 @@
 name: Editorial cross-repository proof
 on:
+  pull_request:
+    branches: [main]
   push:
-    branches: [build/audience-publishing-persistence-proof]
-    paths:
-      - 'tools/publishing-audience-reference/**'
-      - '.github/workflows/editorial-cross-repository-proof.yml'
+    branches: [main, build/audience-publishing-persistence-proof]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -29,7 +29,7 @@ jobs:
         env:
           FCR_REFERENCE_DIR: .proof-fcr/tools/publishing-audience-reference
           EXPECTED_FCR_SHA: '042af1d03f98fa02701680833305d787d5623827'
-          EXPECTED_STUDIO_SHA: ${{ github.sha }}
+          EXPECTED_STUDIO_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         shell: bash
         run: |
           set -euo pipefail
