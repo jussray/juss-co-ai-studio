@@ -12,6 +12,36 @@ const fixture = () =>
   }));
 
 describe("JussPay catalog reader", () => {
+  it("accepts newer approved JussPay product keys without advertising them as Studio offers", async () => {
+    const extra = [
+      "protect_one", "protect_two", "protect_one_business", "protect_two_business",
+      "exact_match",
+    ].map((id) => ({
+      id,
+      name: "JussPay additional app",
+      offerConfigured: false,
+      purchaseStatus: "unavailable",
+      providerAvailabilityVerified: false,
+      unitAmount: 9999,
+    }));
+    const expanded = [...fixture(), ...extra];
+    const projected = parseCatalog(expanded);
+    expect(projected).toHaveLength(billingProducts.length);
+    expect(projected?.map((p) => p.id)).toEqual(billingProducts.map((p) => p.id));
+    expect(projected?.find((p) => p.id === "protect_one")).toBeUndefined();
+    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(expanded)));
+    expect((await readCatalog(request)).state).toBe("catalog-observed");
+  });
+  it("rejects duplicate, malformed and unrecognized newer catalog entries", () => {
+    const extended = { id: "protect_one", name: "Protect One", offerConfigured: false,
+      purchaseStatus: "unavailable", providerAvailabilityVerified: false };
+    expect(parseCatalog([...fixture(), extended, extended])).toBeNull();
+    expect(parseCatalog([...fixture(), { ...extended, providerAvailabilityVerified: true }])).toBeNull();
+    expect(parseCatalog([...fixture(), { ...extended, purchaseStatus: "ready" }])).toBeNull();
+    expect(parseCatalog([...fixture(), { ...extended, id: "invented-app" }])).toBeNull();
+    expect(parseCatalog([...fixture().slice(1), extended])).toBeNull();
+  });
+
   it("projects known identifiers and excludes arbitrary fields", () => {
     const offers = parseCatalog(fixture());
     expect(offers).toHaveLength(5);
