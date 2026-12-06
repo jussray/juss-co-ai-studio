@@ -67,6 +67,19 @@ function fixture(mode) {
     if (path.endsWith("/runs/123/attempts/2/jobs?per_page=2")) {
       return { total_count: mode === "ambiguous jobs" ? 2 : 1, jobs: [job] };
     }
+    if (path.endsWith("/runs/123/artifacts?per_page=100")) {
+      const artifact = {
+        id: 789, name: "studio-ci-" + sha + "-123-2", size_in_bytes: 465, expired: false,
+        workflow_run: { id: 123, repository_id: 1475057935, head_repository_id: 1475057935, head_branch: "main", head_sha: sha },
+      };
+      if (mode === "missing artifact") return { total_count: 0, artifacts: [] };
+      if (mode === "expired artifact") artifact.expired = true;
+      if (mode === "wrong artifact attempt") artifact.name = "studio-ci-" + sha + "-123-1";
+      if (mode === "wrong artifact sha") artifact.workflow_run.head_sha = "b".repeat(40);
+      if (mode === "empty artifact") artifact.size_in_bytes = 0;
+      if (mode === "duplicate artifact") return { total_count: 2, artifacts: [artifact, { ...artifact, id: 790 }] };
+      return { total_count: 1, artifacts: [artifact] };
+    }
     if (path.endsWith("/runs/123")) return { ...run, run_attempt: mode === "new attempt" ? 3 : 2 };
     throw new Error("UNEXPECTED_READ");
   };
@@ -93,6 +106,12 @@ for (const [mode, error] of Object.entries({
   "wrong attempt": "EXACT_STUDIO_ATTEMPT_NOT_PROVEN",
   skip: "REQUIRED_STUDIO_STEP_NOT_PROVEN",
   "duplicate step": "REQUIRED_STUDIO_STEP_NOT_PROVEN",
+  "missing artifact": "STUDIO_ARTIFACT_NOT_PROVEN",
+  "expired artifact": "STUDIO_ARTIFACT_NOT_PROVEN",
+  "wrong artifact attempt": "STUDIO_ARTIFACT_NOT_PROVEN",
+  "wrong artifact sha": "STUDIO_ARTIFACT_NOT_PROVEN",
+  "empty artifact": "STUDIO_ARTIFACT_NOT_PROVEN",
+  "duplicate artifact": "STUDIO_ARTIFACT_NOT_PROVEN",
   "new attempt": "STUDIO_ATTEMPT_CHANGED",
   "moving main": "STALE_MAIN",
 })) {
