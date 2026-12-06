@@ -10,7 +10,7 @@ on:
         type: string
 permissions:
   contents: read
-  checks: read
+  actions: read
 concurrency:
   group: studio-cloudflare-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
@@ -55,8 +55,7 @@ jobs:
           [[ "$EXPECTED_SHA" == "$GITHUB_SHA" ]]
           [[ "$(git rev-parse HEAD)" == "$EXPECTED_SHA" ]]
           [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$EXPECTED_SHA" ]]
-          gh api "repos/$GITHUB_REPOSITORY/commits/$EXPECTED_SHA/check-runs" \
-            | jq -e '[.check_runs[] | select(.name == "verify" and .app.slug == "github-actions")] | length > 0 and all(.conclusion == "success")' >/dev/null
+          node tools/control-room/verify-studio-release-source.mjs "$EXPECTED_SHA"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: "1.4.5"

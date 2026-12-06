@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { verifyStudioReleaseSource } from "./verify-studio-release-source.mjs";
+
+const repo = "jussray/juss-co-ai-studio";
+const sha = "a".repeat(40);
+
+function fixture(mode) {
+  const run = {
+    id: 123,
+    run_attempt: 2,
+    workflow_id: 433423013,
+    path: ".github/workflows/studio-verification.yml",
+    event: "push",
+    head_branch: "main",
+    head_sha: sha,
+    repository: { full_name: repo },
+    head_repository: { full_name: repo },
+    status: "completed",
+    conclusion: "success",
+  };
+  const job = {
+    id: 456,
+    run_id: 123,
+    run_attempt: 2,
+    name: "verify",
+    head_sha: sha,
+    status: "completed",
+    conclusion: "success",
+    steps: [
+      "Verify exact source checkout",
+      "Exact-head receipt contract",
+      "Audience persistence and provider reference tests",
+      "Unit and routing tests",
+      "TypeScript",
+      "Production build",
+      "Lint",
+      "Upload attempt-specific CI evidence",
+    ].map((name) => ({ name, status: "completed", conclusion: "success" })),
+  };
+  if (mode === "wrong workflow") run.workflow_id++;
+  if (mode === "pull request") run.event = "pull_request";
+  if (mode === "wrong commit") run.head_sha = "b".repeat(40);
+  if (mode === "wrong repository")
+    run.head_repository.full_name = "other/studio";
+  if (mode === "rerun queued")
+    Object.assign(run, { status: "queued", conclusion: null });
+  if (mode === "wrong attempt") job.run_attempt = 1;
+  if (mode === "skip") job.steps.at(-1).conclusion = "skipped";
+  if (mode === "duplicate step") job.steps.push(job.steps[0]);
+
+  let refs = 0;
+  const read = async (path) => {
+    if (path.endsWith("/git/ref/heads/main")) {
+      refs++;
+      return {
+        ref: "refs/heads/main",
+        object: {
+          sha: mode === "moving main" && refs > 1 ? "b".repeat(40) : sha,
+        },
+      };
+    }
+    if (
+      path.includes(
+        "/workflows/433423013/runs?branch=main&event=push&head_sha=" + sha,
+      )
+    ) {
+      return {
+        total_count: mode === "ambiguous runs" ? 2 : 1,
+        workflow_runs: [run],
+      };
+    }
+    if (path.endsWith("/runs/123/attempts/2/jobs?per_page=2")) {
+      return { total_count: mode === "ambiguous jobs" ? 2 : 1, jobs: [job] };
+    }
+    if (path.endsWith("/runs/123"))
+      return { ...run, run_attempt: mode === "new attempt" ? 3 : 2 };
+    throw new Error("UNEXPECTED_READ");
+  };
+  return { repo, sha, read };
+}
+
+test("accepts exactly the canonical complete main attempt", async () => {
+  assert.deepEqual(await verifyStudioReleaseSource(fixture()), {
+    sourceSha: sha,
+    runId: 123,
+    runAttempt: 2,
+    jobId: 456,
+  });
+});
+
+for (const [mode, error] of Object.entries({
+  "wrong workflow": "CANONICAL_STUDIO_RUN_NOT_PROVEN",
+  "pull request": "CANONICAL_STUDIO_RUN_NOT_PROVEN",
+  "wrong commit": "CANONICAL_STUDIO_RUN_NOT_PROVEN",
+  "wrong repository": "CANONICAL_STUDIO_RUN_NOT_PROVEN",
+  "rerun queued": "CANONICAL_STUDIO_RUN_NOT_PROVEN",
+  "ambiguous runs": "CANONICAL_STUDIO_RUN_NOT_PROVEN",
+  "ambiguous jobs": "EXACT_STUDIO_ATTEMPT_NOT_PROVEN",
+  "wrong attempt": "EXACT_STUDIO_ATTEMPT_NOT_PROVEN",
+  skip: "REQUIRED_STUDIO_STEP_NOT_PROVEN",
+  "duplicate step": "REQUIRED_STUDIO_STEP_NOT_PROVEN",
+  "new attempt": "STUDIO_ATTEMPT_CHANGED",
+  "moving main": "STALE_MAIN",
+})) {
+  test("rejects " + mode, async () => {
+    await assert.rejects(
+      verifyStudioReleaseSource(fixture(mode)),
+      new RegExp(error),
+    );
+  });
+}

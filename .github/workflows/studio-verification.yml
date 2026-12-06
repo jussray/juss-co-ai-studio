@@ -47,7 +47,7 @@ jobs:
           node-version: '24'
       - name: Exact-head receipt contract
         id: receipt_contract
-        run: node --test tools/control-room/studio-ci-receipt.test.mjs
+        run: node --test tools/control-room/studio-ci-receipt.test.mjs tools/control-room/verify-studio-release-source.test.mjs
       - name: Audience persistence and provider reference tests
         id: audience
         run: node --test tools/publishing-audience-reference/*.test.mjs tools/publishing-audience-reference/d1/*.test.mjs
