@@ -1,0 +1,58 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { buildStudioReceipt, LANES } from "./studio-ci-receipt.mjs";
+
+const SHA = "a".repeat(40);
+const base = {
+  GITHUB_REPOSITORY: "jussray/juss-co-ai-studio",
+  GITHUB_RUN_ID: "123",
+  GITHUB_RUN_ATTEMPT: "2",
+  EXPECTED_SHA: SHA,
+  OBSERVED_SHA: SHA,
+  ...Object.fromEntries(LANES.map((lane) => [`CI_${lane.toUpperCase()}`, "success"])),
+};
+
+test("all required CI lanes pass only for exact source identity, without release authority", () => {
+  const r = buildStudioReceipt(base);
+  assert.equal(r.state, "passed");
+  assert.equal(r.exactHead, true);
+  assert.equal(r.runAttempt, "2");
+  assert.equal(r.runtimeVerified, false);
+  assert.equal(r.deploymentVerified, false);
+  assert.equal(r.mergeAuthorized, false);
+});
+
+test("failure, cancellation, skip and unknown each block the receipt", () => {
+  for (const outcome of ["failure", "cancelled", "skipped", "", "PRIVATE_MARKER"]) {
+    const r = buildStudioReceipt({ ...base, CI_UNIT: outcome });
+    assert.equal(r.state, "blocked");
+    assert.equal(
+      r.lanes.unit,
+      ["failure", "cancelled", "skipped"].includes(outcome) ? outcome : "unknown",
+    );
+    assert.doesNotMatch(JSON.stringify(r), /PRIVATE_MARKER/);
+  }
+});
+
+test("rejects stale or absent source identity and malformed run metadata", () => {
+  for (const patch of [
+    { OBSERVED_SHA: "b".repeat(40) },
+    { OBSERVED_SHA: "" },
+    { EXPECTED_SHA: "PRIVATE_MARKER" },
+    { GITHUB_REPOSITORY: "other/repo" },
+    { GITHUB_RUN_ID: "PRIVATE_MARKER" },
+    { GITHUB_RUN_ATTEMPT: "0" },
+  ]) {
+    const r = buildStudioReceipt({ ...base, ...patch });
+    assert.equal(r.state, "blocked");
+    assert.doesNotMatch(JSON.stringify(r), /PRIVATE_MARKER|other\/repo/);
+  }
+});
+
+test("retains attempt identity and never copies unrelated environment values", () => {
+  const r = buildStudioReceipt({ ...base, UNRELATED: "PRIVATE_MARKER", CI_LINT: "failure" });
+  assert.equal(r.runId, "123");
+  assert.equal(r.runAttempt, "2");
+  assert.equal(r.lanes.lint, "failure");
+  assert.doesNotMatch(JSON.stringify(r), /PRIVATE_MARKER|UNRELATED/);
+});
