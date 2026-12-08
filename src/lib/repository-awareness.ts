@@ -63,7 +63,10 @@ export async function readRepositoryAwareness(
         signal: AbortSignal.timeout(8000),
       },
     );
-    const batch = z.array(rowSchema).max(100).parse(await readBoundedJson(response, 2097152));
+    const batch = z
+      .array(rowSchema)
+      .max(100)
+      .parse(await readBoundedJson(response, 2097152));
     rows.push(...batch);
     if (batch.length < 100) {
       return reconcileRepositoryAwareness(rows, approved, reportedTotal);
