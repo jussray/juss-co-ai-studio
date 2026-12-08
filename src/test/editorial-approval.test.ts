@@ -11,9 +11,9 @@ describe("exact editorial approval", () => {
     expect(await matchesDraftApproval("delivery-a", { ...draft, title: "Changed" }, digest)).toBe(
       false,
     );
-    expect(await matchesDraftApproval("delivery-a", { ...draft, html: "<p>Changed</p>" }, digest)).toBe(
-      false,
-    );
+    expect(
+      await matchesDraftApproval("delivery-a", { ...draft, html: "<p>Changed</p>" }, digest),
+    ).toBe(false);
   });
 
   it("rejects absent or malformed approval", async () => {

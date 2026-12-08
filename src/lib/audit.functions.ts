@@ -73,7 +73,10 @@ export const retryItem = createServerFn({ method: "POST" })
       .object({
         token: z.string().max(200),
         kind: z.enum(["delivery", "ghost"]),
-        approval: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+        approval: z
+          .string()
+          .regex(/^[a-f0-9]{64}$/)
+          .optional(),
         id: z.string().regex(/^[A-Za-z0-9-]{8,100}$/),
       })
       .parse(d),
@@ -124,7 +127,9 @@ export const getRepositoryAwareness = createServerFn({ method: "POST" })
 
 export const reviewGhostDraft = createServerFn({ method: "POST" })
   .inputValidator((input) =>
-    z.object({ token: z.string().max(200), id: z.string().regex(/^[A-Za-z0-9-]{8,100}$/) }).parse(input),
+    z
+      .object({ token: z.string().max(200), id: z.string().regex(/^[A-Za-z0-9-]{8,100}$/) })
+      .parse(input),
   )
   .handler(async ({ data }) => {
     await requireAdmin(data.token);
