@@ -11,6 +11,9 @@ export const Route = createFileRoute("/journal/$slug")({
     ...pageHead(
       loaderData?.title ?? "Story unavailable",
       loaderData?.description ?? "This journal story is unavailable.",
+      loaderData
+        ? { type: "article", path: `/journal/${loaderData.slug}`, image: "/images/juss-world.jpg" }
+        : { noindex: true },
     ),
     ...(loaderData
       ? {
