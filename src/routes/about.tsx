@@ -30,6 +30,7 @@ export const Route = createFileRoute("/about")({
     ...pageHead(
       "Our world",
       "Learn about Juss & Co creative technology, its AI project ecosystem, and ways to explore or collaborate.",
+      { path: "/about" },
     ),
     scripts: [
       {
@@ -53,7 +54,7 @@ function About() {
     <div className="container-page page-content">
       <div className="page-heading">
         <div className="eyebrow">Create · Build · Launch · Grow · Protect</div>
-        <h1>Technology, with a human reason.</h1>
+        <h1>About Juss & Co: Technology, with a human reason.</h1>
         <p>
           Building intelligent products and beautiful experiences for a more creative, free, and
           abundant life.
