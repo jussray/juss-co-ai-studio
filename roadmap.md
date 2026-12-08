@@ -10,4 +10,4 @@
 - [ ] Activate webhook — blocked: GITHUB_WEBHOOK_SECRET, Ghost connection, and app publish needed.
 - [x] /lab health view, idempotent retries for failed deliveries and Ghost drafts.
 - [x] /lab editorial threshold controls with recent-decision comparison.
-- [ ] Put the site on the Cloudflare live domain — needs a paid plan to connect a custom domain; then add DNS at Cloudflare.
+- [ ] Connect notes.jussco.company (Cloudflare DNS) — needs a paid plan, then DNS records added at Cloudflare.
