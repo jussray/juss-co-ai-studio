@@ -25,6 +25,23 @@ export function buildDraft(project: Project, commitCount: number, observedAt: st
   };
 }
 
+/** Original reader-first tech dispatch: only approved catalog copy and public update counts. */
+export function buildGossipGirlDraft(project: Project, commitCount: number, observedAt: string) {
+  const day = observedAt.slice(0, 10);
+  const title = `Field Notes dispatch: ${project.name}`;
+  const paragraphs = [
+    `A little news from the workshop: on ${day}, ${commitCount} public update${commitCount === 1 ? "" : "s"} landed for ${project.name}.`,
+    project.description,
+    `What this means for you: ${project.purpose}`,
+    `Consider this your front-row invitation to follow the ${project.name} story at Juss & Co. Until the next dispatch — The Field Notes desk.`,
+  ];
+  return {
+    title,
+    text: paragraphs.join("\n\n"),
+    html: paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join(""),
+  };
+}
+
 export type EditorialSettings = {
   minReaderMentions: number;
   maxInternalHits: number;
@@ -65,6 +82,19 @@ export function decide(c: CheckCounts, s: EditorialSettings = DEFAULT_SETTINGS) 
 export function editorialCheck(text: string, s: EditorialSettings = DEFAULT_SETTINGS) {
   const counts = measure(text);
   return { ...decide(counts, s), counts };
+}
+
+/** The dispatch lane must never relax disclosure or claim restrictions. */
+export function checkGossipGirlDraft(
+  draft: { title: string; text: string },
+  settings: EditorialSettings = DEFAULT_SETTINGS,
+) {
+  return editorialCheck(`${draft.title}\n\n${draft.text}`, {
+    ...settings,
+    minReaderMentions: Math.max(1, settings.minReaderMentions),
+    maxInternalHits: 0,
+    maxUnverifiedHits: 0,
+  });
 }
 
 function escapeHtml(s: string) {
