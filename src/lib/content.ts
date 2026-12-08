@@ -203,15 +203,32 @@ export const articles = [
 export function findArticle(slug: string) {
   return articles.find((a) => a.slug === slug);
 }
-export function pageHead(title: string, description: string) {
+export const notesOrigin = "https://notes.jussco.company";
+
+export function pageHead(
+  title: string,
+  description: string,
+  options: { type?: "website" | "article"; path?: string; image?: string; noindex?: boolean } = {},
+) {
+  const url = options.path ? `${notesOrigin}${options.path}` : undefined;
+  const image = options.image ? `${notesOrigin}${options.image}` : undefined;
   return {
     meta: [
       { title: `${title} | Juss & Co` },
       { name: "description", content: description },
       { property: "og:title", content: `${title} | Juss & Co` },
       { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: options.type ?? "website" },
+      { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+      ...(url ? [{ property: "og:url", content: url }] : []),
+      ...(image
+        ? [
+            { property: "og:image", content: image },
+            { name: "twitter:image", content: image },
+          ]
+        : []),
+      ...(options.noindex ? [{ name: "robots", content: "noindex" }] : []),
     ],
+    links: url ? [{ rel: "canonical", href: url }] : [],
   };
 }
