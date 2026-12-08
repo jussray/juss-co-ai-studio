@@ -23,6 +23,7 @@ export const Route = createFileRoute("/projects/$slug")({
     pageHead(
       loaderData?.name ?? "Project unavailable",
       loaderData?.description ?? "This Juss & Co project could not be found.",
+      loaderData ? { path: `/projects/${loaderData.slug}` } : { noindex: true },
     ),
   component: ProjectDetail,
 });
