@@ -197,8 +197,8 @@ export function EditorialAuditPanel() {
       <div className="chat-panel min-h-0! mt-6 space-y-3">
         <h3 className="font-semibold">Newsletter distribution /suggest</h3>
         <p className="text-sm">
-          beehiiv replaces Ghost for Field Notes. Mailchimp remains the product email lane.
-          Provider delivery is blocked until its separate receipt store is verified.
+          beehiiv replaces Ghost for Field Notes. Mailchimp remains the product email lane. Provider
+          delivery is blocked until its separate receipt store is verified.
         </p>
         <button
           type="button"

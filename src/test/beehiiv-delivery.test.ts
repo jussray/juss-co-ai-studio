@@ -23,9 +23,9 @@ describe("beehiiv draft-only transport", () => {
   });
 
   it("uses draft status and treats creation as acceptance only", async () => {
-    const request = vi.fn<typeof fetch>().mockResolvedValue(
-      Response.json({ data: { id: postId } }, { status: 201 }),
-    );
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json({ data: { id: postId } }, { status: 201 }));
     vi.stubGlobal("fetch", request);
     expect(await createBeehiivDraft(draft, publication)).toEqual({
       state: "accepted",

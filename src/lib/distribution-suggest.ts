@@ -8,11 +8,14 @@ export function suggestDistribution(
     "Use Mailchimp only for separately consented product email journeys.",
     "Review SEO, readership and conversions only when authorized metrics are available.",
   ];
-  if (audit.passed > 0) next.unshift("Review eligible recent editorial decisions for draft topics.");
+  if (audit.passed > 0)
+    next.unshift("Review eligible recent editorial decisions for draft topics.");
   if (audit.withheld > 0) next.unshift("Resolve withheld editorial claims before repurposing.");
   if (configuration === "not_configured")
     next.unshift("Configure the authorized beehiiv publication and verify plan eligibility.");
-  next.unshift("Keep provider submission blocked until the new durable delivery ledger is verified.");
+  next.unshift(
+    "Keep provider submission blocked until the new durable delivery ledger is verified.",
+  );
   return {
     command: "/suggest" as const,
     audit,
