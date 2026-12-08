@@ -9,6 +9,7 @@ export const Route = createFileRoute("/journal/")({
     pageHead(
       "The build journal",
       "Plain-English AI ideas, founder thinking, and honest build notes from the Juss & Co ecosystem.",
+      { path: "/journal" },
     ),
   component: Journal,
 });
@@ -25,7 +26,7 @@ function Journal() {
       <div className="container-page">
         <div className="page-heading">
           <div className="eyebrow">The build journal</div>
-          <h1>Big ideas. Simple words.</h1>
+          <h1>AI Field Notes: Big ideas. Simple words.</h1>
           <p>
             What we’re building, what we’re learning, and where AI meets real life. No jargon
             required.
