@@ -103,3 +103,20 @@ export const saveThresholds = createServerFn({ method: "POST" })
     if (error) throw new Error("Could not save settings");
     return { ok: true };
   });
+
+/** Founder-only inventory reconciliation; discovery is not editorial or deployment approval. */
+export const getRepositoryAwareness = createServerFn({ method: "POST" })
+  .inputValidator((input) =>
+    z
+      .object({
+        token: z.string().max(200),
+        reportedTotal: z.number().int().nonnegative().max(100000).optional(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin(data.token);
+    const { readRepositoryAwareness } = await import("@/lib/repository-awareness");
+    const { ECOSYSTEM_REPOS } = await import("@/lib/github-webhook");
+    return readRepositoryAwareness(ECOSYSTEM_REPOS, fetch, data.reportedTotal);
+  });
