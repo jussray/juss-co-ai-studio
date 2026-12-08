@@ -9,6 +9,8 @@ import {
   type EditorialSettings,
 } from "@/lib/sauce-guard";
 import { createGhostDraft } from "@/lib/ghost.server";
+import { draftApprovalDigest, matchesDraftApproval } from "@/lib/editorial-approval";
+import { readBoundedJson } from "@/lib/bounded-json";
 
 function findEditorialProject(repo: string) {
   if (!(ECOSYSTEM_REPOS as readonly string[]).includes(repo)) return undefined;
@@ -37,7 +39,7 @@ export async function loadSettings(): Promise<EditorialSettings> {
   };
 }
 
-/** Runs the editorial check and (once) the Ghost draft for a claimed delivery. Safe to re-run. */
+/** Records an editorial decision; ingestion never sends content to Ghost. */
 export async function processDelivery(deliveryId: string, repo: string, commitCount: number) {
   const project = findEditorialProject(repo);
   if (!project) {
@@ -56,7 +58,7 @@ export async function processDelivery(deliveryId: string, repo: string, commitCo
     const check = checkGossipGirlDraft(draft, await loadSettings());
     const { counts } = check;
     // One audit row per delivery: a retry reuses the existing decision.
-    const submit = check.decision === "passed" && canSubmitGhostDraft(repo);
+    const reviewable = check.decision === "passed" && canSubmitGhostDraft(repo);
     const { error: auditError } = await supabaseAdmin.from("editorial_audit").upsert(
       {
         delivery_id: deliveryId,
@@ -67,12 +69,8 @@ export async function processDelivery(deliveryId: string, repo: string, commitCo
         internal_hits: counts.internalHits,
         unverified_hits: counts.unverifiedHits,
         reader_mentions: counts.readerMentions,
-        ghost_status: submit ? "failed" : "skipped",
-        ghost_last_error: submit
-          ? "not_attempted"
-          : check.decision === "passed"
-            ? "founder_review_required"
-            : null,
+        ghost_status: reviewable ? "failed" : "skipped",
+        ghost_last_error: check.decision === "passed" ? "founder_review_required" : null,
       },
       { onConflict: "delivery_id", ignoreDuplicates: true },
     );
@@ -81,8 +79,7 @@ export async function processDelivery(deliveryId: string, repo: string, commitCo
       .from("webhook_deliveries")
       .update({ status: "processed", last_error: null, processed_at: new Date().toISOString() })
       .eq("delivery_id", deliveryId);
-    const ghost = submit ? await publishGhostDraft(deliveryId) : null;
-    return { status: "processed" as const, decision: check.decision, ghost };
+    return { status: "processed" as const, decision: check.decision, ghost: null };
   } catch {
     await supabaseAdmin
       .from("webhook_deliveries")
@@ -92,8 +89,48 @@ export async function processDelivery(deliveryId: string, repo: string, commitCo
   }
 }
 
-/** Claims the audit row (failed → pending) so two callers can never create two drafts. */
-export async function publishGhostDraft(deliveryId: string) {
+async function currentlyPublic(repo: string) {
+  if (!canSubmitGhostDraft(repo)) return false;
+  try {
+    const response = await fetch(`https://api.github.com/repos/jussray/${encodeURIComponent(repo)}`, {
+      headers: { Accept: "application/vnd.github+json" },
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+    });
+    const value = (await readBoundedJson(response, 2097152)) as {
+      full_name?: string;
+      private?: boolean;
+      archived?: boolean;
+    };
+    return (
+      value.full_name?.toLowerCase() === `jussray/${repo}`.toLowerCase() &&
+      value.private === false &&
+      value.archived === false
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Read-only exact draft preview; caller must authenticate before calling. */
+export async function previewGhostDraft(deliveryId: string) {
+  const { data: row, error } = await supabaseAdmin
+    .from("editorial_audit")
+    .select("repo, commit_count, created_at, decision, ghost_status")
+    .eq("delivery_id", deliveryId)
+    .maybeSingle();
+  if (error || !row || row.decision !== "passed" || row.ghost_status !== "failed") return null;
+  const project = findEditorialProject(row.repo);
+  if (!project || !(await currentlyPublic(row.repo))) return null;
+  const draft = buildGossipGirlDraft(project, row.commit_count, row.created_at);
+  if (checkGossipGirlDraft(draft, await loadSettings()).decision !== "passed") return null;
+  return { title: draft.title, text: draft.text, approval: await draftApprovalDigest(deliveryId, draft) };
+}
+
+/** Exact reviewed content only; atomic claim prevents duplicate external drafts. */
+export async function publishGhostDraft(deliveryId: string, approval?: string) {
+  if (!approval || !/^[a-f0-9]{64}$/.test(approval)) return "founder_review_required";
   const { data: row } = await supabaseAdmin
     .from("editorial_audit")
     .update({ ghost_status: "pending" })
@@ -104,7 +141,7 @@ export async function publishGhostDraft(deliveryId: string) {
     .maybeSingle();
   if (!row) return "not_retryable";
   const project = findEditorialProject(row.repo);
-  if (!project || !canSubmitGhostDraft(row.repo)) {
+  if (!project || !(await currentlyPublic(row.repo))) {
     await supabaseAdmin
       .from("editorial_audit")
       .update({ ghost_status: "skipped", ghost_last_error: "founder_review_required" })
@@ -113,6 +150,14 @@ export async function publishGhostDraft(deliveryId: string) {
     return "not_retryable";
   }
   const draft = buildGossipGirlDraft(project, row.commit_count, row.created_at);
+  if (!(await matchesDraftApproval(deliveryId, draft, approval))) {
+    await supabaseAdmin
+      .from("editorial_audit")
+      .update({ ghost_status: "failed", ghost_last_error: "founder_review_required" })
+      .eq("delivery_id", deliveryId)
+      .eq("ghost_status", "pending");
+    return "founder_review_required";
+  }
   let check: ReturnType<typeof checkGossipGirlDraft>;
   try {
     check = checkGossipGirlDraft(draft, await loadSettings());

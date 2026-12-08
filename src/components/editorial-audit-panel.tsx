@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { getEditorialAudit, getLabHealth, retryItem, saveThresholds } from "@/lib/audit.functions";
+import { getEditorialAudit, getLabHealth, retryItem, saveThresholds, reviewGhostDraft } from "@/lib/audit.functions";
 import { decide, type EditorialSettings } from "@/lib/sauce-guard";
 
 type Row = Awaited<ReturnType<typeof getEditorialAudit>>[number];
@@ -27,6 +27,8 @@ export function EditorialAuditPanel() {
   const [token, setToken] = useState("");
   const [status, setStatus] = useState<Record<string, string>>({});
   const [note, setNote] = useState("");
+  const [preview, setPreview] = useState<{ id: string; title: string; text: string; approval: string } | null>(null);
+  const review = useServerFn(reviewGhostDraft);
   const retry = useServerFn(retryItem);
   const save = useServerFn(saveThresholds);
 
@@ -43,10 +45,10 @@ export function EditorialAuditPanel() {
     void load();
   }, [load]);
 
-  async function runRetry(kind: "delivery" | "ghost", id: string) {
+  async function runRetry(kind: "delivery" | "ghost", id: string, approval?: string) {
     setStatus((s) => ({ ...s, [id]: "Retrying…" }));
     try {
-      const res = await retry({ data: { token, kind, id } });
+      const res = await retry({ data: { token, kind, id, approval } });
       const msg: Record<string, string> = {
         processed: "Processed",
         created: "Draft created",
@@ -122,7 +124,7 @@ export function EditorialAuditPanel() {
           <input
             type="password"
             value={token}
-            onChange={(e) => setToken(e.target.value)}
+            onChange={(e) => { setToken(e.target.value); setPreview(null); }}
             className="mt-1 w-full rounded-md border border-border bg-transparent px-3 py-2"
             autoComplete="off"
           />
@@ -172,10 +174,19 @@ export function EditorialAuditPanel() {
                     <button
                       type="button"
                       className="rounded-md border border-border px-2 py-1"
-                      onClick={() => runRetry("ghost", r.delivery_id)}
+                      onClick={async () => {
+                        setPreview(null);
+                        try {
+                          const result = await review({ data: { token, id: r.delivery_id } });
+                          if (result) setPreview({ id: r.delivery_id, ...result });
+                          else setStatus((s) => ({ ...s, [r.delivery_id]: "Review unavailable" }));
+                        } catch {
+                          setStatus((s) => ({ ...s, [r.delivery_id]: "Review unavailable" }));
+                        }
+                      }}
                       disabled={!token}
                     >
-                      Retry Ghost draft
+                      Review Ghost draft
                     </button>
                   </>
                 )}
@@ -193,6 +204,27 @@ export function EditorialAuditPanel() {
           </ul>
         )}
       </div>
+
+      {preview && (
+        <div className="chat-panel min-h-0! mt-6 space-y-3">
+          <h3 className="font-semibold">{preview.title}</h3>
+          <p className="whitespace-pre-wrap">{preview.text}</p>
+          <p className="text-sm">Approve this exact text for a private Ghost draft only. This does not publish it.</p>
+          <button
+            type="button"
+            className="rounded-md border border-border px-3 py-1"
+            disabled={!token}
+            onClick={() => {
+              const selected = preview;
+              setPreview(null);
+              void runRetry("ghost", selected.id, selected.approval);
+            }}
+          >
+            Approve exact Ghost draft
+          </button>
+          <button type="button" onClick={() => setPreview(null)}>Cancel review</button>
+        </div>
+      )}
 
       {draft && (
         <div className="chat-panel min-h-0! mt-6 space-y-3">

@@ -28,12 +28,13 @@ export function buildDraft(project: Project, commitCount: number, observedAt: st
 /** Original reader-first tech dispatch: only approved catalog copy and public update counts. */
 export function buildGossipGirlDraft(project: Project, commitCount: number, observedAt: string) {
   const day = observedAt.slice(0, 10);
-  const title = `Field Notes dispatch: ${project.name}`;
+  const title = `${project.name}: The work behind the story`;
   const paragraphs = [
     `A little news from the workshop: on ${day}, ${commitCount} public update${commitCount === 1 ? "" : "s"} landed for ${project.name}.`,
     project.description,
     `What this means for you: ${project.purpose}`,
-    `Consider this your front-row invitation to follow the ${project.name} story at Juss & Co. Until the next dispatch — The Field Notes desk.`,
+    `Follow the ${project.name} story at Juss & Co. Ideas are a beginning; evidence gives you a clearer picture of progress. Availability and readiness remain separate milestones.`,
+    "XOXO, Notes Desk.",
   ];
   return {
     title,
