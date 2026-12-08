@@ -73,6 +73,7 @@ export const retryItem = createServerFn({ method: "POST" })
       .object({
         token: z.string().max(200),
         kind: z.enum(["delivery", "ghost"]),
+        approval: z.string().regex(/^[a-f0-9]{64}$/).optional(),
         id: z.string().regex(/^[A-Za-z0-9-]{8,100}$/),
       })
       .parse(d),
@@ -82,7 +83,7 @@ export const retryItem = createServerFn({ method: "POST" })
     const m = await import("@/lib/ingest.server");
     if (data.kind === "delivery")
       return { status: (await m.retryDelivery(data.id)).status as string };
-    return { status: (await m.publishGhostDraft(data.id)) as string };
+    return { status: (await m.publishGhostDraft(data.id, data.approval)) as string };
   });
 
 export const saveThresholds = createServerFn({ method: "POST" })
@@ -119,4 +120,14 @@ export const getRepositoryAwareness = createServerFn({ method: "POST" })
     const { readRepositoryAwareness } = await import("@/lib/repository-awareness");
     const { ECOSYSTEM_REPOS } = await import("@/lib/github-webhook");
     return readRepositoryAwareness(ECOSYSTEM_REPOS, fetch, data.reportedTotal);
+  });
+
+export const reviewGhostDraft = createServerFn({ method: "POST" })
+  .inputValidator((input) =>
+    z.object({ token: z.string().max(200), id: z.string().regex(/^[A-Za-z0-9-]{8,100}$/) }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin(data.token);
+    const { previewGhostDraft } = await import("@/lib/ingest.server");
+    return previewGhostDraft(data.id);
   });
