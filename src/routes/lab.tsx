@@ -21,6 +21,7 @@ export const Route = createFileRoute("/lab")({
     pageHead(
       "Ask the AI guide",
       "Explore Juss & Co AI ideas with a plain-English guide. Challenge assumptions, plan next steps, or draft a build note.",
+      { path: "/lab" },
     ),
   loader: async () => {
     try {
@@ -70,7 +71,7 @@ function Lab() {
     <div className="container-page page-content">
       <div className="page-heading">
         <div className="eyebrow">A clearer next step</div>
-        <h1>Ask. Think. Build.</h1>
+        <h1>AI Lab: Ask. Think. Build.</h1>
         <p>
           A separate AI guide to the Juss & Co ecosystem. Explore an idea, challenge an assumption,
           or get a draft to review.
@@ -81,7 +82,7 @@ function Lab() {
       <EditorialAuditPanel />
       <div className="lab-layout">
         <aside className="lab-sidebar">
-          <h3>A different point of view.</h3>
+          <h2>A different point of view.</h2>
           {(
             [
               { name: "Explore", icon: Sparkles },
