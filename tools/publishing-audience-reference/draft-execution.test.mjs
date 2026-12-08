@@ -92,3 +92,40 @@ test("receipt must prove a draft, not a sent campaign", async (t) => {
   });
   assert.equal(r.state, "needs_review");
 });
+
+test("provider identity is durable before a subsequent readback or content write", async (t) => {
+  const s = await setup(t);
+  const result = await executeApprovedDraft({
+    ...s.input,
+    create: async (_request, rememberProviderId) => {
+      await rememberProviderId("accepted-draft");
+      assert.deepEqual(
+        { ...s.sql.prepare("SELECT state,provider_id FROM editorial_draft_approval").get() },
+        { state: "creating", provider_id: "accepted-draft" },
+      );
+      throw Error("readback unavailable");
+    },
+  });
+  assert.equal(result.state, "needs_review");
+  assert.deepEqual(
+    { ...s.sql.prepare("SELECT state,provider_id FROM editorial_draft_approval").get() },
+    { state: "needs_review", provider_id: "accepted-draft" },
+  );
+  assert.equal((await executeApprovedDraft({ ...s.input, create: s.create })).state, "blocked");
+});
+
+test("a different provider identity cannot replace the retained one", async (t) => {
+  const s = await setup(t);
+  const result = await executeApprovedDraft({
+    ...s.input,
+    create: async (_request, rememberProviderId) => {
+      await rememberProviderId("accepted-draft");
+      return { state: "draft", id: "different-draft" };
+    },
+  });
+  assert.equal(result.state, "needs_review");
+  assert.equal(
+    s.sql.prepare("SELECT provider_id FROM editorial_draft_approval").get().provider_id,
+    "accepted-draft",
+  );
+});

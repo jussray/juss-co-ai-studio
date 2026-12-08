@@ -54,7 +54,7 @@ export async function executeMailchimpDraft({
     config,
     store,
     now,
-    async create(request) {
+    async create(request, rememberProviderId) {
       const { url, body, content } = request;
       if (!/^https:\/\/us[1-9][0-9]?\.api\.mailchimp\.com\/3\.0\/campaigns$/.test(url))
         throw Error("unsafe_endpoint");
@@ -62,6 +62,7 @@ export async function executeMailchimpDraft({
       if (typeof created.id !== "string" || !campaignId.test(created.id))
         throw Error("invalid_provider_receipt");
       const id = created.id;
+      await rememberProviderId(id);
       const item = url + "/" + id;
       try {
         if (!mailchimpMatches(await call(item, "GET"), id, body)) return review(id);
@@ -94,13 +95,14 @@ export async function executeBeehiivDraft({
     config,
     store,
     now,
-    async create(request) {
+    async create(request, rememberProviderId) {
       const { url, body } = request;
       if (body.status !== "draft" || Object.hasOwn(body, "scheduled_at"))
         throw Error("unsafe_draft_request");
       const created = await call(url, "POST", body);
       const id = created.data?.id;
       if (typeof id !== "string" || !postId.test(id)) throw Error("invalid_provider_receipt");
+      await rememberProviderId(id);
       try {
         // Creation is asynchronous. A pending result is reconciled by ID, never by another POST.
         const read = await call(
