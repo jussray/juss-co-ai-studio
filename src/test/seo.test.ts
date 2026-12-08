@@ -26,7 +26,12 @@ describe("Public editorial SEO", () => {
     const sitemap = readFileSync("public/sitemap.xml", "utf8");
     const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
     const paths = [
-      "/", "/about", "/journal", "/projects", "/newsletter", "/lab",
+      "/",
+      "/about",
+      "/journal",
+      "/projects",
+      "/newsletter",
+      "/lab",
       ...articles.map((article) => `/journal/${article.slug}`),
       ...projects.map((project) => `/projects/${project.slug}`),
     ];
