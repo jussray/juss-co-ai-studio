@@ -5,7 +5,12 @@ import {
   checkGossipGirlDraft,
   editorialCheck,
 } from "@/lib/sauce-guard";
-import { normalizePush, verifyGithubSignature } from "@/lib/github-webhook";
+import {
+  canSubmitGhostDraft,
+  ECOSYSTEM_REPOS,
+  normalizePush,
+  verifyGithubSignature,
+} from "@/lib/github-webhook";
 import { projects } from "@/lib/content";
 
 const sha = "b".repeat(40);
@@ -157,5 +162,39 @@ describe("/gossipgirl editorial dispatch", () => {
     const draft = { title: "Field Notes", text: "One update for you." };
     expect(checkGossipGirlDraft(draft).decision).toBe("passed");
     expect(checkGossipGirlDraft(draft, { ...DS, minReaderMentions: 3 }).decision).toBe("withheld");
+  });
+});
+
+describe("portfolio watch coverage", () => {
+  it.each(ECOSYSTEM_REPOS)("accepts public default-branch evidence for %s", (name) => {
+    const result = normalizePush(
+      push({
+        repository: {
+          name: name.toLowerCase(),
+          private: false,
+          owner: { login: "jussray" },
+          default_branch: "main",
+        },
+      }),
+    );
+    expect(result.ok && result.repo).toBe(name);
+  });
+
+  it("preserves the protected source and external draft boundaries", () => {
+    expect(
+      normalizePush(
+        push({
+          repository: {
+            name: "jbh-private",
+            private: false,
+            owner: { login: "jussray" },
+            default_branch: "main",
+          },
+        }),
+      ).ok,
+    ).toBe(false);
+    expect(ECOSYSTEM_REPOS.filter(canSubmitGhostDraft)).toHaveLength(4);
+    expect(canSubmitGhostDraft("Sekret-Bip")).toBe(false);
+    expect(canSubmitGhostDraft("juss-co-ai-studio")).toBe(false);
   });
 });
