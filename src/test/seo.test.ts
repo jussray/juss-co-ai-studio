@@ -5,6 +5,7 @@ import { articles, pageHead, projects } from "@/lib/content";
 describe("Public editorial SEO", () => {
   it("sets article metadata and a canonical public URL", () => {
     const story = articles[0];
+    if (!story) throw new Error("Expected at least one published journal story");
     const path = `/journal/${story.slug}`;
     const url = `https://notes.jussco.company${path}`;
     const head = pageHead(story.title, story.description, { type: "article", path });
