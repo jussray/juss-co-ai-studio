@@ -64,7 +64,20 @@
         "event_or_editorial_angle",
         "destination"
       ],
-      "source_discovery": "Each run enumerate all public non-archived jussray repositories; review new sources against privacy and editorial policy before adding to the signed webhook allowlist. Never access private repositories or the restricted vendor repository."
+      "source_discovery": "Enumerate complete paginated public owner inventory on every run; reconcile by repository ID and approved source name, detect additions and missing sources, classify new sources for chat-only editorial review, and retain coverage gaps. Use the existing authorized FCR installation-inventory receipt for aggregate nonpublic coverage only when available and permitted; never copy private repository names or contents into public artifacts. No automatic Ghost or webhook authorization.",
+      "editorial_voices": {
+        "social": "Founder With Receipts",
+        "jussco": "Luxury Tech Insider",
+        "field_notes": "Founder Society — XOXO, Notes Desk."
+      },
+      "awareness": {
+        "mode": "public_inventory_plus_authorized_fcr_aggregate",
+        "command": "/aware",
+        "new_source": "review_candidate",
+        "missing_source": "not_observed",
+        "publication_authority": false,
+        "owner_reported_total": "reference only; verify live coverage"
+      }
     },
     {
       "name": "Refresh Juss & Co project availability",
