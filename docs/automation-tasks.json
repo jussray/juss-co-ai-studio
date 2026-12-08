@@ -57,14 +57,14 @@
         "juss-co-ai-studio",
         "steel-city"
       ],
-      "delivery": "chat review for every eligible repository; existing approved Ghost lanes only; no automatic publication",
+      "delivery": "chat review for all eligible public repositories; beehiiv replaces Ghost; no external submission until a separate durable claim and readback store, exact approval, and verified publication are operational; Mailchimp product email remains separate",
       "dedup_key": [
         "product",
         "source_sha",
         "event_or_editorial_angle",
         "destination"
       ],
-      "source_discovery": "Enumerate complete paginated public owner inventory on every run; reconcile by repository ID and approved source name, detect additions and missing sources, classify new sources for chat-only editorial review, and retain coverage gaps. Use the existing authorized FCR installation-inventory receipt for aggregate nonpublic coverage only when available and permitted; never copy private repository names or contents into public artifacts. No automatic Ghost or webhook authorization.",
+      "source_discovery": "Enumerate complete paginated public owner inventory on every run; reconcile by repository ID and approved source name, detect additions and missing sources, classify new sources for chat-only editorial review, and retain coverage gaps. Use the existing authorized FCR installation-inventory receipt for aggregate nonpublic coverage only when available and permitted; never copy private repository names or contents into public artifacts. No automatic newsletter or webhook authorization.",
       "editorial_voices": {
         "social": "Founder With Receipts",
         "jussco": "Luxury Tech Insider",
@@ -77,6 +77,14 @@
         "missing_source": "not_observed",
         "publication_authority": false,
         "owner_reported_total": "reference only; verify live coverage"
+      },
+      "distribution": {
+        "newsletter": "beehiiv",
+        "product_email": "Mailchimp",
+        "canonical_articles": "AI Field Notes",
+        "legacy_ghost": "retired_preserve_history",
+        "command": "/suggest",
+        "runtime_delivery": "blocked_pending_provider_receipt_store"
       }
     },
     {

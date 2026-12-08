@@ -34,12 +34,12 @@ use the editor.
 - Keep public project facts and editorial content in a browser-safe content module; fetch only allowlisted public repository data through server functions, so connector secrets and private founder data never reach visitors.
 - Keep AI calls server-side; advisory perspectives and unpublished drafts are separate from original project runtimes, so the UI cannot imply deployment or execution proof.
 - Do not collect newsletter addresses until the selected provider is connected and consent can be fulfilled, so disabled signups never imply successful subscriptions.
-- GitHub webhooks are verified by HMAC, claimed once per X-GitHub-Delivery before any side effect, and only create Ghost drafts after the sauce-guard check; commit messages never leave normalization, so retries and internals cannot leak or duplicate.
+- GitHub webhooks are verified by HMAC, claimed once per X-GitHub-Delivery before any side effect, and only prepare editorial drafts after the sauce-guard check; commit messages never leave normalization, so retries and internals cannot leak or duplicate.
 
 ## Scheduled task continuity and export
 - Follow [docs/automation-task-policy.md](docs/automation-task-policy.md) and the portable [task specification](docs/automation-tasks.json). Add to relevant existing scheduled tasks without replacing their purpose, ID, schedule, or enabled state; export sanitized changes and receipts. Do not create, close, delete, pause, or repurpose tasks merely to make room. GitHub issue closure remains evidence-gated.
 - editorial_audit, webhook_deliveries and editorial_settings are server-only (no RLS policies); /lab reads safe summaries via server functions, so audit internals are never directly queryable.
-- Retries claim rows with conditional status updates (failed → processing/pending) and Ghost "unknown" outcomes are never auto-retried, so retries cannot duplicate drafts.
+- Retries claim rows with conditional status updates (failed → processing/pending) and historical Ghost or new newsletter "unknown" outcomes are never auto-retried, so retries cannot duplicate drafts.
 - Lab write actions (retry, save thresholds) require the LAB_ADMIN_TOKEN secret, compared in constant time on the server, because the site has no sign-in.
 
 ## Lean Build v2.0 adoption (candidate)

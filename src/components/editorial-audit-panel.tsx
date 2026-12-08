@@ -5,7 +5,7 @@ import {
   getLabHealth,
   retryItem,
   saveThresholds,
-  reviewGhostDraft,
+  getDistributionSuggestions,
 } from "@/lib/audit.functions";
 import { decide, type EditorialSettings } from "@/lib/sauce-guard";
 
@@ -13,10 +13,10 @@ type Row = Awaited<ReturnType<typeof getEditorialAudit>>[number];
 type Health = Awaited<ReturnType<typeof getLabHealth>>;
 
 const GHOST_LABEL: Record<string, string> = {
-  created: "Ghost draft ready for review",
-  failed: "Ghost draft not created yet",
-  pending: "Creating Ghost draft…",
-  unknown: "Ghost outcome unclear — check Ghost before retrying",
+  created: "Historical Ghost draft record",
+  failed: "Historical Ghost failure",
+  pending: "Historical Ghost pending record",
+  unknown: "Historical Ghost outcome unclear — do not retry",
   skipped: "",
 };
 
@@ -33,13 +33,10 @@ export function EditorialAuditPanel() {
   const [token, setToken] = useState("");
   const [status, setStatus] = useState<Record<string, string>>({});
   const [note, setNote] = useState("");
-  const [preview, setPreview] = useState<{
-    id: string;
-    title: string;
-    text: string;
-    approval: string;
-  } | null>(null);
-  const review = useServerFn(reviewGhostDraft);
+  const [suggestions, setSuggestions] = useState<Awaited<
+    ReturnType<typeof getDistributionSuggestions>
+  > | null>(null);
+  const suggest = useServerFn(getDistributionSuggestions);
   const retry = useServerFn(retryItem);
   const save = useServerFn(saveThresholds);
 
@@ -137,7 +134,7 @@ export function EditorialAuditPanel() {
             value={token}
             onChange={(e) => {
               setToken(e.target.value);
-              setPreview(null);
+              setSuggestions(null);
             }}
             className="mt-1 w-full rounded-md border border-border bg-transparent px-3 py-2"
             autoComplete="off"
@@ -182,28 +179,6 @@ export function EditorialAuditPanel() {
                 {r.commit_count} update{r.commit_count === 1 ? "" : "s"} ·{" "}
                 {new Date(r.created_at).toLocaleString()}
                 {GHOST_LABEL[r.ghost_status] && ` · ${GHOST_LABEL[r.ghost_status]}`}
-                {r.ghost_status === "failed" && (
-                  <>
-                    {" "}
-                    <button
-                      type="button"
-                      className="rounded-md border border-border px-2 py-1"
-                      onClick={async () => {
-                        setPreview(null);
-                        try {
-                          const result = await review({ data: { token, id: r.delivery_id } });
-                          if (result) setPreview({ id: r.delivery_id, ...result });
-                          else setStatus((s) => ({ ...s, [r.delivery_id]: "Review unavailable" }));
-                        } catch {
-                          setStatus((s) => ({ ...s, [r.delivery_id]: "Review unavailable" }));
-                        }
-                      }}
-                      disabled={!token}
-                    >
-                      Review Ghost draft
-                    </button>
-                  </>
-                )}
                 {status[r.delivery_id] && (
                   <span className="text-muted-foreground"> · {status[r.delivery_id]}</span>
                 )}
@@ -219,30 +194,35 @@ export function EditorialAuditPanel() {
         )}
       </div>
 
-      {preview && (
-        <div className="chat-panel min-h-0! mt-6 space-y-3">
-          <h3 className="font-semibold">{preview.title}</h3>
-          <p className="whitespace-pre-wrap">{preview.text}</p>
-          <p className="text-sm">
-            Approve this exact text for a private Ghost draft only. This does not publish it.
-          </p>
-          <button
-            type="button"
-            className="rounded-md border border-border px-3 py-1"
-            disabled={!token}
-            onClick={() => {
-              const selected = preview;
-              setPreview(null);
-              void runRetry("ghost", selected.id, selected.approval);
-            }}
-          >
-            Approve exact Ghost draft
-          </button>
-          <button type="button" onClick={() => setPreview(null)}>
-            Cancel review
-          </button>
-        </div>
-      )}
+      <div className="chat-panel min-h-0! mt-6 space-y-3">
+        <h3 className="font-semibold">Newsletter distribution /suggest</h3>
+        <p className="text-sm">
+          beehiiv replaces Ghost for Field Notes. Mailchimp remains the product email lane.
+          Provider delivery is blocked until its separate receipt store is verified.
+        </p>
+        <button
+          type="button"
+          className="rounded-md border border-border px-3 py-1"
+          disabled={!token}
+          onClick={async () => {
+            try {
+              setSuggestions(await suggest({ data: { token } }));
+            } catch {
+              setSuggestions(null);
+              setNote("Distribution recommendations unavailable");
+            }
+          }}
+        >
+          Run /suggest
+        </button>
+        {suggestions && (
+          <ul className="space-y-2 text-sm">
+            {suggestions.next.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       {draft && (
         <div className="chat-panel min-h-0! mt-6 space-y-3">
