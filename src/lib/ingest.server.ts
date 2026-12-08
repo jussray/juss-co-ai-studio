@@ -92,12 +92,15 @@ export async function processDelivery(deliveryId: string, repo: string, commitCo
 async function currentlyPublic(repo: string) {
   if (!canSubmitGhostDraft(repo)) return false;
   try {
-    const response = await fetch(`https://api.github.com/repos/jussray/${encodeURIComponent(repo)}`, {
-      headers: { Accept: "application/vnd.github+json" },
-      credentials: "omit",
-      redirect: "error",
-      signal: AbortSignal.timeout(8000),
-    });
+    const response = await fetch(
+      `https://api.github.com/repos/jussray/${encodeURIComponent(repo)}`,
+      {
+        headers: { Accept: "application/vnd.github+json" },
+        credentials: "omit",
+        redirect: "error",
+        signal: AbortSignal.timeout(8000),
+      },
+    );
     const value = (await readBoundedJson(response, 2097152)) as {
       full_name?: string;
       private?: boolean;
@@ -125,7 +128,11 @@ export async function previewGhostDraft(deliveryId: string) {
   if (!project || !(await currentlyPublic(row.repo))) return null;
   const draft = buildGossipGirlDraft(project, row.commit_count, row.created_at);
   if (checkGossipGirlDraft(draft, await loadSettings()).decision !== "passed") return null;
-  return { title: draft.title, text: draft.text, approval: await draftApprovalDigest(deliveryId, draft) };
+  return {
+    title: draft.title,
+    text: draft.text,
+    approval: await draftApprovalDigest(deliveryId, draft),
+  };
 }
 
 /** Exact reviewed content only; atomic claim prevents duplicate external drafts. */

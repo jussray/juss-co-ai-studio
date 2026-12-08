@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { getEditorialAudit, getLabHealth, retryItem, saveThresholds, reviewGhostDraft } from "@/lib/audit.functions";
+import {
+  getEditorialAudit,
+  getLabHealth,
+  retryItem,
+  saveThresholds,
+  reviewGhostDraft,
+} from "@/lib/audit.functions";
 import { decide, type EditorialSettings } from "@/lib/sauce-guard";
 
 type Row = Awaited<ReturnType<typeof getEditorialAudit>>[number];
@@ -27,7 +33,12 @@ export function EditorialAuditPanel() {
   const [token, setToken] = useState("");
   const [status, setStatus] = useState<Record<string, string>>({});
   const [note, setNote] = useState("");
-  const [preview, setPreview] = useState<{ id: string; title: string; text: string; approval: string } | null>(null);
+  const [preview, setPreview] = useState<{
+    id: string;
+    title: string;
+    text: string;
+    approval: string;
+  } | null>(null);
   const review = useServerFn(reviewGhostDraft);
   const retry = useServerFn(retryItem);
   const save = useServerFn(saveThresholds);
@@ -124,7 +135,10 @@ export function EditorialAuditPanel() {
           <input
             type="password"
             value={token}
-            onChange={(e) => { setToken(e.target.value); setPreview(null); }}
+            onChange={(e) => {
+              setToken(e.target.value);
+              setPreview(null);
+            }}
             className="mt-1 w-full rounded-md border border-border bg-transparent px-3 py-2"
             autoComplete="off"
           />
@@ -209,7 +223,9 @@ export function EditorialAuditPanel() {
         <div className="chat-panel min-h-0! mt-6 space-y-3">
           <h3 className="font-semibold">{preview.title}</h3>
           <p className="whitespace-pre-wrap">{preview.text}</p>
-          <p className="text-sm">Approve this exact text for a private Ghost draft only. This does not publish it.</p>
+          <p className="text-sm">
+            Approve this exact text for a private Ghost draft only. This does not publish it.
+          </p>
           <button
             type="button"
             className="rounded-md border border-border px-3 py-1"
@@ -222,7 +238,9 @@ export function EditorialAuditPanel() {
           >
             Approve exact Ghost draft
           </button>
-          <button type="button" onClick={() => setPreview(null)}>Cancel review</button>
+          <button type="button" onClick={() => setPreview(null)}>
+            Cancel review
+          </button>
         </div>
       )}
 
