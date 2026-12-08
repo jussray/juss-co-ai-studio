@@ -156,8 +156,6 @@ describe("/gossipgirl editorial dispatch", () => {
   it("revalidates against stricter current reader thresholds", () => {
     const draft = { title: "Field Notes", text: "One update for you." };
     expect(checkGossipGirlDraft(draft).decision).toBe("passed");
-    expect(checkGossipGirlDraft(draft, { ...DS, minReaderMentions: 3 }).decision).toBe(
-      "withheld",
-    );
+    expect(checkGossipGirlDraft(draft, { ...DS, minReaderMentions: 3 }).decision).toBe("withheld");
   });
 });
