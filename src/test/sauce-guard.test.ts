@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildDraft, editorialCheck } from "@/lib/sauce-guard";
+import {
+  buildDraft,
+  buildGossipGirlDraft,
+  checkGossipGirlDraft,
+  editorialCheck,
+} from "@/lib/sauce-guard";
 import { normalizePush, verifyGithubSignature } from "@/lib/github-webhook";
 import { projects } from "@/lib/content";
 
@@ -109,5 +114,50 @@ describe("editorial thresholds", () => {
         { ...DS, minReaderMentions: 2 },
       ).reasons,
     ).toContain("no_reader_value");
+  });
+});
+
+describe("/gossipgirl editorial dispatch", () => {
+  it.each(["jussray", "Jussray", "JUSSRAY"])("accepts GitHub owner %s", (login) => {
+    expect(
+      normalizePush(
+        push({
+          repository: {
+            name: "promptos",
+            private: false,
+            owner: { login },
+            default_branch: "main",
+          },
+        }),
+      ).ok,
+    ).toBe(true);
+  });
+
+  it("passes original reader-first dispatches for every allowlisted project", () => {
+    const allowed = projects.filter((p) => ["fcr", "chief", "promptos", "sol"].includes(p.slug));
+    expect(allowed).toHaveLength(4);
+    for (const p of allowed) {
+      const draft = buildGossipGirlDraft(p, 2, "2026-11-28T00:00:00Z");
+      expect(checkGossipGirlDraft(draft).decision).toBe("passed");
+      expect(draft.text).toContain("2 public updates");
+      expect(draft.text).not.toContain(sha);
+    }
+  });
+
+  it("withholds restricted details and unverified claims even with relaxed settings", () => {
+    const settings = { minReaderMentions: 0, maxInternalHits: 9, maxUnverifiedHits: 9 };
+    const draft = { title: "API key", text: "You get guaranteed revenue" };
+    const check = checkGossipGirlDraft(draft, settings);
+    expect(check.decision).toBe("withheld");
+    expect(check.reasons).toContain("internal_detail");
+    expect(check.reasons).toContain("unverified_claim");
+  });
+
+  it("revalidates against stricter current reader thresholds", () => {
+    const draft = { title: "Field Notes", text: "One update for you." };
+    expect(checkGossipGirlDraft(draft).decision).toBe("passed");
+    expect(checkGossipGirlDraft(draft, { ...DS, minReaderMentions: 3 }).decision).toBe(
+      "withheld",
+    );
   });
 });

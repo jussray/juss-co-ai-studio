@@ -32,7 +32,10 @@ export function normalizePush(
   const parsed = pushSchema.safeParse(payload);
   if (!parsed.success) return { ok: false, reason: "malformed_payload" };
   const { repository: r, ref, commits } = parsed.data;
-  if (r.owner.login !== "Jussray" || !(ECOSYSTEM_REPOS as readonly string[]).includes(r.name))
+  if (
+    r.owner.login.toLowerCase() !== "jussray" ||
+    !(ECOSYSTEM_REPOS as readonly string[]).includes(r.name)
+  )
     return { ok: false, reason: "repo_not_allowlisted" };
   if (r.private) return { ok: false, reason: "private_repo" };
   if (ref !== `refs/heads/${r.default_branch}`) return { ok: false, reason: "not_default_branch" };

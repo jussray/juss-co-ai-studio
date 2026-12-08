@@ -8,11 +8,12 @@
       "name": "Daily Brand Content Studio",
       "schedule": "existing daily 09:00 America/New_York",
       "enabled": true,
-      "change": "append Studio release-evidence and journal lanes",
+      "change": "append Studio release-evidence, /gossipgirl fieldnotes, and journal lanes",
       "lanes": [
         "exact-head CI and actionable failure remediation",
         "release issue acceptance verification",
-        "public reader-first journal drafts"
+        "public reader-first journal drafts",
+        "public reader-first /gossipgirl tech commentary dispatch"
       ],
       "public_sources": [
         "founder-control-room",
