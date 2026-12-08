@@ -15,6 +15,7 @@ export const Route = createFileRoute("/")({
     ...pageHead(
       "AI builds. Human possibilities.",
       "Explore Juss & Co AI projects, founder tools, prompt systems, and plain-English build notes from Jussray on GitHub.",
+      { path: "/" },
     ),
     scripts: [
       {

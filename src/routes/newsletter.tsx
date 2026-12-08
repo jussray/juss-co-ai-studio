@@ -7,6 +7,7 @@ export const Route = createFileRoute("/newsletter")({
     pageHead(
       "The newsletter",
       "Follow Juss & Co AI ideas and build notes. The Beehiiv newsletter is being prepared; subscriptions are not open yet.",
+      { path: "/newsletter" },
     ),
   component: Newsletter,
 });
@@ -15,7 +16,7 @@ function Newsletter() {
     <>
       <div className="container-page page-heading">
         <div className="eyebrow">The next chapter</div>
-        <h1>Good ideas deserve good company.</h1>
+        <h1>Newsletter: Good ideas deserve good company.</h1>
         <p>
           A future home for AI ideas, honest project updates, and stories from the Juss & Co world.
           The Beehiiv newsletter is being prepared.

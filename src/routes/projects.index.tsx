@@ -13,6 +13,7 @@ export const Route = createFileRoute("/projects/")({
     pageHead(
       "The AI builds",
       "Explore the Juss & Co technology portfolio, including the Se’kret Bip family, StoryEngine, JussPay and creative tools.",
+      { path: "/projects" },
     ),
   loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery),
   component: Builds,
@@ -23,7 +24,7 @@ function Builds() {
     <div className="container-page">
       <div className="page-heading">
         <div className="eyebrow">The Juss & Co ecosystem</div>
-        <h1>Thoughts becoming things.</h1>
+        <h1>Our AI projects: Thoughts becoming things.</h1>
         <p>
           Many builds. Different jobs. One belief: technology should turn possibility into something
           useful.
