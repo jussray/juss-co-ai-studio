@@ -7,7 +7,9 @@ export function useAuthUser() {
   const [user, setUser] = useState<User | null>(null);
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => setUser(data.user));
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) =>
+      setUser(session?.user ?? null),
+    );
     return () => data.subscription.unsubscribe();
   }, []);
   return user;

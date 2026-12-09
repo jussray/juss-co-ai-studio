@@ -38,14 +38,31 @@ function ResetPage() {
 
   return (
     <section className="container-page py-20">
-      <form onSubmit={(e) => void submit(e)} className="mx-auto grid max-w-md gap-4 rounded-2xl border border-border bg-card p-8">
+      <form
+        onSubmit={(e) => void submit(e)}
+        className="mx-auto grid max-w-md gap-4 rounded-2xl border border-border bg-card p-8"
+      >
         <h1 className="text-4xl">Set a new password</h1>
         <div className="grid gap-2">
           <Label htmlFor="password">New password</Label>
-          <Input id="password" type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Input
+            id="password"
+            type="password"
+            required
+            minLength={8}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
         </div>
-        {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
-        <Button type="submit" disabled={busy}>Save password</Button>
+        {err && (
+          <p role="alert" className="text-sm text-destructive">
+            {err}
+          </p>
+        )}
+        <Button type="submit" disabled={busy}>
+          Save password
+        </Button>
       </form>
     </section>
   );
