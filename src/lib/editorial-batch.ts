@@ -3,7 +3,12 @@ import { readBoundedJson } from "./bounded-json";
 import { projects } from "./content";
 import { ECOSYSTEM_REPOS } from "./github-webhook";
 import { readRepositoryAwareness } from "./repository-awareness";
-import { buildGossipGirlDraft, checkGossipGirlDraft, DEFAULT_SETTINGS, type EditorialSettings } from "./sauce-guard";
+import {
+  buildGossipGirlDraft,
+  checkGossipGirlDraft,
+  DEFAULT_SETTINGS,
+  type EditorialSettings,
+} from "./sauce-guard";
 
 export const EDITORIAL_AUTHOR = {
   name: "Juss & Co Notes Desk",
@@ -11,14 +16,25 @@ export const EDITORIAL_AUTHOR = {
   automation: "automated_draft",
 } as const;
 
-const commitSchema = z.array(z.object({
-  sha: z.string().regex(/^[a-f0-9]{40}$/),
-  commit: z.object({ committer: z.object({ date: z.string().datetime({ offset: true }) }) }),
-})).max(5);
+const commitSchema = z
+  .array(
+    z.object({
+      sha: z.string().regex(/^[a-f0-9]{40}$/),
+      commit: z.object({ committer: z.object({ date: z.string().datetime({ offset: true }) }) }),
+    }),
+  )
+  .max(5);
 
 type Row =
   | { repo: string; status: "unknown" | "no_change_in_sample" | "withheld" }
-  | { repo: string; status: "draft"; draft: { title: string; text: string }; sources: string[]; sourceKeys: string[]; sampleLimitReached: boolean };
+  | {
+      repo: string;
+      status: "draft";
+      draft: { title: string; text: string };
+      sources: string[];
+      sourceKeys: string[];
+      sampleLimitReached: boolean;
+    };
 
 async function readDraft(
   repo: string,
@@ -38,10 +54,13 @@ async function readDraft(
       },
     );
     const commits = commitSchema.parse(await readBoundedJson(response, 524288));
-    if (commits.some((c) => {
-      const time = Date.parse(c.commit.committer.date);
-      return !Number.isFinite(time) || time < since || time > now;
-    })) return { repo, status: "unknown" };
+    if (
+      commits.some((c) => {
+        const time = Date.parse(c.commit.committer.date);
+        return !Number.isFinite(time) || time < since || time > now;
+      })
+    )
+      return { repo, status: "unknown" };
     const shas = [...new Set(commits.map((c) => c.sha))].sort();
     if (!shas.length) return { repo, status: "no_change_in_sample" };
     const project = projects.find((p) => p.repo?.toLowerCase() === repo.toLowerCase()) ?? {
@@ -80,13 +99,17 @@ export async function runEditorialBatch(
   const eligible = inventory.eligible.filter((r) => allow.has(r.name.toLowerCase()));
   const rows: Row[] = [];
   for (let i = 0; i < eligible.length; i += 4) {
-    rows.push(...await Promise.all(
-      eligible.slice(i, i + 4).map((r) => readDraft(r.name, request, now, settings)),
-    ));
+    rows.push(
+      ...(await Promise.all(
+        eligible.slice(i, i + 4).map((r) => readDraft(r.name, request, now, settings)),
+      )),
+    );
   }
   return {
-    status: inventory.notObserved.length || rows.some((r) => r.status === "unknown")
-      ? "partial" as const : "complete_sample" as const,
+    status:
+      inventory.notObserved.length || rows.some((r) => r.status === "unknown")
+        ? ("partial" as const)
+        : ("complete_sample" as const),
     author: EDITORIAL_AUTHOR,
     observedAt: new Date(now).toISOString(),
     scope: "approved_public_repository_sample" as const,

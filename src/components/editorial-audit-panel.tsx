@@ -37,7 +37,9 @@ export function EditorialAuditPanel() {
   const [suggestions, setSuggestions] = useState<Awaited<
     ReturnType<typeof getDistributionSuggestions>
   > | null>(null);
-  const [batch, setBatch] = useState<Awaited<ReturnType<typeof preparePortfolioEditorial>> | null>(null);
+  const [batch, setBatch] = useState<Awaited<ReturnType<typeof preparePortfolioEditorial>> | null>(
+    null,
+  );
   const [batchPending, setBatchPending] = useState(false);
   const [batchError, setBatchError] = useState("");
   const prepareBatch = useServerFn(preparePortfolioEditorial);
@@ -203,32 +205,46 @@ export function EditorialAuditPanel() {
           {batch && (
             <div className="space-y-3">
               <p className="text-sm">
-                <a href={batch.author.githubUrl} target="_blank" rel="noreferrer">{batch.author.name}</a>
-                {" · "}{batch.status === "partial" ? "Partial sample" : "Approved sample checked"}
-                {" · "}{batch.observedAt} (UTC)
+                <a href={batch.author.githubUrl} target="_blank" rel="noreferrer">
+                  {batch.author.name}
+                </a>
+                {" · "}
+                {batch.status === "partial" ? "Partial sample" : "Approved sample checked"}
+                {" · "}
+                {batch.observedAt} (UTC)
               </p>
               <p className="text-sm">
-                {batch.publicObserved} public repositories observed; {batch.candidates.length} new review
-                candidates; {batch.notObserved.length} approved sources not observed.
+                {batch.publicObserved} public repositories observed; {batch.candidates.length} new
+                review candidates; {batch.notObserved.length} approved sources not observed.
               </p>
               <ul className="space-y-3">
                 {batch.rows.map((row) => (
                   <li key={row.repo} className="text-sm">
-                    <strong>{row.repo}</strong>{" · "}{row.status.replace(/_/g, " ")}
+                    <strong>{row.repo}</strong>
+                    {" · "}
+                    {row.status.replace(/_/g, " ")}
                     {row.status === "draft" && (
                       <details className="mt-2">
                         <summary>{row.draft.title}</summary>
                         <p className="whitespace-pre-wrap">{row.draft.text}</p>
-                        {row.sampleLimitReached && <p>Bounded five-commit sample; additional activity may exist.</p>}
+                        {row.sampleLimitReached && (
+                          <p>Bounded five-commit sample; additional activity may exist.</p>
+                        )}
                         {row.sources.map((url) => (
-                          <div key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></div>
+                          <div key={url}>
+                            <a href={url} target="_blank" rel="noreferrer">
+                              {url}
+                            </a>
+                          </div>
                         ))}
                       </details>
                     )}
                   </li>
                 ))}
               </ul>
-              <p className="text-sm">Drafts are not saved or published. Review and retain separately.</p>
+              <p className="text-sm">
+                Drafts are not saved or published. Review and retain separately.
+              </p>
             </div>
           )}
         </div>

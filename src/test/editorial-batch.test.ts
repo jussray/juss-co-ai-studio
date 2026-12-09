@@ -9,7 +9,10 @@ const inventory = [
   { id: 3, name: "unapproved-new", owner: { login: "jussray" }, private: false, archived: false },
   { id: 4, name: "hidden", owner: { login: "jussray" }, private: true, archived: false },
 ];
-const commit = { sha, commit: { committer: { date: "2026-12-09T10:00:00Z" }, message: "NEVER COPY raw commit text" } };
+const commit = {
+  sha,
+  commit: { committer: { date: "2026-12-09T10:00:00Z" }, message: "NEVER COPY raw commit text" },
+};
 
 describe("founder editorial batch", () => {
   it("creates guarded, GitHub-linked drafts only for approved public repos and reports new candidates", async () => {
@@ -26,7 +29,9 @@ describe("founder editorial batch", () => {
     expect(result.author.automation).toBe("automated_draft");
     expect(result.authorizesPublication).toBe(false);
     expect(result.candidates.map((r) => r.name)).toEqual(["unapproved-new"]);
-    expect(result.rows.find((r) => r.repo === "chief-ai-machine")?.status).toBe("no_change_in_sample");
+    expect(result.rows.find((r) => r.repo === "chief-ai-machine")?.status).toBe(
+      "no_change_in_sample",
+    );
     const row = result.rows.find((r) => r.repo === "promptos");
     expect(row?.status).toBe("draft");
     if (row?.status !== "draft") throw new Error("draft missing");
@@ -43,10 +48,13 @@ describe("founder editorial batch", () => {
   });
 
   it("marks failed repository reads unknown instead of reporting no change", async () => {
-    const request = vi.fn<typeof fetch>().mockImplementation(async (input) =>
-      String(input).includes("/users/jussray/repos?") ? Response.json(inventory) :
-        new Response("unavailable", { status: 503 }),
-    );
+    const request = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async (input) =>
+        String(input).includes("/users/jussray/repos?")
+          ? Response.json(inventory)
+          : new Response("unavailable", { status: 503 }),
+      );
     const result = await runEditorialBatch(request, now, ["promptos", "absent"]);
     expect(result.status).toBe("partial");
     expect(result.notObserved).toEqual(["absent"]);
@@ -54,10 +62,13 @@ describe("founder editorial batch", () => {
   });
 
   it("does not draft from invalid, future or stale commit evidence", async () => {
-    const request = vi.fn<typeof fetch>().mockImplementation(async (input) =>
-      String(input).includes("/users/jussray/repos?") ? Response.json(inventory) :
-        Response.json([{ ...commit, commit: { committer: { date: "2026-12-10T10:00:00Z" } } }]),
-    );
+    const request = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async (input) =>
+        String(input).includes("/users/jussray/repos?")
+          ? Response.json(inventory)
+          : Response.json([{ ...commit, commit: { committer: { date: "2026-12-10T10:00:00Z" } } }]),
+      );
     const result = await runEditorialBatch(request, now, ["promptos"]);
     expect(result.rows).toEqual([{ repo: "promptos", status: "unknown" }]);
   });

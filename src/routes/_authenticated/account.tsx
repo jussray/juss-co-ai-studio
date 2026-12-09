@@ -47,14 +47,12 @@ function AccountPage() {
   async function save(e: FormEvent) {
     e.preventDefault();
     if (!userId) return;
-    const { error } = await supabase
-      .from("profiles")
-      .upsert({
-        id: userId,
-        display_name: name.trim() || null,
-        avatar_url: avatar.trim() || null,
-        updated_at: new Date().toISOString(),
-      });
+    const { error } = await supabase.from("profiles").upsert({
+      id: userId,
+      display_name: name.trim() || null,
+      avatar_url: avatar.trim() || null,
+      updated_at: new Date().toISOString(),
+    });
     setStatus(error ? "Couldn't save. Please try again." : "Saved.");
   }
 
