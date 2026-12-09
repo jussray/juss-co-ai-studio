@@ -31,6 +31,7 @@ export type Database = {
           repo: string
           unverified_hits: number
         }
+        ComputedFields: never
         Insert: {
           commit_count?: number
           created_at?: string
@@ -73,6 +74,7 @@ export type Database = {
           min_reader_mentions: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           max_internal_hits?: number
@@ -85,6 +87,31 @@ export type Database = {
           max_internal_hits?: number
           max_unverified_hits?: number
           min_reader_mentions?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
           updated_at?: string
         }
         Relationships: []
@@ -102,6 +129,7 @@ export type Database = {
           repo: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           commit_count?: number
