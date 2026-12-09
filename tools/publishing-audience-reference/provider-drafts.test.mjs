@@ -12,8 +12,13 @@ const postId = "post_00000000-0000-4000-8000-000000000002";
 function fixture(responses, allowed = true) {
   const calls = [];
   const settlements = [];
+  const recorded = [];
   const store = {
     claim: async () => allowed,
+    recordProviderId: async (...args) => {
+      recorded.push(args);
+      return true;
+    },
     settle: async (...args) => {
       settlements.push(args);
       return true;
@@ -22,6 +27,7 @@ function fixture(responses, allowed = true) {
   return {
     calls,
     settlements,
+    recorded,
     input: {
       approvalId: "approved-1",
       edition,
@@ -67,6 +73,7 @@ test("Mailchimp creates only a draft, verifies targeting, sets content, and read
     ),
   );
   assert.deepEqual(JSON.parse(f.calls[2].body), { html: edition.html });
+  assert.deepEqual(f.recorded, [["approved-1", "campaign1"]]);
 });
 test("Mailchimp unexpected state prevents content write and retains draft ID for review", async () => {
   const f = fixture([
@@ -86,6 +93,7 @@ test("Beehiiv sends explicit draft status and stores asynchronous ID for reconci
   assert.equal(JSON.parse(f.calls[0].body).status, "draft");
   assert.equal(f.calls.length, 2);
   assert.deepEqual(f.settlements[0], ["approved-1", "needs_review", postId]);
+  assert.deepEqual(f.recorded, [["approved-1", postId]]);
 });
 test("Beehiiv verifies draft identity and exact content; transformed content requires review", async () => {
   for (const html of [edition.html, "changed"]) {
@@ -113,4 +121,21 @@ test("no approval or missing credential means no provider HTTP call", async () =
     "blocked",
   );
   assert.equal(f.calls.length, 0);
+});
+
+test("beehiiv and Mailchimp stop before further HTTP if draft ID persistence fails", async () => {
+  for (const [execute, config, response] of [
+    [executeBeehiivDraft, bh, Response.json({ data: { id: postId } }, { status: 201 })],
+    [executeMailchimpDraft, mc, Response.json({ id: "campaign1" })],
+  ]) {
+    const f = fixture([response]);
+    f.input.store.recordProviderId = async () => false;
+    const result = await execute({ ...f.input, config });
+    assert.equal(result.state, "needs_review");
+    assert.deepEqual(
+      f.calls.map((c) => c.method),
+      ["POST"],
+    );
+    assert.equal(f.settlements[0][1], "needs_review");
+  }
 });

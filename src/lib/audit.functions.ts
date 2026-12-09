@@ -86,7 +86,7 @@ export const retryItem = createServerFn({ method: "POST" })
     const m = await import("@/lib/ingest.server");
     if (data.kind === "delivery")
       return { status: (await m.retryDelivery(data.id)).status as string };
-    return { status: (await m.publishGhostDraft(data.id, data.approval)) as string };
+    return { status: await m.publishGhostDraft() };
   });
 
 export const saveThresholds = createServerFn({ method: "POST" })
@@ -134,5 +134,28 @@ export const reviewGhostDraft = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin(data.token);
     const { previewGhostDraft } = await import("@/lib/ingest.server");
-    return previewGhostDraft(data.id);
+    return previewGhostDraft();
+  });
+
+/** Read-only founder recommendations; no provider submission or customer-data access. */
+export const getDistributionSuggestions = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ token: z.string().max(200) }).parse(input))
+  .handler(async ({ data }) => {
+    await requireAdmin(data.token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { beehiivConfiguration } = await import("@/lib/beehiiv.server");
+    const { suggestDistribution } = await import("@/lib/distribution-suggest");
+    const { data: rows, error } = await supabaseAdmin
+      .from("editorial_audit")
+      .select("decision")
+      .order("created_at", { ascending: false })
+      .limit(25);
+    if (error || !rows) throw new Error("Editorial evidence unavailable");
+    return suggestDistribution(
+      {
+        passed: rows.filter((row) => row.decision === "passed").length,
+        withheld: rows.filter((row) => row.decision === "withheld").length,
+      },
+      beehiivConfiguration(),
+    );
   });

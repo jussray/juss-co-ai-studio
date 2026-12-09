@@ -52,14 +52,25 @@ export function createDraftStore(db) {
         now,
       );
     },
+    async recordProviderId(id, providerId) {
+      if (!validId(id) || !validId(providerId)) return false;
+      return one(
+        "UPDATE editorial_draft_approval SET provider_id=? WHERE id=? AND state='creating' AND provider_id IS NULL RETURNING 1 AS claimed",
+        providerId,
+        id,
+      );
+    },
     async settle(id, state, providerId) {
       if (!validId(id) || !["draft", "needs_review"].includes(state)) return false;
       if (state === "draft" && !validId(providerId)) return false;
+      const retained = validId(providerId) ? providerId : null;
       return one(
-        "UPDATE editorial_draft_approval SET state=?,provider_id=? WHERE id=? AND state='creating' RETURNING 1 AS claimed",
+        "UPDATE editorial_draft_approval SET state=?,provider_id=COALESCE(provider_id,?) WHERE id=? AND state='creating' AND (provider_id IS NULL OR ? IS NULL OR provider_id=?) RETURNING 1 AS claimed",
         state,
-        validId(providerId) ? providerId : null,
+        retained,
         id,
+        retained,
+        retained,
       );
     },
   };
@@ -88,16 +99,27 @@ export async function executeApprovedDraft({
     return { state: "needs_review" };
   }
   let receipt;
+  let acceptedId;
   try {
-    receipt = await create(request);
-    if (receipt?.state !== "draft" || !validId(receipt.id)) throw Error("unverified_draft");
+    receipt = await create(request, async (providerId) => {
+      if (!validId(providerId) || acceptedId) throw Error("invalid_provider_identity");
+      acceptedId = providerId;
+      if (!(await store.recordProviderId(approvalId, providerId)))
+        throw Error("unverified_provider_identity_write");
+    });
+    if (
+      receipt?.state !== "draft" ||
+      !validId(receipt.id) ||
+      (acceptedId && receipt.id !== acceptedId)
+    )
+      throw Error("unverified_draft");
     if (!(await store.settle(approvalId, "draft", receipt.id)))
       throw Error("unverified_settlement");
     return { state: "draft", providerId: receipt.id };
   } catch {
     // A failed settlement must not reopen the claim. Reconciliation is manual.
     try {
-      await store.settle(approvalId, "needs_review", receipt?.id);
+      await store.settle(approvalId, "needs_review", acceptedId ?? receipt?.id);
     } catch {
       return { state: "needs_review" };
     }
