@@ -34,7 +34,11 @@ function AccountPage() {
       if (!u) return;
       setUserId(u.id);
       setEmail(u.email ?? "");
-      const { data: p } = await supabase.from("profiles").select("display_name, avatar_url").eq("id", u.id).maybeSingle();
+      const { data: p } = await supabase
+        .from("profiles")
+        .select("display_name, avatar_url")
+        .eq("id", u.id)
+        .maybeSingle();
       setName(p?.display_name ?? "");
       setAvatar(p?.avatar_url ?? "");
     })();
@@ -43,15 +47,21 @@ function AccountPage() {
   async function save(e: FormEvent) {
     e.preventDefault();
     if (!userId) return;
-    const { error } = await supabase
-      .from("profiles")
-      .upsert({ id: userId, display_name: name.trim() || null, avatar_url: avatar.trim() || null, updated_at: new Date().toISOString() });
+    const { error } = await supabase.from("profiles").upsert({
+      id: userId,
+      display_name: name.trim() || null,
+      avatar_url: avatar.trim() || null,
+      updated_at: new Date().toISOString(),
+    });
     setStatus(error ? "Couldn't save. Please try again." : "Saved.");
   }
 
   return (
     <section className="container-page py-20">
-      <form onSubmit={(e) => void save(e)} className="mx-auto grid max-w-md gap-4 rounded-2xl border border-border bg-card p-8">
+      <form
+        onSubmit={(e) => void save(e)}
+        className="mx-auto grid max-w-md gap-4 rounded-2xl border border-border bg-card p-8"
+      >
         <h1 className="text-4xl">Your profile</h1>
         <p className="text-sm text-muted-foreground">{email}</p>
         {avatar && <img src={avatar} alt="" className="size-16 rounded-full object-cover" />}
@@ -61,7 +71,13 @@ function AccountPage() {
         </div>
         <div className="grid gap-2">
           <Label htmlFor="avatar">Avatar image link</Label>
-          <Input id="avatar" type="url" value={avatar} onChange={(e) => setAvatar(e.target.value)} placeholder="https://…" />
+          <Input
+            id="avatar"
+            type="url"
+            value={avatar}
+            onChange={(e) => setAvatar(e.target.value)}
+            placeholder="https://…"
+          />
         </div>
         {status && <p className="text-sm text-primary">{status}</p>}
         <Button type="submit">Save profile</Button>
