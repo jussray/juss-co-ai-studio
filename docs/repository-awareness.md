@@ -11,3 +11,5 @@ Use the existing Daily Brand Content Studio schedule; no duplicate scheduler. Re
 Editorial voices: social — Founder With Receipts; Juss & Co. — Luxury Tech Insider; AI Field Notes — Founder Society (XOXO, Notes Desk.). Preserve product-specific brand and safety boundaries.
 
 Proof: focused inventory regression tests, exact-head Studio CI, independent release review, and authenticated runtime observation. Revert the isolated PR if needed; preserve existing source policy and receipts.
+
+The founder-only `preparePortfolioEditorial` server function prepares a four-way bounded batch of recent public commit samples for approved repositories. It attributes drafts to Juss & Co Notes Desk and links the public GitHub owner and exact source commits, keeps commit text out of the draft, applies current Sauce Guard settings, reports unavailable samples separately, and returns stable per-commit source keys for downstream deduplication. Newly discovered repositories remain review candidates. This is a callable source integration, not a verified scheduler invocation, durable draft store, provider delivery, or authorization to publish.

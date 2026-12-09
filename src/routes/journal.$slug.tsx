@@ -25,7 +25,7 @@ export const Route = createFileRoute("/journal/$slug")({
                 "@type": "Article",
                 headline: loaderData.title,
                 description: loaderData.description,
-                author: { "@type": "Organization", name: "Juss & Co" },
+                author: { "@type": "Organization", name: "Juss & Co Notes Desk", url: "https://github.com/Jussray" },
                 publisher: { "@type": "Organization", name: "Juss & Co" },
                 articleSection: loaderData.category,
               }),
@@ -51,7 +51,7 @@ function Story() {
           <div className="article-author">
             <span className="author-mark">J</span>
             <span>
-              Juss & Co journal <span className="mx-2">·</span>
+              <a href="https://github.com/Jussray" target="_blank" rel="noreferrer">Juss & Co Notes Desk</a>{" "}<span className="mx-2">·</span>
               {article.read}
             </span>
           </div>
