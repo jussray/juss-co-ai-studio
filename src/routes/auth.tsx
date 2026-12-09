@@ -29,11 +29,13 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [socialBusy, setSocialBusy] = useState<"google" | "lovable" | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (busy || socialBusy) return;
     setBusy(true);
     setErr(null);
     setMsg(null);
@@ -65,13 +67,47 @@ function AuthPage() {
   }
 
   async function social(provider: "google" | "lovable") {
+    if (busy || socialBusy) return;
+    setSocialBusy(provider);
     setErr(null);
-    const r = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
-    if (r.error) setErr(r.error instanceof Error ? r.error.message : "Sign-in failed.");
-    else if (!r.redirected) await navigate({ to: "/" });
+    setMsg(null);
+    try {
+      const result = await lovable.auth.signInWithOAuth(provider, {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) throw result.error;
+      if (result.redirected) return;
+      // The generated adapter can return success even if setSession returned an error.
+      const {
+        data: { session },
+        error,
+      } = await supabase.auth.getSession();
+      if (
+        error ||
+        !session ||
+        session.user.is_anonymous ||
+        !("tokens" in result) ||
+        session.access_token !== result.tokens?.access_token
+      ) {
+        throw new Error("OAuth session was not established");
+      }
+      await navigate({ to: "/" });
+    } catch {
+      const name = provider === "lovable" ? "Lovable" : "Google";
+      setErr(
+        `Couldn't finish signing in with ${name}. Try again or use a sign-in method already linked to your account.`,
+      );
+    } finally {
+      setSocialBusy(null);
+    }
   }
 
-  const title = mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : "Welcome back";
+  const title =
+    mode === "signup"
+      ? "Create your account"
+      : mode === "forgot"
+        ? "Reset your password"
+        : "Welcome back";
 
   return (
     <section className="container-page py-20">
@@ -79,36 +115,91 @@ function AuthPage() {
         <h1 className="text-4xl">{title}</h1>
         {mode !== "forgot" && (
           <div className="mt-6 grid gap-3">
-            <Button variant="outline" onClick={() => void social("google")}>Continue with Google</Button>
-            <Button variant="outline" onClick={() => void social("lovable")}>Continue with Lovable</Button>
-            <p className="text-center text-xs text-muted-foreground">or use email</p>
+            <Button
+              variant="outline"
+              disabled={busy || socialBusy !== null}
+              onClick={() => void social("google")}
+            >
+              Continue with Google
+            </Button>
+            <Button
+              variant="outline"
+              disabled={busy || socialBusy !== null}
+              onClick={() => void social("lovable")}
+            >
+              Continue with Lovable
+            </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              If Lovable says it can’t load your SSO provider, come back here and use Google or
+              email if that method is already linked to your account.
+            </p>
           </div>
         )}
         <form onSubmit={(e) => void submit(e)} className="mt-4 grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input
+              id="email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
           {mode !== "forgot" && (
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" required minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Input
+                id="password"
+                type="password"
+                required
+                minLength={8}
+                autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
             </div>
           )}
-          {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
+          {err && (
+            <p role="alert" className="text-sm text-destructive">
+              {err}
+            </p>
+          )}
           {msg && <p className="text-sm text-primary">{msg}</p>}
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy || socialBusy !== null}>
             {mode === "signup" ? "Sign up" : mode === "forgot" ? "Send reset link" : "Sign in"}
           </Button>
         </form>
         <div className="mt-6 flex flex-wrap justify-between gap-2 text-sm text-muted-foreground">
           {mode === "signin" ? (
             <>
-              <button type="button" className="underline" onClick={() => setMode("signup")}>Create an account</button>
-              <button type="button" className="underline" onClick={() => setMode("forgot")}>Forgot password?</button>
+              <button
+                type="button"
+                disabled={busy || socialBusy !== null}
+                className="underline"
+                onClick={() => setMode("signup")}
+              >
+                Create an account
+              </button>
+              <button
+                type="button"
+                disabled={busy || socialBusy !== null}
+                className="underline"
+                onClick={() => setMode("forgot")}
+              >
+                Forgot password?
+              </button>
             </>
           ) : (
-            <button type="button" className="underline" onClick={() => setMode("signin")}>Back to sign in</button>
+            <button
+              type="button"
+              disabled={busy || socialBusy !== null}
+              className="underline"
+              onClick={() => setMode("signin")}
+            >
+              Back to sign in
+            </button>
           )}
         </div>
       </div>
