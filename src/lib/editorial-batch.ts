@@ -44,7 +44,7 @@ async function readDraft(
     })) return { repo, status: "unknown" };
     const shas = [...new Set(commits.map((c) => c.sha))].sort();
     if (!shas.length) return { repo, status: "no_change_in_sample" };
-    const project = projects.find((p) => p.repo.toLowerCase() === repo.toLowerCase()) ?? {
+    const project = projects.find((p) => p.repo?.toLowerCase() === repo.toLowerCase()) ?? {
       name: repo,
       slug: repo.toLowerCase(),
       description: "A project in the Juss & Co public portfolio.",
