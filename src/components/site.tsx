@@ -1,4 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuthUser } from "@/hooks/use-auth";
 import { useState } from "react";
 import {
   Crown,
@@ -19,6 +22,35 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { projects, articles } from "@/lib/content";
+function AccountControl() {
+  const user = useAuthUser();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  if (!user) {
+    return (
+      <Button variant="ghost" asChild>
+        <Link to="/auth">Sign in</Link>
+      </Button>
+    );
+  }
+  async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  }
+  return (
+    <>
+      <Button variant="ghost" asChild>
+        <Link to="/account">Account</Link>
+      </Button>
+      <Button variant="ghost" onClick={() => void signOut()} title={user.email ?? undefined}>
+        Sign out
+      </Button>
+    </>
+  );
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
   return (
@@ -46,6 +78,7 @@ export function Header() {
             Ask AI <Sparkles className="inline size-3" />
           </Link>
         </nav>
+        <AccountControl />
         <Button variant="outline" className="header-newsletter" asChild>
           <Link to="/newsletter">
             The newsletter <ArrowUpRight />
