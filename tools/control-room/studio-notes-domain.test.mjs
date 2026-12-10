@@ -36,8 +36,14 @@ for (const [name, input, expected] of [
 }
 
 test("automatic production release is restricted to a verified same-repository main push", () => {
-  const workflow = readFileSync(new URL("../../.github/workflows/studio-cloudflare-deployment.yml", import.meta.url), "utf8");
-  assert.match(workflow, /workflow_run:\s+workflows: \["Studio verification"\]\s+types: \[completed\]\s+branches: \[main\]/);
+  const workflow = readFileSync(
+    new URL("../../.github/workflows/studio-cloudflare-deployment.yml", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    workflow,
+    /workflow_run:\s+workflows: \["Studio verification"\]\s+types: \[completed\]\s+branches: \[main\]/,
+  );
   const deployment = workflow.split("\n  deploy:\n")[1];
   assert.ok(deployment);
   for (const guard of [
