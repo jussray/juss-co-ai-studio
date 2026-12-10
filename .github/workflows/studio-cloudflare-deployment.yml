@@ -92,10 +92,12 @@ jobs:
           set -euo pipefail
           [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
           [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-f0-9]{32}$ ]]
-          [[ "$STUDIO_WORKERS_DEV_URL" =~ ^https://jussray-juss-co-ai-studio\.[a-z0-9-]+\.workers\.dev$ ]]
           for key in CLOUDFLARE_API_TOKEN SUPABASE_URL SUPABASE_PUBLISHABLE_KEY SUPABASE_SERVICE_ROLE_KEY LAB_ADMIN_TOKEN GITHUB_WEBHOOK_SECRET; do
             [[ -n "${!key}" ]] || { echo "::error::Missing $key"; exit 1; }
           done
+          # Cloudflare owns this address. An optional configured value is an assertion, not a redirect.
+          subdomain="$(curl --fail --silent --show-error --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain")"
+          STUDIO_WORKERS_DEV_URL="$(printf '%s' "$subdomain" | jq -er --arg configured "$STUDIO_WORKERS_DEV_URL" -f tools/studio-deploy/workers-dev-url.jq)"
           umask 077
           secrets_file="$(mktemp "$RUNNER_TEMP/studio-secrets.XXXXXX")"
           trap 'rm -f "$secrets_file"' EXIT

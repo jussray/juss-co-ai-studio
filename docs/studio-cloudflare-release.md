@@ -9,8 +9,10 @@ The Studio is a server-rendered Nitro Cloudflare module. Its dedicated target is
 2. Merge only when required checks pass. The deployment preflight requires the canonical
    Studio push run for the exact main SHA, its current successful attempt, and its CI evidence upload.
 3. Configure the GitHub environment `studio-production` with deployment approval and main-only rules.
-   Set environment variables `STUDIO_CLOUDFLARE_ACCOUNT_ID` and
-   `STUDIO_WORKERS_DEV_URL` (the existing account's dedicated Worker URL).
+   Set `STUDIO_CLOUDFLARE_ACCOUNT_ID`. The protected job reads the account’s
+   Workers subdomain before deployment to derive the exact dedicated Worker URL.
+   If set, `STUDIO_WORKERS_DEV_URL` must match that provider-derived URL. An
+   unreadable subdomain or mismatch stops release before deployment.
    Set environment secret `STUDIO_CLOUDFLARE_API_TOKEN` with minimum required Worker deployment,
    assets and domain-read permissions, and server runtime secrets `SUPABASE_URL`,
    `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
