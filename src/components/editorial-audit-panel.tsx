@@ -178,8 +178,8 @@ export function EditorialAuditPanel() {
       <div className="chat-panel min-h-0! mt-6 space-y-3">
         <h3 className="font-semibold">Portfolio editorial author</h3>
         <p className="text-sm">
-          Prepare unpublished, source-linked drafts for approved public repositories. New sources
-          remain review candidates. No provider submission or automatic publication.
+          Collect source-linked activity notes from approved public repositories. A commit sample is
+          not a story; verify a reader-facing change before drafting one. No automatic publication.
         </p>
         <button
           type="button"
@@ -198,7 +198,7 @@ export function EditorialAuditPanel() {
             }
           }}
         >
-          {batchPending ? "Checking approved public sources…" : "Prepare portfolio drafts"}
+          {batchPending ? "Checking approved public sources…" : "Collect public activity notes"}
         </button>
         <div aria-live="polite">
           {batchError && <p role="alert">{batchError}</p>}
@@ -223,7 +223,7 @@ export function EditorialAuditPanel() {
                     <strong>{row.repo}</strong>
                     {" · "}
                     {row.status.replace(/_/g, " ")}
-                    {row.status === "draft" && (
+                    {row.status === "activity_sample" && (
                       <details className="mt-2">
                         <summary>{row.draft.title}</summary>
                         <p className="whitespace-pre-wrap">{row.draft.text}</p>
@@ -243,7 +243,7 @@ export function EditorialAuditPanel() {
                 ))}
               </ul>
               <p className="text-sm">
-                Drafts are not saved or published. Review and retain separately.
+                Notes are not saved or published. Review and retain separately.
               </p>
             </div>
           )}

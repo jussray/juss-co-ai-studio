@@ -29,7 +29,7 @@ type Row =
   | { repo: string; status: "unknown" | "no_change_in_sample" | "withheld" }
   | {
       repo: string;
-      status: "draft";
+      status: "activity_sample";
       draft: { title: string; text: string };
       sources: string[];
       sourceKeys: string[];
@@ -69,13 +69,18 @@ async function readDraft(
       description: "A project in the Juss & Co public portfolio.",
       purpose: "Follow its public development without assuming availability or readiness.",
     };
-    const draft = buildGossipGirlDraft(project, shas.length, new Date(now).toISOString());
+    const draft = buildGossipGirlDraft(
+      project,
+      shas.length,
+      new Date(now).toISOString(),
+      "rolling-24-hour-sample",
+    );
     if (checkGossipGirlDraft(draft, settings).decision !== "passed") {
       return { repo, status: "withheld" };
     }
     return {
       repo,
-      status: "draft",
+      status: "activity_sample",
       draft: { title: draft.title, text: draft.text },
       sources: shas.map((sha) => `https://github.com/Jussray/${repo}/commit/${sha}`),
       sourceKeys: shas.map((sha) => `${repo.toLowerCase()}:${sha}`),
