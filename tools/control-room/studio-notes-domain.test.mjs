@@ -74,8 +74,8 @@ for (const [name, input, configured, expected] of [
   ["accepts an exact configured assertion", provider, expectedWorkerUrl, expectedWorkerUrl],
   [
     "rejects cross-account overrides",
-    provider, expectedWorkerUrl.replace("fixture-account",
-    "other"),
+    provider,
+    expectedWorkerUrl.replace("fixture-account", "other"),
     null,
   ],
   ["rejects provider errors", { ...provider, success: false }, "", null],
