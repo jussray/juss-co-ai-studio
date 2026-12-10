@@ -2,6 +2,10 @@ name: Studio Cloudflare deployment
 on:
   pull_request:
     branches: [main]
+  workflow_run:
+    workflows: ["Studio verification"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       expected_sha:
@@ -16,6 +20,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.repository.full_name == github.repository && github.event.workflow_run.head_sha == github.sha && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -34,7 +42,9 @@ jobs:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bash tools/studio-deploy/prepare.sh "$EXPECTED_SHA"
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.repository.full_name == github.repository && github.event.workflow_run.head_sha == github.sha && github.ref == 'refs/heads/main')
     needs: prepare
     runs-on: ubuntu-latest
     environment: studio-production
@@ -46,7 +56,7 @@ jobs:
           persist-credentials: false
       - name: Require exact current main and successful Studio verification
         env:
-          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha || inputs.expected_sha }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |

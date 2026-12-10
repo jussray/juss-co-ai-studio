@@ -17,8 +17,11 @@ The Studio is a server-rendered Nitro Cloudflare module. Its dedicated target is
    `LAB_ADMIN_TOKEN`, and `GITHUB_WEBHOOK_SECRET` for the correct existing Studio project.
    Optional Ghost and Lovable gateway secrets must come from their authorized owner.
    Never copy credentials from another project, print them, or commit them.
-4. Dispatch Studio Cloudflare deployment from main with the verified full SHA.
-   It rebuilds, dry-runs, publishes only the dedicated Worker and verifies the release JSON,
+4. A successful canonical Studio verification push run on current `main` automatically
+   starts Studio Cloudflare deployment. Failed, fork, pull-request, manual-verification and
+   stale-source runs cannot start production. Manual deployment dispatch remains available
+   with the verified full SHA. The production environment approval and exact-head preflight
+   still apply to both paths. It rebuilds, dry-runs, publishes only the dedicated Worker and verifies the release JSON,
    home and lab routes. Initial deployment does not attach any custom domain.
    If the dedicated Worker does not yet exist and Notes has no custom-domain binding,
    verify the first release on the dedicated workers.dev address. A Notes 503 or a TXT
