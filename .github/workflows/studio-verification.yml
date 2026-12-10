@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, 'build/audience-publishing-persistence-proof']
+    branches: [main, 'build/audience-publishing-persistence-proof', 'feat/notes-editorial-batch-20261209']
   workflow_dispatch:
 permissions:
   contents: read

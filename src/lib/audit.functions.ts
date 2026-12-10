@@ -159,3 +159,13 @@ export const getDistributionSuggestions = createServerFn({ method: "POST" })
       beehiivConfiguration(),
     );
   });
+
+/** Founder-only batch preparation; never publishes or persists an unapproved draft. */
+export const preparePortfolioEditorial = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ token: z.string().max(200) }).parse(input))
+  .handler(async ({ data }) => {
+    await requireAdmin(data.token);
+    const { runEditorialBatch } = await import("@/lib/editorial-batch");
+    const { loadSettings } = await import("@/lib/ingest.server");
+    return runEditorialBatch(fetch, Date.now(), undefined, await loadSettings());
+  });
