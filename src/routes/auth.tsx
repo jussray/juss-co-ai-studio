@@ -41,13 +41,17 @@ function AuthPage() {
     setMsg(null);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        setMsg("Check your email to confirm your account, then sign in.");
+        if (data.session && !data.session.user.is_anonymous) {
+          await navigate({ to: "/" });
+        } else {
+          setMsg("Check your email to confirm your account, then sign in.");
+        }
       } else if (mode === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,

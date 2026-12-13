@@ -1,19 +1,11 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { PromptSandbox } from "@/components/prompt-sandbox";
 import { collaborationOptions, prepareCollaboration } from "@/lib/collaboration";
 import { Button } from "@/components/ui/button";
-import { buildDiagnostic, runStudioDemo, scenarios, type DemoMode } from "@/lib/studio-demo";
+import { buildDiagnostic } from "@/lib/studio-demo";
 
-const names: Record<DemoMode, string> = {
-  promptos: "PromptOS — instruction design",
-  chief: "Chief AI Machine — decision proposal",
-  sol: "SolContinuity — synthetic failover",
-};
-
-export function StudioPlayground() {
-  const [mode, setMode] = useState<DemoMode>("promptos");
-  const [input, setInput] = useState("");
-  const [scenario, setScenario] = useState("healthy");
-  const [output, setOutput] = useState("");
+export function StudioPlayground({ aiEnabled = false }: { aiEnabled?: boolean }) {
   const [goal, setGoal] = useState("new-build");
   const [stage, setStage] = useState("planning");
   const [evidence, setEvidence] = useState("unknown");
@@ -29,13 +21,13 @@ export function StudioPlayground() {
       </h2>
       <p className="intro-copy">
         These independent, browser-local examples demonstrate concepts, not the original product
-        runtimes. No model calls, account access, submissions, or provider actions occur here.
+        runtimes. Local previews make no model calls. Optional AI answers use the separate site guide, not original product runtimes.
       </p>
       <div id="collaborate" className="chat-panel mb-6">
         <h3>Explore a collaboration</h3>
         <p className="intro-copy">
           Prepare a local brief for research, integration, creative work or product feedback.
-          Submissions are not open yet. No contact details are collected.
+          This preparation stays local. To submit a private custom-build inquiry, use the form below.
         </p>
         <form
           className="space-y-3"
@@ -68,84 +60,9 @@ export function StudioPlayground() {
           {brief && <pre className="chat-message whitespace-pre-wrap break-words">{brief}</pre>}
         </div>
       </div>
+      <Button variant="outline" className="mb-6" asChild><Link to="/build-with-us">Ask for a custom AI build</Link></Button>
       <div className="project-detail-grid">
-        <div className="chat-panel">
-          <h3>Interactive sandbox</h3>
-          <label className="block mt-4" htmlFor="demo-mode">
-            Choose a demonstration
-          </label>
-          <select
-            className="search-input mt-2"
-            id="demo-mode"
-            value={mode}
-            onChange={(e) => {
-              setMode(e.target.value as DemoMode);
-              setOutput("");
-              setInput("");
-            }}
-          >
-            {Object.entries(names).map(([value, name]) => (
-              <option key={value} value={value}>
-                {name}
-              </option>
-            ))}
-          </select>
-          <form
-            className="mt-4 space-y-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setOutput(runStudioDemo(mode, mode === "sol" ? scenario : input).output);
-            }}
-          >
-            {mode === "sol" ? (
-              <>
-                <label className="block" htmlFor="demo-scenario">
-                  Synthetic route state
-                </label>
-                <select
-                  className="search-input"
-                  id="demo-scenario"
-                  value={scenario}
-                  onChange={(e) => {
-                    setScenario(e.target.value);
-                    setOutput("");
-                  }}
-                >
-                  {scenarios.map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              </>
-            ) : (
-              <>
-                <label className="block" htmlFor="demo-input">
-                  Example task (no private data)
-                </label>
-                <textarea
-                  className="search-input w-full min-h-24"
-                  id="demo-input"
-                  maxLength={600}
-                  value={input}
-                  onChange={(e) => {
-                    setInput(e.target.value);
-                    setOutput("");
-                  }}
-                />
-              </>
-            )}
-            <Button type="submit" disabled={mode !== "sol" && !input.trim()}>
-              Run local example
-            </Button>
-          </form>
-          <div aria-live="polite">
-            {output && <pre className="chat-message whitespace-pre-wrap break-words">{output}</pre>}
-          </div>
-          <p className="newsletter-disclosure mt-4">
-            Local demonstration only. Each product remains a standalone peer.
-          </p>
-        </div>
+        <PromptSandbox includeSol aiEnabled={aiEnabled} />
         <div className="chat-panel">
           <h3>Build diagnostic</h3>
           <p className="intro-copy">
@@ -215,7 +132,7 @@ export function StudioPlayground() {
             )}
           </div>
           <p className="newsletter-disclosure mt-4">
-            Not a submitted inquiry or a readiness assessment. Saved intake is not connected.
+            This diagnostic is a local draft, not a submitted inquiry or a readiness assessment. Use the custom-build form to send a request.
           </p>
         </div>
       </div>

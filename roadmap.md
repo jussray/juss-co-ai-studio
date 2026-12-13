@@ -1,4 +1,8 @@
 # Roadmap
+- [x] Add private custom AI build inquiries, with consent, validation, and saved-request verification.
+- [x] Expose and improve existing local PromptOS / Chief try-it demos; verify both paths and mobile navigation.
+- [x] Add optional AI answers to the prompt sandboxes, respecting the existing guide approval gate. Enabled-path UI tests use a mocked guide; real AI remains paused until existing owner authorization is configured.
+- [x] Verify source updates retain /gossipgirl editorial writing, private-internals protection, and founder review; source ingestion and batch generators already use that lane.
 - [x] Branded landing page and searchable blog with article pages.
 - [x] GitHub-backed public project pages and current activity.
 - [x] AI assistant with critical-review perspectives and on-demand draft generation.

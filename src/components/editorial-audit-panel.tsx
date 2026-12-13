@@ -6,6 +6,7 @@ import {
   retryItem,
   saveThresholds,
   getDistributionSuggestions,
+  preparePortfolioEditorial,
 } from "@/lib/audit.functions";
 import { decide, type EditorialSettings } from "@/lib/sauce-guard";
 
@@ -36,6 +37,12 @@ export function EditorialAuditPanel() {
   const [suggestions, setSuggestions] = useState<Awaited<
     ReturnType<typeof getDistributionSuggestions>
   > | null>(null);
+  const [batch, setBatch] = useState<Awaited<ReturnType<typeof preparePortfolioEditorial>> | null>(
+    null,
+  );
+  const [batchPending, setBatchPending] = useState(false);
+  const [batchError, setBatchError] = useState("");
+  const prepareBatch = useServerFn(preparePortfolioEditorial);
   const suggest = useServerFn(getDistributionSuggestions);
   const retry = useServerFn(retryItem);
   const save = useServerFn(saveThresholds);
@@ -128,16 +135,19 @@ export function EditorialAuditPanel() {
         )}
 
         <label className="block text-sm">
-          Admin key (needed for retries and saving thresholds)
+          Admin key (needed for draft preparation, retries and saving thresholds)
           <input
             type="password"
             value={token}
             onChange={(e) => {
               setToken(e.target.value);
               setSuggestions(null);
+              setBatch(null);
+              setBatchError("");
             }}
             className="mt-1 w-full rounded-md border border-border bg-transparent px-3 py-2"
             autoComplete="off"
+            disabled={batchPending}
           />
         </label>
 
@@ -163,6 +173,81 @@ export function EditorialAuditPanel() {
             </ul>
           </div>
         )}
+      </div>
+
+      <div className="chat-panel min-h-0! mt-6 space-y-3">
+        <h3 className="font-semibold">Portfolio editorial author</h3>
+        <p className="text-sm">
+          Collect source-linked activity notes from approved public repositories. A commit sample is
+          not a story; verify a reader-facing change before drafting one. No automatic publication.
+        </p>
+        <button
+          type="button"
+          className="rounded-md border border-border px-3 py-1"
+          disabled={!token || batchPending}
+          onClick={async () => {
+            setBatchPending(true);
+            setBatch(null);
+            setBatchError("");
+            try {
+              setBatch(await prepareBatch({ data: { token } }));
+            } catch {
+              setBatchError("Portfolio evidence unavailable. No batch completion confirmed.");
+            } finally {
+              setBatchPending(false);
+            }
+          }}
+        >
+          {batchPending ? "Checking approved public sources…" : "Collect public activity notes"}
+        </button>
+        <div aria-live="polite">
+          {batchError && <p role="alert">{batchError}</p>}
+          {batch && (
+            <div className="space-y-3">
+              <p className="text-sm">
+                <a href={batch.author.githubUrl} target="_blank" rel="noreferrer">
+                  {batch.author.name}
+                </a>
+                {" · "}
+                {batch.status === "partial" ? "Partial sample" : "Approved sample checked"}
+                {" · "}
+                {batch.observedAt} (UTC)
+              </p>
+              <p className="text-sm">
+                {batch.publicObserved} public repositories observed; {batch.candidates.length} new
+                review candidates; {batch.notObserved.length} approved sources not observed.
+              </p>
+              <ul className="space-y-3">
+                {batch.rows.map((row) => (
+                  <li key={row.repo} className="text-sm">
+                    <strong>{row.repo}</strong>
+                    {" · "}
+                    {row.status.replace(/_/g, " ")}
+                    {row.status === "activity_sample" && (
+                      <details className="mt-2">
+                        <summary>{row.draft.title}</summary>
+                        <p className="whitespace-pre-wrap">{row.draft.text}</p>
+                        {row.sampleLimitReached && (
+                          <p>Bounded five-commit sample; additional activity may exist.</p>
+                        )}
+                        {row.sources.map((url) => (
+                          <div key={url}>
+                            <a href={url} target="_blank" rel="noreferrer">
+                              {url}
+                            </a>
+                          </div>
+                        ))}
+                      </details>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-sm">
+                Notes are not saved or published. Review and retain separately.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="chat-panel min-h-0! mt-6">

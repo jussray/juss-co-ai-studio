@@ -9,16 +9,21 @@ The Studio is a server-rendered Nitro Cloudflare module. Its dedicated target is
 2. Merge only when required checks pass. The deployment preflight requires the canonical
    Studio push run for the exact main SHA, its current successful attempt, and its CI evidence upload.
 3. Configure the GitHub environment `studio-production` with deployment approval and main-only rules.
-   Set environment variables `STUDIO_CLOUDFLARE_ACCOUNT_ID` and
-   `STUDIO_WORKERS_DEV_URL` (the existing account's dedicated Worker URL).
+   Set `STUDIO_CLOUDFLARE_ACCOUNT_ID`. The protected job reads the account’s
+   Workers subdomain before deployment to derive the exact dedicated Worker URL.
+   If set, `STUDIO_WORKERS_DEV_URL` must match that provider-derived URL. An
+   unreadable subdomain or mismatch stops release before deployment.
    Set environment secret `STUDIO_CLOUDFLARE_API_TOKEN` with minimum required Worker deployment,
    assets and domain-read permissions, and server runtime secrets `SUPABASE_URL`,
    `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
    `LAB_ADMIN_TOKEN`, and `GITHUB_WEBHOOK_SECRET` for the correct existing Studio project.
    Optional Ghost and Lovable gateway secrets must come from their authorized owner.
    Never copy credentials from another project, print them, or commit them.
-4. Dispatch Studio Cloudflare deployment from main with the verified full SHA.
-   It rebuilds, dry-runs, publishes only the dedicated Worker and verifies the release JSON,
+4. A successful canonical Studio verification push run on current `main` automatically
+   starts Studio Cloudflare deployment. Failed, fork, pull-request, manual-verification and
+   stale-source runs cannot start production. Manual deployment dispatch remains available
+   with the verified full SHA. The production environment approval and exact-head preflight
+   still apply to both paths. It rebuilds, dry-runs, publishes only the dedicated Worker and verifies the release JSON,
    home and lab routes. Initial deployment does not attach any custom domain.
    If the dedicated Worker does not yet exist and Notes has no custom-domain binding,
    verify the first release on the dedicated workers.dev address. A Notes 503 or a TXT

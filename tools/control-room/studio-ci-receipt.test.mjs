@@ -82,7 +82,7 @@ test("Studio editorial proof follows every main and PR head without losing the p
   assert.match(trigger, /pull_request:\n    branches: \[main\]/);
   assert.match(
     trigger,
-    /push:\n    branches: \[main, build\/audience-publishing-persistence-proof\]/,
+    /push:\n    branches: \[main, build\/audience-publishing-persistence-proof, 'feat\/notes-editorial-batch-20261209'\]/,
   );
   assert.doesNotMatch(trigger, /paths:/);
   assert.ok(workflow.includes("ref: ${{ github.event.pull_request.head.sha || github.sha }}"));

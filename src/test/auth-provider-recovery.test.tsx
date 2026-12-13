@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   oauth: vi.fn(),
   getSession: vi.fn(),
   password: vi.fn(),
+  signup: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -16,7 +17,13 @@ vi.mock("@/integrations/lovable", () => ({
   lovable: { auth: { signInWithOAuth: mocks.oauth } },
 }));
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { auth: { getSession: mocks.getSession, signInWithPassword: mocks.password } },
+  supabase: {
+    auth: {
+      getSession: mocks.getSession,
+      signInWithPassword: mocks.password,
+      signUp: mocks.signup,
+    },
+  },
 }));
 
 import { Route } from "@/routes/auth";
@@ -100,6 +107,47 @@ describe("app sign-in provider recovery", () => {
     );
     expect(mocks.oauth).toHaveBeenCalledTimes(1);
     expect(mocks.getSession).not.toHaveBeenCalled();
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe("email signup landing", () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  function startSignup() {
+    showAuth();
+    fireEvent.click(screen.getByRole("button", { name: "Create an account" }));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "fixture@example.test" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "synthetic-fixture" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
+  }
+
+  it("continues to the existing landing when signup established a non-guest session", async () => {
+    mocks.signup.mockResolvedValueOnce({
+      data: { session: { user: { id: "fixture-account", is_anonymous: false } } },
+      error: null,
+    });
+    startSignup();
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/" }));
+  });
+
+  it.each([null, { user: { is_anonymous: true } }])(
+    "does not take a pending or anonymous signup into the app (%s)",
+    async (session) => {
+      mocks.signup.mockResolvedValueOnce({ data: { session }, error: null });
+      startSignup();
+      expect(await screen.findByText(/Check your email to confirm/)).toBeVisible();
+      expect(mocks.navigate).not.toHaveBeenCalled();
+    },
+  );
+
+  it("keeps the user on the form when signup failed", async () => {
+    mocks.signup.mockResolvedValueOnce({
+      data: { session: null },
+      error: new Error("Fixture refusal"),
+    });
+    startSignup();
+    expect(await screen.findByRole("alert")).toBeVisible();
     expect(mocks.navigate).not.toHaveBeenCalled();
   });
 });

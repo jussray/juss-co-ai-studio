@@ -26,13 +26,23 @@ export function buildDraft(project: Project, commitCount: number, observedAt: st
 }
 
 /** Original reader-first tech dispatch: only approved catalog copy and public update counts. */
-export function buildGossipGirlDraft(project: Project, commitCount: number, observedAt: string) {
+export function buildGossipGirlDraft(
+  project: Project,
+  commitCount: number,
+  observedAt: string,
+  evidence: "delivery" | "rolling-24-hour-sample" = "delivery",
+) {
   const day = observedAt.slice(0, 10);
-  const title = `${project.name}: The work behind the story`;
+  const sample = evidence === "rolling-24-hour-sample";
+  const title = `${project.name}: ${sample ? "Public activity note" : "The work behind the story"}`;
   const paragraphs = [
-    `A little news from the workshop: on ${day}, ${commitCount} public update${commitCount === 1 ? "" : "s"} landed for ${project.name}.`,
+    sample
+      ? `A little news from the workshop: in the 24 hours ending ${observedAt}, our sample found ${commitCount} public commit${commitCount === 1 ? "" : "s"} for ${project.name}.`
+      : `A little news from the workshop: on ${day}, ${commitCount} public update${commitCount === 1 ? "" : "s"} landed for ${project.name}.`,
     project.description,
-    `What this means for you: ${project.purpose}`,
+    sample
+      ? "This tells us there was activity. It does not tell us what changed for you. A story needs a verified reader-facing change."
+      : `What this means for you: ${project.purpose}`,
     `Follow the ${project.name} story at Juss & Co. Ideas are a beginning; evidence gives you a clearer picture of progress. Availability and readiness remain separate milestones.`,
     "XOXO, Notes Desk.",
   ];

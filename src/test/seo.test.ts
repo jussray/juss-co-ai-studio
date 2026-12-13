@@ -32,6 +32,8 @@ describe("Public editorial SEO", () => {
       "/projects",
       "/newsletter",
       "/lab",
+      "/build-with-us",
+      "/try",
       ...articles.map((article) => `/journal/${article.slug}`),
       ...projects.map((project) => `/projects/${project.slug}`),
     ];

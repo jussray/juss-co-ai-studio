@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      client_inquiries: {
+        Row: {
+          brief: string
+          budget: string
+          company: string
+          consent: boolean
+          created_at: string
+          email: string
+          id: string
+          name: string
+          role: string
+          timeline: string
+        }
+        ComputedFields: never
+        Insert: {
+          brief: string
+          budget: string
+          company?: string
+          consent: boolean
+          created_at?: string
+          email: string
+          id: string
+          name: string
+          role: string
+          timeline: string
+        }
+        Update: {
+          brief?: string
+          budget?: string
+          company?: string
+          consent?: boolean
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          role?: string
+          timeline?: string
+        }
+        Relationships: []
+      }
       editorial_audit: {
         Row: {
           commit_count: number
