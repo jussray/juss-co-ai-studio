@@ -9,7 +9,9 @@ export const intakeSchema = z.object({
   brief: z.string().trim().min(20, "Tell us a little more (at least 20 characters).").max(3000),
   budget: z.enum(["exploring", "under-5k", "5k-15k", "15k-plus"]),
   timeline: z.enum(["exploring", "this-month", "next-quarter"]),
-  consent: z.literal(true, { errorMap: () => ({ message: "Please agree to be contacted about your request." }) }),
+  consent: z.literal(true, {
+    errorMap: () => ({ message: "Please agree to be contacted about your request." }),
+  }),
   website: z.string().max(0),
 });
 
