@@ -74,6 +74,7 @@ export function Header() {
           <Link to="/projects">The builds</Link>
           <Link to="/journal">The journal</Link>
           <Link to="/about">Our world</Link>
+          <Link to="/try">Try it</Link>
           <Link to="/lab">
             Ask AI <Sparkles className="inline size-3" />
           </Link>
@@ -116,6 +117,8 @@ export function Footer() {
               Juss & Co company <ArrowUpRight className="inline size-3" />
             </a>
             <Link to="/about">About</Link>
+            <Link to="/build-with-us">Build with us</Link>
+            <Link to="/try">Try it</Link>
             <Link to="/newsletter">Newsletter</Link>
           </div>
         </div>

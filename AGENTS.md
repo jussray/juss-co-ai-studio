@@ -52,3 +52,5 @@ For material build work, use the existing Lean Build incremental workflow and Go
 - This adoption grants no new execution, approval, credential, publication, or deployment authority. Preserve independent verification and project-specific restrictions.
 
 - Auth: Lovable Cloud email/password + Google + Lovable; signed-in pages live under src/routes/_authenticated (client-only gate), profiles in public.profiles created by a signup trigger, because sessions live in browser storage.
+- Client inquiries use a validated insert-only public server function and RLS, with no public reads or newsletter enrollment; random request IDs preserve retry safety without returning private records.
+- Reuse PromptSandbox in /try and /lab: deterministic local previews remain separate from original runtimes, and optional AI answers use askGuide with its existing owner-approval gate.

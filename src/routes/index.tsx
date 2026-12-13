@@ -118,14 +118,15 @@ function Home() {
       <section className="section">
         <div className="container-page">
           <SectionHeading eyebrow="Collaboration" title="Explore working together.">
-            <Link to="/lab" hash="collaborate" className="text-link">
-              Prepare a collaboration brief <ArrowRight />
+            <Link to="/build-with-us" className="text-link">
+              Ask for a custom AI build <ArrowRight />
             </Link>
           </SectionHeading>
           <p className="intro-copy">
-            Explore research, technology integration, creative collaboration and product feedback.
-            Prepare a local brief; online submissions are not open.
+            Have a problem worth solving? Founders and partners can share an idea for a custom AI
+            build. Start small: the people it helps, the work it improves, and the next step you need.
           </p>
+          <Link to="/try" className="text-link mt-5">Try PromptOS and Chief concepts first <ArrowRight /></Link>
         </div>
       </section>
       <NewsletterBand />

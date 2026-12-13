@@ -13,11 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BuildWithUsRouteImport } from './routes/build-with-us'
 import { Route as JournalRouteImport } from './routes/journal'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TryRouteImport } from './routes/try'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as JournalIndexRouteImport } from './routes/journal.index'
 import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
@@ -44,6 +46,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BuildWithUsRoute = BuildWithUsRouteImport.update({
+  id: '/build-with-us',
+  path: '/build-with-us',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JournalRoute = JournalRouteImport.update({
   id: '/journal',
   path: '/journal',
@@ -67,6 +74,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TryRoute = TryRouteImport.update({
+  id: '/try',
+  path: '/try',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
@@ -104,11 +116,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/build-with-us': typeof BuildWithUsRoute
   '/journal': typeof JournalRouteWithChildren
   '/lab': typeof LabRoute
   '/newsletter': typeof NewsletterRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/try': typeof TryRoute
   '/account': typeof AuthenticatedAccountRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
@@ -120,9 +134,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/build-with-us': typeof BuildWithUsRoute
   '/lab': typeof LabRoute
   '/newsletter': typeof NewsletterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/try': typeof TryRoute
   '/account': typeof AuthenticatedAccountRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
@@ -136,11 +152,13 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/build-with-us': typeof BuildWithUsRoute
   '/journal': typeof JournalRouteWithChildren
   '/lab': typeof LabRoute
   '/newsletter': typeof NewsletterRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/try': typeof TryRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
@@ -154,11 +172,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/build-with-us'
     | '/journal'
     | '/lab'
     | '/newsletter'
     | '/projects'
     | '/reset-password'
+    | '/try'
     | '/account'
     | '/journal/$slug'
     | '/projects/$slug'
@@ -170,9 +190,11 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/build-with-us'
     | '/lab'
     | '/newsletter'
     | '/reset-password'
+    | '/try'
     | '/account'
     | '/journal/$slug'
     | '/projects/$slug'
@@ -185,11 +207,13 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about'
     | '/auth'
+    | '/build-with-us'
     | '/journal'
     | '/lab'
     | '/newsletter'
     | '/projects'
     | '/reset-password'
+    | '/try'
     | '/_authenticated/account'
     | '/journal/$slug'
     | '/projects/$slug'
@@ -203,11 +227,13 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
+  BuildWithUsRoute: typeof BuildWithUsRoute
   JournalRoute: typeof JournalRouteWithChildren
   LabRoute: typeof LabRoute
   NewsletterRoute: typeof NewsletterRoute
   ProjectsRoute: typeof ProjectsRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
+  TryRoute: typeof TryRoute
   ApiPublicGithubWebhookRoute: typeof ApiPublicGithubWebhookRoute
 }
 
@@ -239,6 +265,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/build-with-us': {
+      id: '/build-with-us'
+      path: '/build-with-us'
+      fullPath: '/build-with-us'
+      preLoaderRoute: typeof BuildWithUsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/journal': {
@@ -274,6 +307,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/try': {
+      id: '/try'
+      path: '/try'
+      fullPath: '/try'
+      preLoaderRoute: typeof TryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/account': {
@@ -364,11 +404,13 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
+  BuildWithUsRoute: BuildWithUsRoute,
   JournalRoute: JournalRouteWithChildren,
   LabRoute: LabRoute,
   NewsletterRoute: NewsletterRoute,
   ProjectsRoute: ProjectsRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
+  TryRoute: TryRoute,
   ApiPublicGithubWebhookRoute: ApiPublicGithubWebhookRoute,
 }
 export const routeTree = rootRouteImport

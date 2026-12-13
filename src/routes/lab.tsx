@@ -77,7 +77,7 @@ function Lab() {
           or get a draft to review.
         </p>
       </div>
-      <StudioPlayground />
+      <StudioPlayground aiEnabled={enabled} />
       <PeerRegistryPanel />
       <EditorialAuditPanel />
       <div className="lab-layout">
