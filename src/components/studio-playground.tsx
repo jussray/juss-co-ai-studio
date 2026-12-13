@@ -21,13 +21,14 @@ export function StudioPlayground({ aiEnabled = false }: { aiEnabled?: boolean })
       </h2>
       <p className="intro-copy">
         These independent, browser-local examples demonstrate concepts, not the original product
-        runtimes. Local previews make no model calls. Optional AI answers use the separate site guide, not original product runtimes.
+        runtimes. Local previews make no model calls. Optional AI answers use the separate site
+        guide, not original product runtimes.
       </p>
       <div id="collaborate" className="chat-panel mb-6">
         <h3>Explore a collaboration</h3>
         <p className="intro-copy">
-          Prepare a local brief for research, integration, creative work or product feedback.
-          This preparation stays local. To submit a private custom-build inquiry, use the form below.
+          Prepare a local brief for research, integration, creative work or product feedback. This
+          preparation stays local. To submit a private custom-build inquiry, use the form below.
         </p>
         <form
           className="space-y-3"
@@ -60,7 +61,9 @@ export function StudioPlayground({ aiEnabled = false }: { aiEnabled?: boolean })
           {brief && <pre className="chat-message whitespace-pre-wrap break-words">{brief}</pre>}
         </div>
       </div>
-      <Button variant="outline" className="mb-6" asChild><Link to="/build-with-us">Ask for a custom AI build</Link></Button>
+      <Button variant="outline" className="mb-6" asChild>
+        <Link to="/build-with-us">Ask for a custom AI build</Link>
+      </Button>
       <div className="project-detail-grid">
         <PromptSandbox includeSol aiEnabled={aiEnabled} />
         <div className="chat-panel">
@@ -132,7 +135,8 @@ export function StudioPlayground({ aiEnabled = false }: { aiEnabled?: boolean })
             )}
           </div>
           <p className="newsletter-disclosure mt-4">
-            This diagnostic is a local draft, not a submitted inquiry or a readiness assessment. Use the custom-build form to send a request.
+            This diagnostic is a local draft, not a submitted inquiry or a readiness assessment. Use
+            the custom-build form to send a request.
           </p>
         </div>
       </div>
