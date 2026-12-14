@@ -124,9 +124,12 @@ function Home() {
           </SectionHeading>
           <p className="intro-copy">
             Have a problem worth solving? Founders and partners can share an idea for a custom AI
-            build. Start small: the people it helps, the work it improves, and the next step you need.
+            build. Start small: the people it helps, the work it improves, and the next step you
+            need.
           </p>
-          <Link to="/try" className="text-link mt-5">Try PromptOS and Chief concepts first <ArrowRight /></Link>
+          <Link to="/try" className="text-link mt-5">
+            Try PromptOS and Chief concepts first <ArrowRight />
+          </Link>
         </div>
       </section>
       <NewsletterBand />

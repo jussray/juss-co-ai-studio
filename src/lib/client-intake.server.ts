@@ -4,7 +4,8 @@ import { intakeSaveResult, type ClientIntake } from "./client-intake";
 
 export async function saveClientInquiry(data: ClientIntake) {
   const url = process.env["SUPABASE_URL"] ?? import.meta.env["VITE_SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  const key =
+    process.env["SUPABASE_PUBLISHABLE_KEY"] ?? import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) return { saved: false };
   // Insert-only RLS: no privileged client, private reads, or returned inquiry rows.
   const client = createClient<Database>(url, key, {
