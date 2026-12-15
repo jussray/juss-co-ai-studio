@@ -18,8 +18,8 @@ function Newsletter() {
         <div className="eyebrow">The next chapter</div>
         <h1>Newsletter: Good ideas deserve good company.</h1>
         <p>
-          A home for AI ideas, honest project updates, and stories from the Juss & Co world.
-          Visit our Beehiiv publication for newsletter updates.
+          A home for AI ideas, honest project updates, and stories from the Juss & Co world. Visit
+          our Beehiiv publication for newsletter updates.
         </p>
       </div>
       <NewsletterBand />
