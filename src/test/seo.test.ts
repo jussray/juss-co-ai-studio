@@ -54,4 +54,19 @@ describe("Public editorial SEO", () => {
       "<h2>A different point of view.</h2>",
     );
   });
+
+  it("links to the verified Beehiiv publication without enabling local email collection", () => {
+    const site = readFileSync("src/components/site.tsx", "utf8");
+    const band = site
+      .split("export function NewsletterBand()")[1]
+      ?.split("export function SectionHeading")[0];
+    expect(band).toBeDefined();
+    expect(band).toContain('href="https://jussnco-newsletter.beehiiv.com/"');
+    expect(band).toContain("Notes does not collect newsletter email addresses");
+    expect(band).not.toContain("<form");
+    expect(band).not.toContain("<input");
+    const page = readFileSync("src/routes/newsletter.tsx", "utf8");
+    expect(page).toContain("<NewsletterBand />");
+    expect(page).not.toContain("subscriptions are not open yet");
+  });
 });

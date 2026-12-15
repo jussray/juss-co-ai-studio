@@ -211,19 +211,14 @@ export function NewsletterBand() {
           <p>AI ideas. Honest build notes. What’s next for Juss & Co.</p>
         </div>
         <div>
-          <form className="newsletter-form" onSubmit={(e) => e.preventDefault()}>
-            <input
-              type="email"
-              aria-label="Email address"
-              placeholder="Your email address"
-              disabled
-            />
-            <Button disabled>
-              Join the list <ArrowRight />
-            </Button>
-          </form>
+          <Button asChild>
+            <a href="https://jussnco-newsletter.beehiiv.com/" rel="noreferrer">
+              Visit the Beehiiv publication <ArrowRight />
+            </a>
+          </Button>
           <div className="newsletter-disclosure">
-            Opening soon on Beehiiv. Sign-ups are not open yet.
+            Notes does not collect newsletter email addresses. Visit Beehiiv for publication
+            updates.
           </div>
         </div>
       </div>

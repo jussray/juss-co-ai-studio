@@ -112,3 +112,54 @@ for (const [name, input, configured, expected] of [
     }
   });
 }
+
+const credentialWorkflow = readFileSync(
+  new URL("../../.github/workflows/studio-cloudflare-deployment.yml", import.meta.url),
+  "utf8",
+);
+const credentialGate = credentialWorkflow
+  .split("# Report every missing GitHub secret without printing any values.\n")[1]
+  ?.split("# Cloudflare owns this address.")[0];
+const requiredCredentialNames = [
+  "CLOUDFLARE_API_TOKEN",
+  "SUPABASE_URL",
+  "SUPABASE_PUBLISHABLE_KEY",
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "LAB_ADMIN_TOKEN",
+  "GITHUB_WEBHOOK_SECRET",
+];
+
+function runCredentialGate(missing = []) {
+  assert.ok(credentialGate, "credential gate is missing");
+  const env = Object.fromEntries(
+    requiredCredentialNames
+      .filter((name) => !missing.includes(name))
+      .map((name) => [name, "SYNTHETIC_TEST_ONLY"]),
+  );
+  const result = spawnSync("bash", ["-c", "set -euo pipefail\n" + credentialGate], {
+    env: { PATH: process.env.PATH, ...env },
+    encoding: "utf8",
+  });
+  assert.ifError(result.error);
+  assert.doesNotMatch(result.stdout + result.stderr, /SYNTHETIC_TEST_ONLY/);
+  return result;
+}
+
+test("credential gate reports all missing GitHub secret names, not only the first", () => {
+  const result = runCredentialGate(["CLOUDFLARE_API_TOKEN", "GITHUB_WEBHOOK_SECRET"]);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /Missing GitHub secret STUDIO_CLOUDFLARE_API_TOKEN/);
+  assert.match(result.stdout, /Missing GitHub secret STUDIO_GITHUB_WEBHOOK_SECRET/);
+});
+
+test("credential gate still rejects missing service-role credential", () => {
+  const result = runCredentialGate(["SUPABASE_SERVICE_ROLE_KEY"]);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /Missing GitHub secret SUPABASE_SERVICE_ROLE_KEY/);
+});
+
+test("credential gate allows complete synthetic configuration", () => {
+  const result = runCredentialGate();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "");
+});
