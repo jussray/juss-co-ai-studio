@@ -17,7 +17,9 @@ describe("App routing", () => {
     expect(state).toBeDefined();
     if (!state) throw new Error("Missing query hydration state");
     await browser.options.hydrate?.(state);
-    expect(browser.options.context.queryClient.getQueryData(["public-projects"])).toEqual(observation);
+    expect(browser.options.context.queryClient.getQueryData(["public-projects"])).toEqual(
+      observation,
+    );
   });
 
   it("matches a page for / instead of falling back to not found", () => {

@@ -6,7 +6,10 @@ import { selectPublicPortfolio } from "@/lib/portfolio";
 describe("Existing Field Notes dispatch safety", () => {
   for (const article of articles) {
     it(`keeps ${article.slug} within zero-leakage editorial limits`, () => {
-      const text = [article.description, ...article.sections.flatMap((s) => [s.title, s.text])].join("\n\n");
+      const text = [
+        article.description,
+        ...article.sections.flatMap((s) => [s.title, s.text]),
+      ].join("\n\n");
       const result = checkGossipGirlDraft({ title: article.title, text });
       expect(result.decision).toBe("passed");
       expect(result.counts.internalHits).toBe(0);
