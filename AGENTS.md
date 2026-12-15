@@ -54,3 +54,6 @@ For material build work, use the existing Lean Build incremental workflow and Go
 - Auth: Lovable Cloud email/password + Google + Lovable; signed-in pages live under src/routes/_authenticated (client-only gate), profiles in public.profiles created by a signup trigger, because sessions live in browser storage.
 - Client inquiries use a validated insert-only public server function and RLS, with no public reads or newsletter enrollment; random request IDs preserve retry safety without returning private records.
 - Reuse PromptSandbox in /try and /lab: deterministic local previews remain separate from original runtimes, and optional AI answers use askGuide with its existing owner-approval gate.
+- Reuse BillingCatalogPanel for public JussPay offer checks; keep catalog observation separate from checkout and payment readiness.
+- Transfer the request-scoped QueryClient cache through router dehydrate/hydrate hooks, so initial public query results match between SSR and the browser.
+- Existing journal dispatches retain their URLs and are checked against the strict GossipGirl title-and-body disclosure guard, so rewrites cannot relax reader-facing safety rules.

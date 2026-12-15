@@ -1,6 +1,20 @@
 import { describe, it, expect } from "vitest";
-import { projects, findProject } from "@/lib/content";
+import { articles, projects, findProject } from "@/lib/content";
+import { checkGossipGirlDraft } from "@/lib/sauce-guard";
 import { selectPublicPortfolio } from "@/lib/portfolio";
+
+describe("Existing Field Notes dispatch safety", () => {
+  for (const article of articles) {
+    it(`keeps ${article.slug} within zero-leakage editorial limits`, () => {
+      const text = [article.description, ...article.sections.flatMap((s) => [s.title, s.text])].join("\n\n");
+      const result = checkGossipGirlDraft({ title: article.title, text });
+      expect(result.decision).toBe("passed");
+      expect(result.counts.internalHits).toBe(0);
+      expect(result.counts.unverifiedHits).toBe(0);
+      expect(result.counts.readerMentions).toBeGreaterThanOrEqual(1);
+    });
+  }
+});
 
 describe("Public project boundary", () => {
   it("includes the original four and the approved additional portfolio", () => {

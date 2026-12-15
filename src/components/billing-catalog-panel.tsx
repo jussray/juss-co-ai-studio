@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useHydrated } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { checkBillingCatalog } from "@/lib/jusspay-catalog.functions";
 
 export function BillingCatalogPanel() {
+  const hydrated = useHydrated();
   const check = useServerFn(checkBillingCatalog);
   const [result, setResult] = useState<Awaited<ReturnType<typeof checkBillingCatalog>> | null>(
     null,
@@ -22,7 +24,7 @@ export function BillingCatalogPanel() {
       </p>
       <Button
         variant="outline"
-        disabled={pending}
+        disabled={!hydrated || pending}
         onClick={async () => {
           setPending(true);
           setResult(null);

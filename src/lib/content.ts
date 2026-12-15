@@ -122,83 +122,83 @@ export function findProject(slug: string) {
 }
 export const articles = [
   {
-    slug: "from-thought-to-living-work",
-    title: "From a thought to a living work.",
-    category: "Build notes",
-    description: "A look inside the original four featured AI builds.",
-    read: "4 min read",
-    art: 0,
-    sections: [
+    "slug": "from-thought-to-living-work",
+    "title": "Spotted in the Workshop: Ideas Taking Shape.",
+    "category": "Field Notes Dispatch",
+    "description": "Four founder-built projects. Different jobs. A clearer story for you.",
+    "read": "3 min read",
+    "art": 0,
+    "sections": [
       {
-        title: "Ideas need somewhere to go.",
-        text: "Juss & Co builds creative technology, AI systems, brands, and experiences. This journal follows that work in plain words: what an idea is, what is being built, and what still needs proof.",
+        "title": "Spotted: Juss at the workbench.",
+        "text": "Jussray built Founder Control Room, Chief AI Machine, PromptOS, and SolContinuity. Four different projects, not one mystery machine. Here is the short version so you can find the work that matters to you."
       },
       {
-        title: "The original four builds. Different jobs.",
-        text: "Founder Control Room brings missions, approvals, and proposed changes together. Chief AI Machine focuses on executive intelligence. PromptOS governs instructions and workflows. SolContinuity focuses on resilience and recovery. Each has a separate purpose and a separate build status.",
+        "title": "Different jobs. One thoughtful direction.",
+        "text": "Founder Control Room brings missions, approvals, and proposed changes together. Chief AI Machine focuses on executive intelligence. PromptOS helps structure instructions. SolContinuity explores resilience and recovery. Each project has its own purpose and progress to assess."
       },
       {
-        title: "A commit is not a launch.",
-        text: "Public GitHub activity shows that code changed. It does not prove a product is live, safe, or ready for customers. We keep those facts separate. You can inspect the repositories, follow the updates, and ask better questions before trusting a claim.",
+        "title": "A little less rumor. A little more evidence.",
+        "text": "Public GitHub activity shows that code changed. It does not prove a product is available, safe, or ready for your business. A useful story keeps those milestones separate and tells you what still needs checking."
       },
       {
-        title: "Build with us.",
-        text: "If you are a curious reader, a potential customer, a partner, or an investor, start with the projects. See the source. Follow the work. For conversations about collaboration, visit the main Juss & Co site.",
-      },
-    ],
+        "title": "Your next move.",
+        "text": "Explore the project pages, try a local prompt preview, or share a custom-build inquiry. Start with the problem you want to solve. You know you love the build. XOXO, Juss & Co."
+      }
+    ]
   },
   {
-    slug: "better-prompts-less-guesswork",
-    title: "Better prompts. Less guesswork.",
-    category: "AI, made simple",
-    description: "Good AI work starts with a clear question—not a magic word.",
-    read: "3 min read",
-    art: 1,
-    sections: [
+    "slug": "better-prompts-less-guesswork",
+    "title": "The Prompt Confessional: Clarity Beats Magic Words.",
+    "category": "Field Notes Dispatch",
+    "description": "A useful request starts with your goal, your facts, and a check.",
+    "read": "3 min read",
+    "art": 1,
+    "sections": [
       {
-        title: "Say what you need.",
-        text: "A prompt is a request you give an AI. A good request says what you want, who it is for, what information matters, and what the answer should look like. “Write a clear product summary for a first-time visitor” is a better starting point than “make this amazing.”",
+        "title": "Spotted: a very vague request.",
+        "text": "“Make this amazing” sounds glamorous. It gives you very little to judge. Tell the AI what you need, who the answer is for, and what a useful result should look like."
       },
       {
-        title: "Give it facts. Ask it to check.",
-        text: "Add source material. Ask the AI to separate facts from guesses. Then ask what could be wrong. That second view can find a weak assumption before it turns into a bigger mistake. It is not a guarantee of accuracy; verify important claims yourself.",
+        "title": "Bring facts to the conversation.",
+        "text": "Give the AI relevant source material. Ask it to separate facts from guesses and explain what needs checking. You still need to verify important claims yourself; a confident answer is not evidence."
       },
       {
-        title: "Keep what works.",
-        text: "PromptOS is Jussray’s prompt library. A library gives you a useful starting point instead of a blank page. Reusing a prompt still means checking that it fits the new task, the new evidence, and the person reading the result.",
+        "title": "Try the idea before trusting the answer.",
+        "text": "On this site, you can prepare a local PromptOS or Chief-style prompt preview. These are demonstrations, not the founder’s original systems. Optional AI answers come from the separate site guide and remain subject to its approval controls."
       },
       {
-        title: "There is no magic mode.",
-        text: "Labels like “godmode” or “ultrathink” do not grant an AI access, special powers, or perfect reasoning. Useful progress comes from clear goals, source checks, critical review, and a human decision when the stakes are high.",
-      },
-    ],
+        "title": "No magic handshake required.",
+        "text": "Labels like “godmode” and “ultrathink” do not grant special access or perfect reasoning. Clear goals, good evidence, and human review give you a better starting point. You know you love the build. XOXO, Juss & Co."
+      }
+    ]
   },
   {
-    slug: "building-in-public-with-proof",
-    title: "Build in public. Show the proof.",
-    category: "Founder thinking",
-    description: "Why honest build updates matter more than big promises.",
-    read: "3 min read",
-    art: 2,
-    sections: [
+    "slug": "building-in-public-with-proof",
+    "title": "Receipts Over Rumors: Follow the Evidence.",
+    "category": "Field Notes Dispatch",
+    "description": "What changed, why it matters to you, and what remains unverified.",
+    "read": "3 min read",
+    "art": 2,
+    "sections": [
       {
-        title: "Show the work, not just the vision.",
-        text: "A vision gives a project direction. Evidence helps other people judge its progress. A public repository, a working demo, a test result, and an honest limitation each tell a different part of the story.",
+        "title": "Spotted: a headline without a receipt.",
+        "text": "A big vision can catch your eye. Evidence helps you decide whether to trust the story. A public repository, a working demonstration, and a test result each answer a different question."
       },
       {
-        title: "What partners need to see.",
-        text: "Partners need to understand what a product does, who it serves, and where help is needed. Investors need evidence behind the story, not a headline that implies proven revenue, adoption, or safety without support. This site does not claim those results.",
+        "title": "Ask the questions that matter.",
+        "text": "If you are considering a partnership or a custom build, ask who the work helps, what has been checked, and what remains uncertain. Public activity alone cannot tell you whether a product is ready for your needs."
       },
       {
-        title: "Keep the next step small.",
-        text: "A useful build update can be short: what changed, why it matters, and what remains unverified. That makes it easier for readers to follow the project and easier for builders to see the next decision.",
+        "title": "Keep the update small and useful.",
+        "text": "A good Field Notes dispatch tells you what changed, why it matters, and which claims still need evidence. Jussray’s project work stays distinct from this site’s previews. Reader-facing progress is the story; the workshop keeps its own counsel."
       },
       {
-        title: "Follow the public trail.",
-        text: "Explore the featured projects and the latest public source updates. For the wider ecosystem and ways to get in touch, visit jussco.company.",
-      },
-    ],
-  },
+        "title": "Follow the trail.",
+        "text": "Explore the projects, read the next Field Notes dispatch, or send a custom-build inquiry. For the wider Juss & Co world, visit jussco.company. You know you love the build. XOXO, Juss & Co."
+      }
+    ]
+  }
 ];
 export function findArticle(slug: string) {
   return articles.find((a) => a.slug === slug);

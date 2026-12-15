@@ -1,3 +1,4 @@
+import { BillingCatalogPanel } from "@/components/billing-catalog-panel";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
@@ -229,6 +230,7 @@ function ClientIntakePage() {
           </Button>
         </aside>
       </div>
+      <BillingCatalogPanel />
     </div>
   );
 }

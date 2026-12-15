@@ -1,4 +1,9 @@
 # Roadmap
+- [x] Audit signup/reset and newsletter email source and visible delivery history; real delivery remains unverified. No messages sent.
+- [ ] Personal inbox audit — waits for Gmail/Outlook choice and authorized connection.
+- [x] Rewrite the three existing journal articles as original /gossipgirl-style dispatches; preserve URLs and verify zero-leakage rules.
+- [x] Reuse read-only JussPay offer checks on project and inquiry pages; browser interaction and catalog parser coverage verified.
+- [x] Record current email and GitHub deployment audit evidence; no production success inferred. See docs/field-notes-update-receipt.md.
 - [x] Add private custom AI build inquiries, with consent, validation, and saved-request verification.
 - [x] Expose and improve existing local PromptOS / Chief try-it demos; verify both paths and mobile navigation.
 - [x] Add optional AI answers to the prompt sandboxes, respecting the existing guide approval gate. Enabled-path UI tests use a mocked guide; real AI remains paused until existing owner authorization is configured.
@@ -10,8 +15,8 @@
 - [x] Verify desktop/mobile and central user flows.
 - [ ] Beehiiv newsletter subscriptions — blocked: connection was skipped.
 - [ ] Execute original FCR, SOL, Chief, PromptOS runtimes — blocked: authenticated runtime endpoints and deployment access are not provided; source activity does not prove runtime health.
-- [x] Signed GitHub webhook → editorial check → Ghost draft (manual publish), idempotent by delivery ID, audit in /lab.
-- [ ] Activate webhook — blocked: GITHUB_WEBHOOK_SECRET, Ghost connection, and app publish needed.
-- [x] /lab health view, idempotent retries for failed deliveries and Ghost drafts.
+- [x] Signed GitHub webhook → /gossipgirl editorial check and local audit, idempotent by delivery ID. Ghost submission retired.
+- [ ] Activate newsletter provider draft delivery — blocked: authorized connection, durable receipt ledger and founder-approval verification; preserve historic Ghost records.
+- [x] /lab health view and idempotent retries for failed deliveries; Ghost submission and retries retired.
 - [x] /lab editorial threshold controls with recent-decision comparison.
 - [ ] Connect notes.jussco.company (Cloudflare DNS) — needs a paid plan, then DNS records added at Cloudflare.

@@ -1,3 +1,4 @@
+import { BillingCatalogPanel } from "@/components/billing-catalog-panel";
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ProjectCards, SourceBadge } from "@/components/site";
@@ -35,6 +36,7 @@ function Builds() {
       </div>
       <div className="page-content">
         <ProjectCards />
+        <BillingCatalogPanel />
         <section className="section">
           <h2 className="section-title">The public source trail.</h2>
           <p className="intro-copy">
