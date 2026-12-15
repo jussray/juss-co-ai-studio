@@ -6,7 +6,7 @@ export const Route = createFileRoute("/newsletter")({
   head: () =>
     pageHead(
       "The newsletter",
-      "Follow Juss & Co AI ideas and build notes. The Beehiiv newsletter is being prepared; subscriptions are not open yet.",
+      "Follow Juss & Co AI ideas and build notes. Visit the Juss & Co Beehiiv publication for newsletter updates.",
       { path: "/newsletter" },
     ),
   component: Newsletter,
@@ -18,8 +18,8 @@ function Newsletter() {
         <div className="eyebrow">The next chapter</div>
         <h1>Newsletter: Good ideas deserve good company.</h1>
         <p>
-          A future home for AI ideas, honest project updates, and stories from the Juss & Co world.
-          The Beehiiv newsletter is being prepared.
+          A home for AI ideas, honest project updates, and stories from the Juss & Co world.
+          Visit our Beehiiv publication for newsletter updates.
         </p>
       </div>
       <NewsletterBand />
