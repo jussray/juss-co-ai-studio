@@ -92,9 +92,17 @@ jobs:
           set -euo pipefail
           [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
           [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-f0-9]{32}$ ]]
-          for key in CLOUDFLARE_API_TOKEN SUPABASE_URL SUPABASE_PUBLISHABLE_KEY SUPABASE_SERVICE_ROLE_KEY LAB_ADMIN_TOKEN GITHUB_WEBHOOK_SECRET; do
-            [[ -n "${!key}" ]] || { echo "::error::Missing $key"; exit 1; }
+          # Report every missing GitHub secret without printing any values.
+          missing=0
+          for mapping in CLOUDFLARE_API_TOKEN:STUDIO_CLOUDFLARE_API_TOKEN SUPABASE_URL:SUPABASE_URL SUPABASE_PUBLISHABLE_KEY:SUPABASE_PUBLISHABLE_KEY SUPABASE_SERVICE_ROLE_KEY:SUPABASE_SERVICE_ROLE_KEY LAB_ADMIN_TOKEN:LAB_ADMIN_TOKEN GITHUB_WEBHOOK_SECRET:STUDIO_GITHUB_WEBHOOK_SECRET; do
+            key="${mapping%%:*}"
+            secret="${mapping#*:}"
+            if [[ -z "${!key:-}" ]]; then
+              printf '::error::Missing GitHub secret %s (runtime variable %s)\n' "$secret" "$key"
+              missing=1
+            fi
           done
+          [[ "$missing" == 0 ]] || exit 1
           # Cloudflare owns this address. An optional configured value is an assertion, not a redirect.
           subdomain="$(curl --fail --silent --show-error --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain")"
           STUDIO_WORKERS_DEV_URL="$(printf '%s' "$subdomain" | jq -er --arg configured "$STUDIO_WORKERS_DEV_URL" -f tools/studio-deploy/workers-dev-url.jq)"
