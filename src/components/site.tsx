@@ -217,7 +217,8 @@ export function NewsletterBand() {
             </a>
           </Button>
           <div className="newsletter-disclosure">
-            Notes does not collect newsletter email addresses. Visit Beehiiv for publication updates.
+            Notes does not collect newsletter email addresses. Visit Beehiiv for publication
+            updates.
           </div>
         </div>
       </div>
