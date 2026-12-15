@@ -123,79 +123,82 @@ export function findProject(slug: string) {
 export const articles = [
   {
     slug: "from-thought-to-living-work",
-    title: "Spotted in the Workshop: Ideas Taking Shape.",
+    title: "Spotted in the Workshop: Four Projects, One Very Busy Founder.",
     category: "Field Notes Dispatch",
-    description: "Four founder-built projects. Different jobs. A clearer story for you.",
+    description:
+      "Four founder-built projects, four very different jobs, and the one question you should be asking.",
     read: "3 min read",
     art: 0,
     sections: [
       {
-        title: "Spotted: Juss at the workbench.",
-        text: "Jussray built Founder Control Room, Chief AI Machine, PromptOS, and SolContinuity. Four different projects, not one mystery machine. Here is the short version so you can find the work that matters to you.",
+        title: "Spotted: Juss at the workbench. Again.",
+        text: "Hello, Field Notes readers. Your one and only source into the scandalous lives of Juss & Co’s projects. Word on the street is that Jussray has been juggling not one, not two, but four builds: Founder Control Room, Chief AI Machine, PromptOS, and SolContinuity. Four projects, not one mystery machine. Let’s make the introductions so you know who to watch.",
       },
       {
-        title: "Different jobs. One thoughtful direction.",
-        text: "Founder Control Room brings missions, approvals, and proposed changes together. Chief AI Machine focuses on executive intelligence. PromptOS helps structure instructions. SolContinuity explores resilience and recovery. Each project has its own purpose and progress to assess.",
+        title: "Meet the cast.",
+        text: "Founder Control Room is the organized one: missions, approvals, and proposed changes, all in one place. Chief AI Machine is the strategist, focused on executive intelligence and preparing recommendations. PromptOS is the perfectionist, giving instructions a structure you can review. And SolContinuity? The one with a plan B for everything, exploring resilience and recovery. Different personalities, one thoughtful direction.",
       },
       {
-        title: "A little less rumor. A little more evidence.",
-        text: "Public GitHub activity shows that code changed. It does not prove a product is available, safe, or ready for your business. A useful story keeps those milestones separate and tells you what still needs checking.",
+        title: "Rumor has it… but where are the receipts?",
+        text: "A flurry of public GitHub activity always gets tongues wagging. But here’s what the gossip columns won’t tell you: a busy repository shows that code changed. It does not prove a product is available, safe, or ready for your business. We keep those milestones separate, and so should you.",
       },
       {
-        title: "Your next move.",
-        text: "Explore the project pages, try a local prompt preview, or share a custom-build inquiry. Start with the problem you want to solve. You know you love the build. XOXO, Juss & Co.",
+        title: "Your move, darling.",
+        text: "Explore the project pages, try a local prompt preview, or send a custom-build inquiry. Start with the problem you want solved, and let the work earn your trust. You know you love the build. XOXO, Juss & Co.",
       },
     ],
   },
   {
     slug: "better-prompts-less-guesswork",
-    title: "The Prompt Confessional: Clarity Beats Magic Words.",
+    title: "The Prompt Confessional: Magic Words Won’t Save You.",
     category: "Field Notes Dispatch",
-    description: "A useful request starts with your goal, your facts, and a check.",
+    description:
+      "Vague requests are so last season. What a good one looks like, and why your AI will thank you.",
     read: "3 min read",
     art: 1,
     sections: [
       {
-        title: "Spotted: a very vague request.",
-        text: "“Make this amazing” sounds glamorous. It gives you very little to judge. Tell the AI what you need, who the answer is for, and what a useful result should look like.",
+        title: "Spotted: a very vague request, looking lost.",
+        text: "“Make this amazing.” Oh, honey. It sounds glamorous, but it gives the AI nothing to work with and you nothing to judge. Tell it what you need, who the answer is for, and what a useful result looks like. Clarity is the new couture.",
       },
       {
-        title: "Bring facts to the conversation.",
-        text: "Give the AI relevant source material. Ask it to separate facts from guesses and explain what needs checking. You still need to verify important claims yourself; a confident answer is not evidence.",
+        title: "Bring the facts. Leave the drama.",
+        text: "Give the AI the source material that matters. Ask it to separate facts from guesses and to flag what needs checking. And remember: a confident answer is not evidence. You still verify the important claims yourself.",
       },
       {
-        title: "Try the idea before trusting the answer.",
-        text: "On this site, you can prepare a local PromptOS or Chief-style prompt preview. These are demonstrations, not the founder’s original systems. Optional AI answers come from the separate site guide and remain subject to its approval controls.",
+        title: "Try before you trust.",
+        text: "Curious? On this site you can prepare a local PromptOS or Chief-style prompt preview. Just so we’re clear, these are demonstrations, not the founder’s original systems. Optional AI answers come from the separate site guide and stay subject to its approval controls.",
       },
       {
         title: "No magic handshake required.",
-        text: "Labels like “godmode” and “ultrathink” do not grant special access or perfect reasoning. Clear goals, good evidence, and human review give you a better starting point. You know you love the build. XOXO, Juss & Co.",
+        text: "Whispers of “godmode” and “ultrathink” make for a juicy rumor, but those labels don’t unlock special access or perfect reasoning. Clear goals, good evidence, and human review are what actually get you somewhere. You know you love the build. XOXO, Juss & Co.",
       },
     ],
   },
   {
     slug: "building-in-public-with-proof",
-    title: "Receipts Over Rumors: Follow the Evidence.",
+    title: "Receipts Over Rumors: How to Read Between the Commits.",
     category: "Field Notes Dispatch",
-    description: "What changed, why it matters to you, and what remains unverified.",
+    description:
+      "Big visions are tempting. Here’s how you separate the real progress from the pretty headlines.",
     read: "3 min read",
     art: 2,
     sections: [
       {
         title: "Spotted: a headline without a receipt.",
-        text: "A big vision can catch your eye. Evidence helps you decide whether to trust the story. A public repository, a working demonstration, and a test result each answer a different question.",
+        text: "We’ve all been there. A big vision walks in, turns every head, and suddenly everyone’s talking. But a headline is just a headline. A public repository, a working demonstration, and a test result each tell you something different, and only together do they tell you the whole story.",
       },
       {
-        title: "Ask the questions that matter.",
-        text: "If you are considering a partnership or a custom build, ask who the work helps, what has been checked, and what remains uncertain. Public activity alone cannot tell you whether a product is ready for your needs.",
+        title: "Ask the questions everyone’s too polite to ask.",
+        text: "Thinking about a partnership or a custom build? Ask who the work actually helps, what has been checked, and what is still uncertain. Public activity alone can’t tell you whether a product is ready for your needs. A little healthy suspicion looks good on you.",
       },
       {
-        title: "Keep the update small and useful.",
-        text: "A good Field Notes dispatch tells you what changed, why it matters, and which claims still need evidence. Jussray’s project work stays distinct from this site’s previews. Reader-facing progress is the story; the workshop keeps its own counsel.",
+        title: "Small, useful, and a little bit discreet.",
+        text: "A good Field Notes dispatch tells you what changed, why it matters to you, and which claims still need evidence. Jussray’s project work stays distinct from this site’s previews. The reader-facing progress is the story; the workshop keeps its own counsel. Some things a lady never tells.",
       },
       {
         title: "Follow the trail.",
-        text: "Explore the projects, read the next Field Notes dispatch, or send a custom-build inquiry. For the wider Juss & Co world, visit jussco.company. You know you love the build. XOXO, Juss & Co.",
+        text: "Explore the projects, catch the next Field Notes dispatch, or send a custom-build inquiry. For the wider Juss & Co world, visit jussco.company. You know you love the build. XOXO, Juss & Co.",
       },
     ],
   },
