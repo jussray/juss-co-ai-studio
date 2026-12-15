@@ -57,9 +57,9 @@ describe("Public editorial SEO", () => {
 
   it("links to the verified Beehiiv publication without enabling local email collection", () => {
     const site = readFileSync("src/components/site.tsx", "utf8");
-    const band = site.split("export function NewsletterBand()")[1]?.split(
-      "export function SectionHeading",
-    )[0];
+    const band = site
+      .split("export function NewsletterBand()")[1]
+      ?.split("export function SectionHeading")[0];
     expect(band).toBeDefined();
     expect(band).toContain('href="https://jussnco-newsletter.beehiiv.com/"');
     expect(band).toContain("Notes does not collect newsletter email addresses");
