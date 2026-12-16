@@ -1,0 +1,13 @@
+:root { --font-sans: system-ui, sans-serif; --font-display: Georgia, serif; }
+.public-header { background: var(--background); border-bottom: 1px solid var(--border); padding: 20px 0; }
+.public-header nav { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 8px; }
+.public-header nav a { color: var(--foreground); }
+.public-skip { position: absolute; left: 10px; top: -60px; }
+.public-skip:focus { top: 8px; z-index: 20; background: var(--background); padding: 8px; }
+.public-card-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; margin: 24px 0 55px; }
+.public-card-grid li { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 18px; }
+.public-card-grid h2 { font-family: var(--font-display); font-size: 24px; margin-bottom: 8px; }
+.public-button { display: inline-block; padding: 10px 16px; border: 1px solid var(--primary); border-radius: 6px; color: var(--primary); }
+.public-button:hover, a:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.public-crumb, .public-footer { color: var(--muted-foreground); margin-block: 24px; }
+.public-footer { border-top: 1px solid var(--border); padding-block: 20px; }

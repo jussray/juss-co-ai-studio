@@ -1,0 +1,82 @@
+name: Notes public-only origin deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact main commit authorized for the isolated public-only origin
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notes-public-only-origin
+  cancel-in-progress: false
+
+jobs:
+  origin:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: studio-production
+    timeout-minutes: 15
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: "24"
+
+      - name: Verify exact protected main and build
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTOR" = "jussray"
+          test "$GITHUB_REF" = refs/heads/main
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          current="$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)"
+          test "$EXPECTED_SHA" = "$current"
+          node --test tools/studio-public/render.test.mjs
+          node tools/studio-public/build.mjs "$EXPECTED_SHA"
+
+      - name: Deploy only the isolated public origin and verify it
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.STUDIO_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.STUDIO_CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-f]{32}$ ]]
+          test -n "$CLOUDFLARE_API_TOKEN"
+          current="$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)"
+          test "$EXPECTED_SHA" = "$current"
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers"
+          subdomain="$(curl --fail --silent --show-error --max-time 15 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/subdomain" | jq -er 'select(.success == true).result.subdomain')"
+          [[ "$subdomain" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]]
+          origin="https://jussco-notes-public.$subdomain.workers.dev"
+          domains="$(curl --fail --silent --show-error --max-time 15 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/domains?service=jussco-notes-public")"
+          jq -e '(.success == true) and (.result | type == "array") and
+            ([.result[] | select(.service == "jussco-notes-public")] | length == 0)' <<< "$domains" >/dev/null
+          jq -e '.name == "jussco-notes-public" and
+            .workers_dev == false and .preview_urls == false and
+            (.assets.directory == "../../.output/studio-public") and
+            ((keys - ["name","compatibility_date","workers_dev","preview_urls","assets"]) | length == 0) and
+            ((.assets | keys) == ["directory","html_handling","not_found_handling"])' tools/studio-public/wrangler.jsonc >/dev/null
+          jq '.workers_dev = true' tools/studio-public/wrangler.jsonc > tools/studio-public/.origin.wrangler.json
+          printf '\n%s/*\n  X-Robots-Tag: noindex\n' "$origin" >> .output/studio-public/_headers
+          npx --yes wrangler@4.169.1 deploy --config tools/studio-public/.origin.wrangler.json
+          curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 15             --dump-header "$RUNNER_TEMP/notes-headers" "$origin/studio-release.json" |
+            jq -e --arg sha "$EXPECTED_SHA" '.source_sha == $sha and .service == "jussco-notes-public" and .mode == "public-only"'
+          grep -qi '^X-Robots-Tag: noindex' "$RUNNER_TEMP/notes-headers"
+          for path in / /journal /projects /robots.txt /sitemap.xml; do
+            test "$(curl --silent --show-error --max-time 10 -o /dev/null -w '%{http_code}' "$origin$path")" = 200
+          done
+          for path in /auth /account /lab /build-with-us /api/public/github-webhook; do
+            test "$(curl --silent --show-error --max-time 10 -o /dev/null -w '%{http_code}' "$origin$path")" = 404
+          done
+          printf 'Verified exact public-only origin for %s. No custom domain or DNS changed.\n' "$EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
