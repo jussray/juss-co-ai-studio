@@ -1,4 +1,4 @@
-import { articles, notesOrigin, projects } from "./content";
+import { articles, notesOrigin, projects } from "./content.ts";
 
 // Public editorial facts only: no runtime assertions, offers, or generated dates.
 export const organizationId = `${notesOrigin}/#organization`;

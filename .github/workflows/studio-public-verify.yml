@@ -1,0 +1,38 @@
+name: Public-only Notes verification
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/studio-public-verify.yml"
+      - "tools/studio-public/**"
+      - "src/lib/content.ts"
+      - "src/lib/search-content.ts"
+      - "src/styles.css"
+      - "public/images/juss-world.jpg"
+      - "public/favicon.ico"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: "24"
+      - name: Test and build exact public-only candidate
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node --test tools/studio-public/render.test.mjs
+          node tools/studio-public/build.mjs "$EXPECTED_SHA"
+      - name: Validate asset-only Cloudflare configuration without uploading
+        run: npx --yes wrangler@4.169.1 deploy --config tools/studio-public/wrangler.jsonc --dry-run
