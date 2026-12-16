@@ -24,3 +24,12 @@ protected release path and intended public-only scope are independently approved
 Verify the final exact static output with the pages, assets, discovery files,
 and a genuine 404 on omitted auth, admin, lab, and API routes. Release evidence
 must come from a clean committed checkout; local builds are not live proof.
+
+## Protected origin verification
+
+Once the source is reviewed and merged, the manually dispatched
+`Notes public-only origin deployment` workflow uses the existing
+`studio-production` approval gate and exact current main SHA. It uploads only
+the separate public Notes Worker and verifies the noindex workers.dev origin,
+release identity, public routes, and 404s. It doesn't bind any canonical domain,
+access private Supabase credentials, or publish from a PR.
