@@ -93,9 +93,7 @@ describe("Public editorial SEO", () => {
       ...articles.map((article) => `/journal/${article.slug}`),
       ...projects.map((project) => `/projects/${project.slug}`),
     ];
-    expect(urls.sort()).toEqual(
-      paths.map((path) => `https://notes.jussco.company${path}`).sort(),
-    );
+    expect(urls.sort()).toEqual(paths.map((path) => `https://notes.jussco.company${path}`).sort());
     expect(readFileSync("public/robots.txt", "utf8")).toContain(
       "Sitemap: https://notes.jussco.company/sitemap.xml",
     );
