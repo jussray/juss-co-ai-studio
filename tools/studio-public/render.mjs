@@ -1,3 +1,4 @@
+import { evidenceAnswer, founderAnswer } from "../../src/lib/search-answers.ts";
 import { articles, notesOrigin, pageHead, projects } from "../../src/lib/content.ts";
 import {
   articleData,
@@ -54,6 +55,25 @@ const leafNav = (section, name) =>
   " / " +
   href("/" + section, name) +
   "</nav>";
+// Static equivalent of ClearAnswers: shared copy, same public links, no runtime bundle.
+function clearAnswers(answers) {
+  const sections = answers.map(
+    ({ q, a, to, link }) =>
+      '<section class="mb-6"><h3 class="text-lg text-primary mb-2">' +
+      text(q) +
+      '</h3><p class="intro-copy">' +
+      text(a) +
+      "</p>" +
+      href(to, link + " →") +
+      "</section>",
+  );
+  return (
+    '<section class="section faq" aria-label="Clear answers"><h2 class="section-title">A few clear answers.</h2>' +
+    sections.join("") +
+    "</section>"
+  );
+}
+
 const dataTag = (data) =>
   '<script type="application/ld+json">' + jsonLd(data).children + "</script>";
 
@@ -125,9 +145,7 @@ export function renderPages() {
     wrap(
       intro("Technology, with a human reason.", "An AI build journal from Juss & Co.") +
         img +
-        '<div class="prose"><h2>Who built these projects?</h2><p>Jussray built the Juss & Co ecosystem. This public edition shares project descriptions and editorial introductions.</p><h2>Are these products all live?</h2><p>No. Public repository activity is not proof of launch or checkout readiness.</p><h2>How can I reach Juss & Co?</h2><p>' +
-        href("https://jussco.company", "Visit the company site") +
-        ".</p></div>",
+        clearAnswers([founderAnswer, evidenceAnswer]),
     ),
   );
   add(

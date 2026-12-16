@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { articles, notesOrigin, projects } from "../../src/lib/content.ts";
+import { evidenceAnswer, founderAnswer } from "../../src/lib/search-answers.ts";
 import { renderDiscovery, renderNotFound, renderPages } from "./render.mjs";
 
 const pages = renderPages();
@@ -64,4 +65,18 @@ test("sitemap includes only emitted canonical pages and custom 404 does not inde
   const missing = renderNotFound();
   assert.match(missing, /name="robots" content="noindex"/);
   assert.doesNotMatch(missing, /rel="canonical"/);
+});
+
+test("static About uses the shared public answers and their public links", () => {
+  const html = pages
+    .get("/about")
+    .replaceAll("&amp;", "&")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'");
+  assert.ok(html.includes('aria-label="Clear answers"'));
+  for (const { q, a, to, link } of [founderAnswer, evidenceAnswer]) {
+    assert.ok(html.includes(q), q);
+    assert.ok(html.includes(a), q);
+    assert.ok(html.includes('href="' + to + '">' + link + " →</a>"), q);
+  }
 });

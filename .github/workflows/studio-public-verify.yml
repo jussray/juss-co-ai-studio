@@ -7,6 +7,7 @@ on:
       - "tools/studio-public/**"
       - "src/lib/content.ts"
       - "src/lib/search-content.ts"
+      - "src/lib/search-answers.ts"
       - "src/styles.css"
       - "public/images/juss-world.jpg"
       - "public/favicon.ico"
