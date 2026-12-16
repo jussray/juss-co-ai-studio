@@ -10,6 +10,8 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { jsonLd, siteEntities } from "@/lib/search-content";
+
 import appCss from "../styles.css?url";
 import { Header, Footer } from "@/components/site";
 import { supabase } from "@/integrations/supabase/client";
@@ -83,6 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "author", content: "Juss & Co" },
     ],
+    scripts: [jsonLd(siteEntities)],
     links: [
       {
         rel: "stylesheet",

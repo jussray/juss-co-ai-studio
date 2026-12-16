@@ -1,30 +1,25 @@
-# Juss & Co — AI Build Journal
+# Juss & Co AI Field Notes
 
-Juss & Co is a creative technology ecosystem. This site presents plain-English editorial introductions and public GitHub source activity.
+> Plain-English AI project introductions, founder-built work, and original Field Notes from the Juss & Co ecosystem.
 
-## Public source
-- GitHub owner: https://github.com/Jussray
-- Company brand reference: https://jussco.company
-- Founder Control Room: https://github.com/Jussray/founder-control-room — founder missions, approvals, and change proposals. Building.
-- Chief AI: https://github.com/Jussray/chief-ai-machine — Standalone executive intelligence and capability orchestration. In progress. Private controls are not exposed here.
-- PromptOS: https://github.com/Jussray/promptos — standalone governed prompt and instruction system. Building. Listed app: https://www.promptos.jussco.company
-- SOL: https://github.com/Jussray/solcontinuity — application continuity and resilience tooling. Building. Runtime capabilities unverified.
+Jussray built the Juss & Co ecosystem. This site presents public project facts and editorial introductions. Repository activity is not proof of launch, deployment, security, revenue, adoption, or original runtime availability. Local prompt previews are generic examples; optional AI answers use a separate, approval-gated site guide. Private project mechanics are not part of this showcase.
 
-- Se’kret Bip: https://github.com/Jussray/Sekret-Bip — A teen emotional wellness and creative expression project. Public source listed; operational status unverified.
-- Se’kret Bip Parents: https://github.com/Jussray/Sekret-Bip-Parents — The parent-facing project in the Se’kret Bip ecosystem. Public source listed; operational status unverified.
-- Se’kret Bip Companions: https://github.com/Jussray/sekret-bip-companions — The companion project in the Se’kret Bip ecosystem. Public source listed; operational status unverified.
-- StoryEngine: https://github.com/Jussray/StoryEngine — A creative storytelling project. Public source listed; operational status unverified.
-- JussPay: https://github.com/Jussray/JussPay — The Juss & Co payment infrastructure project. Public source listed; operational status unverified.
-- Make Video: https://github.com/Jussray/make-video- — A video creation project in the Juss & Co portfolio. Public source listed; operational status unverified.
-- Make Image: https://github.com/Jussray/make-image — An image creation project in the Juss & Co portfolio. Public source listed; operational status unverified.
+## Pages
+- [Home](/): Explore AI projects and Field Notes.
+- [About](/about): Founder attribution, ecosystem context and factual answers.
+- [Projects](/projects): The public portfolio and source trail, not a readiness guarantee.
+- [Journal](/journal): Original /gossipgirl-style editorial introductions.
+- [Try prompt previews](/try): Local PromptOS and Chief AI examples, separate from original runtimes.
+- [Custom AI build inquiry](/build-with-us): Share a founder or partner brief; an inquiry is not a booking or delivery commitment.
+- [Newsletter](/newsletter): Visit the linked Juss & Co Beehiiv publication. Notes does not collect newsletter email addresses.
 
-## Evidence boundaries
-Repository activity is not proof of launch, deployment, security, revenue, adoption, or original runtime availability. The on-site AI guide is a separate advisory assistant. Newsletter subscriptions are not open until Beehiiv is connected. No investment results or guarantees are claimed.
+## Selected projects and articles
+- [PromptOS](/projects/promptos): Governed prompt and instruction project; original runtime availability is not verified here.
+- [JussPay](/projects/jusspay): Payment infrastructure project; this site is not a checkout or proof of payment readiness.
+- [Clearer prompts](/journal/better-prompts-less-guesswork): Reader-first advice on requests, evidence and human review.
+- [Public build evidence](/journal/building-in-public-with-proof): Distinguish source activity from launch and runtime proof.
 
-## Site content
-- / — introduction
-- /projects — public projects
-- /journal — editorial introductions
-- /about — brand and factual FAQ
-- /lab — public advisory AI guide
-- /newsletter — newsletter status
+## Optional
+- [Jussray on GitHub](https://github.com/Jussray): Founder’s public source profile.
+- [Juss & Co company site](https://jussco.company): Company brand and contact destination.
+- [Beehiiv publication](https://jussnco-newsletter.beehiiv.com/): External newsletter publication.

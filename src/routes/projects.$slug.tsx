@@ -1,3 +1,6 @@
+import { ClearAnswers } from "@/components/clear-answers";
+import { founderAnswer, evidenceAnswer, runtimeAnswer, paymentAnswer } from "@/lib/search-answers";
+import { breadcrumbData, jsonLd, projectData, projectSearchTitle } from "@/lib/search-content";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -19,12 +22,19 @@ export const Route = createFileRoute("/projects/$slug")({
     await context.queryClient.ensureQueryData(updatesQuery(params.slug));
     return project;
   },
-  head: ({ loaderData }) =>
-    pageHead(
-      loaderData?.name ?? "Project unavailable",
+  head: ({ loaderData }) => ({
+    ...pageHead(
+      loaderData ? projectSearchTitle(loaderData) : "Project unavailable",
       loaderData?.description ?? "This Juss & Co project could not be found.",
       loaderData ? { path: `/projects/${loaderData.slug}` } : { noindex: true },
     ),
+    scripts: loaderData
+      ? [
+          jsonLd(projectData(loaderData)),
+          jsonLd(breadcrumbData("projects", loaderData.name, loaderData.slug)),
+        ]
+      : [],
+  }),
   component: ProjectDetail,
 });
 function ProjectDetail() {
@@ -34,9 +44,17 @@ function ProjectDetail() {
   return (
     <div className="container-page">
       <div className="page-heading">
-        <Link to="/projects" className="text-link">
-          <ArrowLeft /> All builds
-        </Link>
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-3">
+          <Link to="/" className="text-link">
+            Home
+          </Link>
+          <span>/</span>
+          <Link to="/projects" className="text-link">
+            <ArrowLeft /> All builds
+          </Link>
+          <span>/</span>
+          <span aria-current="page">{project.name}</span>
+        </nav>
         <div className="eyebrow mt-7">{project.code} / Juss & Co</div>
         <h1>{project.name}</h1>
         <p>{project.description}</p>
@@ -120,6 +138,13 @@ function ProjectDetail() {
             </p>
           </div>
         )}
+        <ClearAnswers
+          answers={[
+            founderAnswer,
+            evidenceAnswer,
+            project.slug === "jusspay" ? paymentAnswer : runtimeAnswer,
+          ]}
+        />
         <section className="section">
           <h2 className="section-title">The public roadmap.</h2>
           <p className="intro-copy">

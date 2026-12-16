@@ -1,3 +1,4 @@
+import { articleData, articleSearchTitle, breadcrumbData, jsonLd } from "@/lib/search-content";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { findArticle, pageHead } from "@/lib/content";
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/journal/$slug")({
   },
   head: ({ loaderData }) => ({
     ...pageHead(
-      loaderData?.title ?? "Story unavailable",
+      loaderData ? articleSearchTitle(loaderData) : "Story unavailable",
       loaderData?.description ?? "This journal story is unavailable.",
       loaderData
         ? { type: "article", path: `/journal/${loaderData.slug}`, image: "/images/juss-world.jpg" }
@@ -18,22 +19,8 @@ export const Route = createFileRoute("/journal/$slug")({
     ...(loaderData
       ? {
           scripts: [
-            {
-              type: "application/ld+json",
-              children: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "Article",
-                headline: loaderData.title,
-                description: loaderData.description,
-                author: {
-                  "@type": "Organization",
-                  name: "Juss & Co Notes Desk",
-                  url: "https://github.com/Jussray",
-                },
-                publisher: { "@type": "Organization", name: "Juss & Co" },
-                articleSection: loaderData.category,
-              }),
-            },
+            jsonLd(articleData(loaderData)),
+            jsonLd(breadcrumbData("journal", loaderData.title, loaderData.slug)),
           ],
         }
       : {}),
@@ -46,9 +33,17 @@ function Story() {
     <article className="container-page page-content">
       <div className="prose">
         <div className="page-heading">
-          <Link to="/journal" className="text-link">
-            <ArrowLeft /> The journal
-          </Link>
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-3">
+            <Link to="/" className="text-link">
+              Home
+            </Link>
+            <span>/</span>
+            <Link to="/journal" className="text-link">
+              <ArrowLeft /> The journal
+            </Link>
+            <span>/</span>
+            <span aria-current="page">{article.title}</span>
+          </nav>
           <div className="article-category mt-8">{article.category}</div>
           <h1>{article.title}</h1>
           <p>{article.description}</p>

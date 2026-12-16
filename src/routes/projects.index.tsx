@@ -1,3 +1,4 @@
+import { collectionData, jsonLd } from "@/lib/search-content";
 import { BillingCatalogPanel } from "@/components/billing-catalog-panel";
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
@@ -10,12 +11,14 @@ export const projectsQuery = queryOptions({
   staleTime: 15 * 60 * 1000,
 });
 export const Route = createFileRoute("/projects/")({
-  head: () =>
-    pageHead(
-      "The AI builds",
-      "Explore the Juss & Co technology portfolio, including the Se’kret Bip family, StoryEngine, JussPay and creative tools.",
+  head: () => ({
+    ...pageHead(
+      "Founder-Built AI Projects",
+      "Explore Founder Control Room, Chief AI Machine, PromptOS, SolContinuity and the wider Juss & Co portfolio. Public source activity is not launch proof.",
       { path: "/projects" },
     ),
+    scripts: [jsonLd(collectionData("projects"))],
+  }),
   loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery),
   component: Builds,
 });

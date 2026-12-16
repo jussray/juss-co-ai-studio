@@ -1,3 +1,5 @@
+import { ClearAnswers } from "@/components/clear-answers";
+import { runtimeAnswer, evidenceAnswer, inquiryAnswer } from "@/lib/search-answers";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
@@ -15,8 +17,8 @@ const guideQuery = queryOptions({
 export const Route = createFileRoute("/try")({
   head: () =>
     pageHead(
-      "Try the prompt sandboxes",
-      "Explore local PromptOS instruction-design and Chief AI decision-review examples. Shape a clearer task without sending private data or executing original runtimes.",
+      "PromptOS & Chief AI Prompt Previews",
+      "Try local instruction-design and decision-review examples. Optional answers use a separate, approval-gated AI guide—not the original runtimes.",
       { path: "/try" },
     ),
   loader: ({ context }) => {
@@ -87,6 +89,7 @@ function TryPage() {
           </div>
         </aside>
       </div>
+      <ClearAnswers answers={[runtimeAnswer, evidenceAnswer, inquiryAnswer]} />
     </div>
   );
 }

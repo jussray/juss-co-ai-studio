@@ -206,7 +206,7 @@ export const articles = [
 export function findArticle(slug: string) {
   return articles.find((a) => a.slug === slug);
 }
-export const notesOrigin = "https://notes.jussco.company";
+export const notesOrigin = "https://jussco-ai-fieldnotes.lovable.app";
 
 export function pageHead(
   title: string,

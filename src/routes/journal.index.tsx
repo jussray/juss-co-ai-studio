@@ -1,3 +1,4 @@
+import { collectionData, jsonLd } from "@/lib/search-content";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -5,12 +6,14 @@ import { EditorialDesk } from "@/components/editorial-desk";
 import { ArticleCards, NewsletterBand } from "@/components/site";
 import { articles, pageHead } from "@/lib/content";
 export const Route = createFileRoute("/journal/")({
-  head: () =>
-    pageHead(
-      "The build journal",
-      "Plain-English AI ideas, founder thinking, and honest build notes from the Juss & Co ecosystem.",
+  head: () => ({
+    ...pageHead(
+      "AI Field Notes & Build Journal",
+      "Read original /gossipgirl-style Field Notes about AI ideas, clearer prompts and public build evidence, without exposing proprietary mechanics.",
       { path: "/journal" },
     ),
+    scripts: [jsonLd(collectionData("journal"))],
+  }),
   component: Journal,
 });
 function Journal() {

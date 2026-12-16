@@ -13,22 +13,10 @@ import { pageHead } from "@/lib/content";
 export const Route = createFileRoute("/")({
   head: () => ({
     ...pageHead(
-      "AI builds. Human possibilities.",
-      "Explore Juss & Co AI projects, founder tools, prompt systems, and plain-English build notes from Jussray on GitHub.",
+      "AI Projects & Field Notes",
+      "Explore Jussray’s founder-built AI ecosystem, plain-English Field Notes, prompt previews, and custom AI build inquiries.",
       { path: "/" },
     ),
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          name: "Juss & Co",
-          description: "Creative technology, AI systems, brands, and experiences.",
-          sameAs: ["https://jussco.company", "https://github.com/Jussray"],
-        }),
-      },
-    ],
   }),
   component: Home,
 });
@@ -99,6 +87,10 @@ function Home() {
               All projects <ArrowRight />
             </Link>
           </SectionHeading>
+          <p className="intro-copy mb-6">
+            Jussray built the Juss & Co ecosystem. Explore public project information, not a promise
+            of product availability.
+          </p>
           <ProjectCards />
         </div>
       </section>

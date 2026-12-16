@@ -19,8 +19,8 @@ import { pageHead, projects, type ProjectSlug } from "@/lib/content";
 export const Route = createFileRoute("/lab")({
   head: () =>
     pageHead(
-      "Ask the AI guide",
-      "Explore Juss & Co AI ideas with a plain-English guide. Challenge assumptions, plan next steps, or draft a build note.",
+      "AI Guide & Prompt Lab",
+      "Explore AI ideas and prompt examples with a separate site guide. Original product execution and availability are not verified here.",
       { path: "/lab" },
     ),
   loader: async () => {

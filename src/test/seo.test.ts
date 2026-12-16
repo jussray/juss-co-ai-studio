@@ -1,13 +1,69 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { articles, pageHead, projects } from "@/lib/content";
+import {
+  articleData,
+  breadcrumbData,
+  collectionData,
+  jsonLd,
+  organizationId,
+  projectData,
+  siteEntities,
+} from "@/lib/search-content";
 
 describe("Public editorial SEO", () => {
+  it("keeps collection entries limited to the public catalog", () => {
+    for (const section of ["projects", "journal"] as const) {
+      const entries = section === "projects" ? projects : articles;
+      const data = collectionData(section);
+      expect(data.mainEntity.itemListElement.map((item) => item.url)).toEqual(
+        entries.map((entry) => `https://jussco-ai-fieldnotes.lovable.app/${section}/${entry.slug}`),
+      );
+      expect(data.mainEntity.itemListElement.map((item) => item.position)).toEqual(
+        entries.map((_, index) => index + 1),
+      );
+    }
+  });
+
+  it("links article and breadcrumb identities to their own public page", () => {
+    for (const article of articles) {
+      const url = `https://jussco-ai-fieldnotes.lovable.app/journal/${article.slug}`;
+      const data = articleData(article);
+      expect(data.url).toBe(url);
+      expect(data.mainEntityOfPage["@id"]).toBe(url);
+      expect(data.publisher["@id"]).toBe(organizationId);
+      expect(data).not.toHaveProperty("datePublished");
+      expect(data).not.toHaveProperty("dateModified");
+      expect(
+        breadcrumbData("journal", article.title, article.slug).itemListElement.at(-1)?.item,
+      ).toBe(url);
+    }
+    expect(siteEntities["@graph"].map((entity) => entity["@id"])).toContain(organizationId);
+  });
+
+  it("does not turn project source information into commercial readiness data", () => {
+    for (const project of projects) {
+      const data = projectData(project);
+      expect(data.mainEntity["@type"]).toBe("CreativeWork");
+      expect(data.mainEntity.creator.name).toBe("Jussray");
+      expect(data.mainEntity).not.toHaveProperty("offers");
+      expect(data.mainEntity).not.toHaveProperty("aggregateRating");
+      expect(data.url).toBe(`https://jussco-ai-fieldnotes.lovable.app/projects/${project.slug}`);
+    }
+  });
+
+  it("serializes JSON-LD without allowing script termination from content", () => {
+    const input = { text: "</script><script>untrusted</script>" };
+    const script = jsonLd(input);
+    expect(script.children).not.toContain("<");
+    expect(JSON.parse(script.children)).toEqual(input);
+  });
+
   it("sets article metadata and a canonical public URL", () => {
     const story = articles[0];
     if (!story) throw new Error("Expected at least one published journal story");
     const path = `/journal/${story.slug}`;
-    const url = `https://notes.jussco.company${path}`;
+    const url = `https://jussco-ai-fieldnotes.lovable.app${path}`;
     const head = pageHead(story.title, story.description, { type: "article", path });
     expect(head.meta).toContainEqual({ property: "og:type", content: "article" });
     expect(head.meta).toContainEqual({ property: "og:url", content: url });
@@ -37,9 +93,11 @@ describe("Public editorial SEO", () => {
       ...articles.map((article) => `/journal/${article.slug}`),
       ...projects.map((project) => `/projects/${project.slug}`),
     ];
-    expect(urls.sort()).toEqual(paths.map((path) => `https://notes.jussco.company${path}`).sort());
+    expect(urls.sort()).toEqual(
+      paths.map((path) => `https://jussco-ai-fieldnotes.lovable.app${path}`).sort(),
+    );
     expect(readFileSync("public/robots.txt", "utf8")).toContain(
-      "Sitemap: https://notes.jussco.company/sitemap.xml",
+      "Sitemap: https://jussco-ai-fieldnotes.lovable.app/sitemap.xml",
     );
   });
 

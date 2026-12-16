@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://notes.jussco.company/sitemap.xml
+Sitemap: https://jussco-ai-fieldnotes.lovable.app/sitemap.xml

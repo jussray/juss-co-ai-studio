@@ -5,6 +5,10 @@ import { BillingCatalogPanel } from "@/components/billing-catalog-panel";
 import { pageHead } from "@/lib/content";
 const faq = [
   {
+    q: "Who built these projects?",
+    a: "Jussray built the Juss & Co ecosystem. This site presents public project information and editorial introductions.",
+  },
+  {
     q: "What is Juss & Co?",
     a: "Juss & Co is a creative technology ecosystem building AI systems, products, brands, and experiences. This journal follows its public AI builds.",
   },
@@ -18,18 +22,18 @@ const faq = [
   },
   {
     q: "Can I try the original systems here?",
-    a: "The AI guide here is a separate assistant. It does not execute original private systems. PromptOS has a listed external destination; original runtime access and availability are not verified here.",
+    a: "No. Local previews are generic instruction-design and decision-review examples. Optional AI answers use the separate site guide when approved, not the original private systems.",
   },
   {
     q: "How can customers, partners, or investors reach Juss & Co?",
-    a: "Visit the main company site at jussco.company and use its Contact section. This journal does not claim fundraising results or product adoption.",
+    a: "Use the custom AI build inquiry form at /build-with-us, or visit jussco.company. An inquiry starts a review; it is not a booking or delivery commitment.",
   },
 ];
 export const Route = createFileRoute("/about")({
   head: () => ({
     ...pageHead(
-      "Our world",
-      "Learn about Juss & Co creative technology, its AI project ecosystem, and ways to explore or collaborate.",
+      "About Jussray & the AI Ecosystem",
+      "Learn about Jussray’s founder-built AI ecosystem, what this site shows, and how founders and partners can explore working with Juss & Co.",
       { path: "/about" },
     ),
     scripts: [
@@ -95,6 +99,11 @@ function About() {
             <details key={f.q}>
               <summary>{f.q}</summary>
               <p>{f.a}</p>
+              {f.q === "How can customers, partners, or investors reach Juss & Co?" && (
+                <Link to="/build-with-us" className="text-link">
+                  Send a build inquiry →
+                </Link>
+              )}
             </details>
           ))}
         </section>

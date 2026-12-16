@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/newsletter")({
   head: () =>
     pageHead(
-      "The newsletter",
-      "Follow Juss & Co AI ideas and build notes. Visit the Juss & Co Beehiiv publication for newsletter updates.",
+      "AI Newsletter & Field Notes",
+      "Visit the Juss & Co Beehiiv publication for AI ideas and Field Notes. This site does not collect newsletter email addresses.",
       { path: "/newsletter" },
     ),
   component: Newsletter,

@@ -1,3 +1,5 @@
+import { ClearAnswers } from "@/components/clear-answers";
+import { inquiryAnswer, founderAnswer, paymentAnswer } from "@/lib/search-answers";
 import { BillingCatalogPanel } from "@/components/billing-catalog-panel";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -12,8 +14,8 @@ import { submitClientInquiry } from "@/lib/client-intake.functions";
 export const Route = createFileRoute("/build-with-us")({
   head: () =>
     pageHead(
-      "Let’s build something useful",
-      "Ask Juss & Co about a custom AI build or partnership. Share your idea, the people it helps, and the next step you need.",
+      "Custom AI Build & Partnership Inquiry",
+      "Share a custom AI build idea or partnership brief with Juss & Co. An inquiry starts a review; it is not a booking, quote or delivery promise.",
       { path: "/build-with-us" },
     ),
   component: ClientIntakePage,
@@ -231,6 +233,7 @@ function ClientIntakePage() {
         </aside>
       </div>
       <BillingCatalogPanel />
+      <ClearAnswers answers={[inquiryAnswer, founderAnswer, paymentAnswer]} />
     </div>
   );
 }

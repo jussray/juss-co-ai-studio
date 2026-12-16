@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,9 +28,11 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Application architecture
+
 - Use shared Header/Footer in the root and Outlet-only parents for journal and project pages, so content URLs have independent metadata.
 - Keep public project facts and editorial content in a browser-safe content module; fetch only allowlisted public repository data through server functions, so connector secrets and private founder data never reach visitors.
 - Keep AI calls server-side; advisory perspectives and unpublished drafts are separate from original project runtimes, so the UI cannot imply deployment or execution proof.
@@ -37,6 +40,7 @@ use the editor.
 - GitHub webhooks are verified by HMAC, claimed once per X-GitHub-Delivery before any side effect, and only prepare editorial drafts after the sauce-guard check; commit messages never leave normalization, so retries and internals cannot leak or duplicate.
 
 ## Scheduled task continuity and export
+
 - Follow [docs/automation-task-policy.md](docs/automation-task-policy.md) and the portable [task specification](docs/automation-tasks.json). Add to relevant existing scheduled tasks without replacing their purpose, ID, schedule, or enabled state; export sanitized changes and receipts. Do not create, close, delete, pause, or repurpose tasks merely to make room. GitHub issue closure remains evidence-gated.
 - editorial_audit, webhook_deliveries and editorial_settings are server-only (no RLS policies); /lab reads safe summaries via server functions, so audit internals are never directly queryable.
 - Retries claim rows with conditional status updates (failed → processing/pending) and historical Ghost or new newsletter "unknown" outcomes are never auto-retried, so retries cannot duplicate drafts.
@@ -57,3 +61,6 @@ For material build work, use the existing Lean Build incremental workflow and Go
 - Reuse BillingCatalogPanel for public JussPay offer checks; keep catalog observation separate from checkout and payment readiness.
 - Transfer the request-scoped QueryClient cache through router dehydrate/hydrate hooks, so initial public query results match between SSR and the browser.
 - Existing journal dispatches retain their URLs and are checked against the strict GossipGirl title-and-body disclosure guard, so rewrites cannot relax reader-facing safety rules.
+
+- Keep public structured data in the browser-safe search-content module, referencing one verified public origin and entity identifiers; never infer product readiness or publication dates from source activity.
+- Keep public answer copy in search-answers and reuse ClearAnswers for visible public Q&A; new answer sections do not add FAQPage markup, and the existing About FAQ schema must match visible answers.

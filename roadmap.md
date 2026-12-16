@@ -1,4 +1,6 @@
 # Roadmap
+
+- [x] Approved SEO/GEO/AEO pass: page metadata, factual structured data, visible answers, canonical alignment, and browser/regression checks; publication requires separate approval.
 - [x] Audit signup/reset and newsletter email source and visible delivery history; real delivery remains unverified. No messages sent.
 - [ ] Personal inbox audit — waits for Gmail/Outlook choice and authorized connection.
 - [x] Rewrite the three existing journal articles as original /gossipgirl-style dispatches; preserve URLs and verify zero-leakage rules.
