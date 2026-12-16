@@ -17,7 +17,7 @@ describe("Public editorial SEO", () => {
       const entries = section === "projects" ? projects : articles;
       const data = collectionData(section);
       expect(data.mainEntity.itemListElement.map((item) => item.url)).toEqual(
-        entries.map((entry) => `https://jussco-ai-fieldnotes.lovable.app/${section}/${entry.slug}`),
+        entries.map((entry) => `https://notes.jussco.company/${section}/${entry.slug}`),
       );
       expect(data.mainEntity.itemListElement.map((item) => item.position)).toEqual(
         entries.map((_, index) => index + 1),
@@ -27,7 +27,7 @@ describe("Public editorial SEO", () => {
 
   it("links article and breadcrumb identities to their own public page", () => {
     for (const article of articles) {
-      const url = `https://jussco-ai-fieldnotes.lovable.app/journal/${article.slug}`;
+      const url = `https://notes.jussco.company/journal/${article.slug}`;
       const data = articleData(article);
       expect(data.url).toBe(url);
       expect(data.mainEntityOfPage["@id"]).toBe(url);
@@ -48,7 +48,7 @@ describe("Public editorial SEO", () => {
       expect(data.mainEntity.creator.name).toBe("Jussray");
       expect(data.mainEntity).not.toHaveProperty("offers");
       expect(data.mainEntity).not.toHaveProperty("aggregateRating");
-      expect(data.url).toBe(`https://jussco-ai-fieldnotes.lovable.app/projects/${project.slug}`);
+      expect(data.url).toBe(`https://notes.jussco.company/projects/${project.slug}`);
     }
   });
 
@@ -63,7 +63,7 @@ describe("Public editorial SEO", () => {
     const story = articles[0];
     if (!story) throw new Error("Expected at least one published journal story");
     const path = `/journal/${story.slug}`;
-    const url = `https://jussco-ai-fieldnotes.lovable.app${path}`;
+    const url = `https://notes.jussco.company${path}`;
     const head = pageHead(story.title, story.description, { type: "article", path });
     expect(head.meta).toContainEqual({ property: "og:type", content: "article" });
     expect(head.meta).toContainEqual({ property: "og:url", content: url });
@@ -93,11 +93,9 @@ describe("Public editorial SEO", () => {
       ...articles.map((article) => `/journal/${article.slug}`),
       ...projects.map((project) => `/projects/${project.slug}`),
     ];
-    expect(urls.sort()).toEqual(
-      paths.map((path) => `https://jussco-ai-fieldnotes.lovable.app${path}`).sort(),
-    );
+    expect(urls.sort()).toEqual(paths.map((path) => `https://notes.jussco.company${path}`).sort());
     expect(readFileSync("public/robots.txt", "utf8")).toContain(
-      "Sitemap: https://jussco-ai-fieldnotes.lovable.app/sitemap.xml",
+      "Sitemap: https://notes.jussco.company/sitemap.xml",
     );
   });
 
