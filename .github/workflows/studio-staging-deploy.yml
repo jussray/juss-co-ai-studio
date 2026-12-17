@@ -1,0 +1,61 @@
+name: Studio isolated staging deployment
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact verified main SHA to deploy to the private staging Worker
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: studio-isolated-staging-deployment
+  cancel-in-progress: false
+jobs:
+  deploy-staging:
+    if: github.ref == 'refs/heads/main'
+    environment: studio-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: "1.4.5"
+      - name: Require a verified exact-head source and package a staging-only build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$EXPECTED_SHA" == "$GITHUB_SHA" ]]
+          [[ "$(git rev-parse HEAD)" == "$EXPECTED_SHA" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$EXPECTED_SHA" ]]
+          node tools/control-room/verify-studio-release-source.mjs "$EXPECTED_SHA"
+          node --test tools/studio-staging/hosted.test.mjs
+          npm ci --prefix tools/studio-staging --ignore-scripts --no-audit --no-fund
+          node tools/studio-staging/rehearse.mjs
+          bun install --frozen-lockfile --ignore-scripts
+          bun run build
+          node tools/studio-staging/prepare-hosted.mjs "$EXPECTED_SHA"
+          npm install --prefix "$RUNNER_TEMP/studio-staging-wrangler" --no-save --no-package-lock wrangler@4.169.1
+          "$RUNNER_TEMP/studio-staging-wrangler/node_modules/.bin/wrangler" deploy --config .output/server/wrangler.staging.json --dry-run --outdir "$RUNNER_TEMP/studio-staging-dry-run"
+      - name: Deploy and verify isolated Worker only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.STUDIO_STAGING_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.STUDIO_STAGING_CLOUDFLARE_ACCOUNT_ID }}
+          STUDIO_STAGING_SUPABASE_PROJECT_REF: ${{ vars.STUDIO_STAGING_SUPABASE_PROJECT_REF }}
+          STUDIO_STAGING_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STUDIO_STAGING_SUPABASE_PUBLISHABLE_KEY }}
+          STUDIO_STAGING_SUPABASE_SECRET_KEY: ${{ secrets.STUDIO_STAGING_SUPABASE_SECRET_KEY }}
+          STUDIO_STAGING_ACCESS_TOKEN: ${{ secrets.STUDIO_STAGING_ACCESS_TOKEN }}
+        run: |
+          bash tools/studio-staging/deploy-hosted.sh
