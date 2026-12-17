@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   getEditorialAudit,
@@ -47,23 +47,41 @@ export function EditorialAuditPanel() {
   const retry = useServerFn(retryItem);
   const save = useServerFn(saveThresholds);
 
-  const load = useCallback(async () => {
-    const [r, h] = await Promise.all([
-      getEditorialAudit().catch(() => []),
-      getLabHealth().catch(() => null),
-    ]);
-    setRows(r);
-    setHealth(h);
-    if (h) setDraft((d) => d ?? h.settings);
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const readEditorial = useServerFn(getEditorialAudit);
+  const readHealth = useServerFn(getLabHealth);
+  const [loadState, setLoadState] = useState<"locked" | "loading" | "loaded" | "error">("locked");
+  const credentialRevision = useRef(0);
+  const requestRevision = useRef(0);
+
+  async function load(key: string, credential = credentialRevision.current) {
+    if (!key || credential !== credentialRevision.current) return;
+    const request = ++requestRevision.current;
+    setLoadState("loading");
+    try {
+      const [r, h] = await Promise.all([
+        readEditorial({ data: { token: key } }),
+        readHealth({ data: { token: key } }),
+      ]);
+      if (request !== requestRevision.current) return;
+      setRows(r);
+      setHealth(h);
+      setDraft((d) => d ?? h.settings);
+      setLoadState("loaded");
+    } catch {
+      if (request !== requestRevision.current) return;
+      setRows(null);
+      setHealth(null);
+      setDraft(null);
+      setLoadState("error");
+    }
+  }
 
   async function runRetry(kind: "delivery" | "ghost", id: string, approval?: string) {
+    const credential = credentialRevision.current;
     setStatus((s) => ({ ...s, [id]: "Retrying…" }));
     try {
       const res = await retry({ data: { token, kind, id, approval } });
+      if (credential !== credentialRevision.current) return;
       const msg: Record<string, string> = {
         processed: "Processed",
         created: "Draft created",
@@ -73,8 +91,9 @@ export function EditorialAuditPanel() {
         not_retryable: "Already handled or in progress",
       };
       setStatus((s) => ({ ...s, [id]: msg[res.status] ?? res.status }));
-      await load();
+      await load(token, credential);
     } catch (e) {
+      if (credential !== credentialRevision.current) return;
       setStatus((s) => ({ ...s, [id]: e instanceof Error ? e.message : "Retry failed" }));
     }
   }
@@ -131,25 +150,49 @@ export function EditorialAuditPanel() {
             </div>
           </dl>
         ) : (
-          <p className="text-sm text-muted-foreground">Loading health…</p>
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {loadState === "loading"
+              ? "Loading private audit…"
+              : loadState === "error"
+                ? "Audit unavailable. Check your admin key and try again."
+                : "Enter your admin key to view private audit details."}
+          </p>
         )}
 
         <label className="block text-sm">
-          Admin key (needed for draft preparation, retries and saving thresholds)
+          Admin key (required for private audit and editorial controls)
           <input
             type="password"
             value={token}
             onChange={(e) => {
+              credentialRevision.current++;
+              requestRevision.current++;
               setToken(e.target.value);
+              setRows(null);
+              setHealth(null);
+              setDraft(null);
+              setStatus({});
+              setNote("");
+              setLoadState("locked");
               setSuggestions(null);
               setBatch(null);
               setBatchError("");
             }}
             className="mt-1 w-full rounded-md border border-border bg-transparent px-3 py-2"
             autoComplete="off"
+            maxLength={200}
             disabled={batchPending}
           />
         </label>
+
+        <button
+          type="button"
+          className="rounded-md border border-border px-3 py-1"
+          disabled={!token || loadState === "loading"}
+          onClick={() => void load(token)}
+        >
+          {loadState === "loaded" ? "Refresh private audit" : "Load private audit"}
+        </button>
 
         {health && health.failed.length > 0 && (
           <div>
@@ -253,7 +296,7 @@ export function EditorialAuditPanel() {
       <div className="chat-panel min-h-0! mt-6">
         <h3 className="font-semibold">Editorial decisions</h3>
         {rows === null ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground">Private audit records are locked.</p>
         ) : rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">No decisions recorded yet.</p>
         ) : (
@@ -352,9 +395,11 @@ export function EditorialAuditPanel() {
               disabled={!token}
               onClick={async () => {
                 try {
+                  const credential = credentialRevision.current;
                   await save({ data: { token, settings: draft } });
+                  if (credential !== credentialRevision.current) return;
                   setNote("Saved — applies to new deliveries.");
-                  await load();
+                  await load(token, credential);
                 } catch (e) {
                   setNote(e instanceof Error ? e.message : "Could not save");
                 }

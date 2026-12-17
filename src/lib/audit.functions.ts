@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 const thresholds = z.object({
@@ -6,6 +7,8 @@ const thresholds = z.object({
   maxInternalHits: z.number().int().min(0).max(20),
   maxUnverifiedHits: z.number().int().min(0).max(20),
 });
+
+const adminReadInput = z.object({ token: z.string().min(1).max(200) });
 
 async function requireAdmin(token: string) {
   const expected = process.env["LAB_ADMIN_TOKEN"] ?? "";
@@ -20,52 +23,62 @@ async function requireAdmin(token: string) {
   if (diff) throw new Error("Admin key not accepted");
 }
 
-/** Public-safe: decisions, counts and statuses only — never draft text, payloads or provider bodies. */
-export const getEditorialAudit = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin
-    .from("editorial_audit")
-    .select(
-      "id, delivery_id, repo, commit_count, decision, reasons, ghost_draft_created, ghost_status, ghost_attempts, ghost_last_error, internal_hits, unverified_hits, reader_mentions, created_at",
-    )
-    .order("created_at", { ascending: false })
-    .limit(25);
-  return data ?? [];
-});
+/** Founder-only editorial records; never return draft text or webhook payloads. */
+export const getEditorialAudit = createServerFn({ method: "POST" })
+  .inputValidator((input) => adminReadInput.parse(input))
+  .handler(async ({ data: { token } }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    await requireAdmin(token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("editorial_audit")
+      .select(
+        "id, delivery_id, repo, commit_count, decision, reasons, ghost_draft_created, ghost_status, ghost_attempts, ghost_last_error, internal_hits, unverified_hits, reader_mentions, created_at",
+      )
+      .order("created_at", { ascending: false })
+      .limit(25);
+    if (error) throw new Error("Editorial evidence unavailable");
+    return data ?? [];
+  });
 
-export const getLabHealth = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { loadSettings } = await import("@/lib/ingest.server");
-  const { data } = await supabaseAdmin
-    .from("webhook_deliveries")
-    .select(
-      "delivery_id, repo, status, duplicate_count, attempts, last_error, received_at, processed_at",
-    )
-    .order("received_at", { ascending: false })
-    .limit(500);
-  const rows = data ?? [];
-  const latest = rows
-    .filter((r) => r.status === "processed" && r.processed_at)
-    .sort((a, b) => b.processed_at!.localeCompare(a.processed_at!))[0];
-  return {
-    total: rows.length,
-    duplicates: rows.reduce((n, r) => n + r.duplicate_count, 0),
-    failures: rows.filter((r) => r.status === "failed").length,
-    processing: rows.filter((r) => r.status === "processing").length,
-    latestSuccess: latest ? { repo: latest.repo, at: latest.processed_at! } : null,
-    failed: rows
-      .filter((r) => r.status === "failed")
-      .slice(0, 20)
-      .map((r) => ({
-        id: r.delivery_id,
-        repo: r.repo,
-        attempts: r.attempts,
-        error: r.last_error,
-        at: r.received_at,
-      })),
-    settings: await loadSettings(),
-  };
-});
+export const getLabHealth = createServerFn({ method: "POST" })
+  .inputValidator((input) => adminReadInput.parse(input))
+  .handler(async ({ data: { token } }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    await requireAdmin(token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { loadSettings } = await import("@/lib/ingest.server");
+    const { data, error } = await supabaseAdmin
+      .from("webhook_deliveries")
+      .select(
+        "delivery_id, repo, status, duplicate_count, attempts, last_error, received_at, processed_at",
+      )
+      .order("received_at", { ascending: false })
+      .limit(500);
+    if (error) throw new Error("Pipeline health unavailable");
+    const rows = data ?? [];
+    const latest = rows
+      .filter((r) => r.status === "processed" && r.processed_at)
+      .sort((a, b) => b.processed_at!.localeCompare(a.processed_at!))[0];
+    return {
+      total: rows.length,
+      duplicates: rows.reduce((n, r) => n + r.duplicate_count, 0),
+      failures: rows.filter((r) => r.status === "failed").length,
+      processing: rows.filter((r) => r.status === "processing").length,
+      latestSuccess: latest ? { repo: latest.repo, at: latest.processed_at! } : null,
+      failed: rows
+        .filter((r) => r.status === "failed")
+        .slice(0, 20)
+        .map((r) => ({
+          id: r.delivery_id,
+          repo: r.repo,
+          attempts: r.attempts,
+          error: r.last_error,
+          at: r.received_at,
+        })),
+      settings: await loadSettings(),
+    };
+  });
 
 export const retryItem = createServerFn({ method: "POST" })
   .inputValidator((d) =>
