@@ -117,7 +117,7 @@ test("expired confirmation cannot activate subscriber", async (t) => {
   assert.equal((await s.request("/api/audience/confirm", { token })).status, 400);
   assert.equal(s.sql.prepare("SELECT state FROM editorial_subscriber").get().state, "pending");
 });
-test("explicit recovery after expiry rotates confirmation and preserves cancellation", async (t) => {
+test("public signup preserves an expired pending confirmation and its cancellation", async (t) => {
   const s = setup(t, "true", true);
   const body = { email: "reader@example.test", consent: true, botToken: "ok" };
   assert.equal((await s.request("/api/audience/subscribe", body)).status, 503);
@@ -126,6 +126,7 @@ test("explicit recovery after expiry rotates confirmation and preserves cancella
   assert.equal((await s.request("/api/audience/subscribe", body)).status, 202);
   assert.equal(s.sent.length, 1);
   s.sql.exec("UPDATE editorial_subscriber SET expires_at=0");
+  const original = s.sql.prepare("SELECT * FROM editorial_subscriber").get();
   const results = await Promise.all([
     s.request("/api/audience/subscribe", body),
     s.request("/api/audience/subscribe", body),
@@ -134,15 +135,13 @@ test("explicit recovery after expiry rotates confirmation and preserves cancella
     results.map((r) => r.status),
     [202, 202],
   );
-  assert.equal(s.sent.length, 2);
-  const fresh = s.sent[1].text.match(/confirm-editorial\.html#token=([a-f0-9]{64})/)[1];
-  assert.notEqual(old, fresh);
+  assert.equal(s.sent.length, 1);
+  assert.deepEqual(s.sql.prepare("SELECT * FROM editorial_subscriber").get(), original);
   assert.equal((await s.request("/api/audience/confirm", { token: old })).status, 400);
-  assert.equal((await s.request("/api/audience/confirm", { token: fresh })).status, 200);
   assert.equal((await s.request("/api/audience/unsubscribe", { token: cancel })).status, 200);
   s.sql.exec("UPDATE editorial_subscriber SET expires_at=0");
   assert.equal((await s.request("/api/audience/subscribe", body)).status, 202);
-  assert.equal(s.sent.length, 2);
+  assert.equal(s.sent.length, 1);
   assert.equal(s.sql.prepare("SELECT state FROM editorial_subscriber").get().state, "unsubscribed");
 });
 

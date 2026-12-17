@@ -135,7 +135,7 @@ export async function createPrivateRuntime(env, http = fetch) {
       if (!privacy || env.CAPTURE_LIVE !== "true") throw Error("subscriber_privacy_unavailable");
       const sealed = await privacy.seal(x.email);
       const result = await env.DB.prepare(
-        "INSERT INTO editorial_v2_subscriber(subscriber_id,email_ciphertext,state,confirm_hash,unsubscribe_hash,consent_version,source,created_at,expires_at) VALUES (?,?,'pending',?,?,?,?,?,?) ON CONFLICT(subscriber_id) DO UPDATE SET email_ciphertext=excluded.email_ciphertext,confirm_hash=excluded.confirm_hash,unsubscribe_hash=excluded.unsubscribe_hash,consent_version=excluded.consent_version,source=excluded.source,created_at=excluded.created_at,expires_at=excluded.expires_at,delivery_state='unknown' WHERE editorial_v2_subscriber.state='pending' AND editorial_v2_subscriber.expires_at<=excluded.created_at RETURNING 1 AS claimed",
+        "INSERT INTO editorial_v2_subscriber(subscriber_id,email_ciphertext,state,confirm_hash,unsubscribe_hash,consent_version,source,created_at,expires_at) VALUES (?,?,'pending',?,?,?,?,?,?) ON CONFLICT(subscriber_id) DO NOTHING RETURNING 1 AS claimed",
       )
         .bind(
           sealed.id,
