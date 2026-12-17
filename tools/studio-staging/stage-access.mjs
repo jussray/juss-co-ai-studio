@@ -4,8 +4,7 @@ export function createStagingHandler(studio, sourceSha) {
       const secret = env?.STUDIO_STAGING_ACCESS_TOKEN ?? "";
       const value = request.headers.get("X-Studio-Staging-Access") ?? "";
       let diff = value.length ^ secret.length;
-      for (let i = 0; i < 64; i++)
-        diff |= (secret.charCodeAt(i) | 0) ^ (value.charCodeAt(i) | 0);
+      for (let i = 0; i < 64; i++) diff |= (secret.charCodeAt(i) | 0) ^ (value.charCodeAt(i) | 0);
       const noStore = { "Cache-Control": "no-store" };
       if (!/^[a-f0-9]{64}$/.test(secret) || diff !== 0) {
         return new Response("Not found", { status: 404, headers: noStore });
@@ -32,11 +31,7 @@ export function createStagingHandler(studio, sourceSha) {
       }
       const headers = new Headers(request.headers);
       headers.delete("X-Studio-Staging-Access");
-      const result = await studio.fetch(
-        new Request(request, { headers }),
-        env,
-        ctx,
-      );
+      const result = await studio.fetch(new Request(request, { headers }), env, ctx);
       const response = new Response(result.body, result);
       response.headers.set("Cache-Control", "no-store");
       response.headers.delete("Set-Cookie");

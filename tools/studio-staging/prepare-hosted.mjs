@@ -32,36 +32,20 @@ export function configureStaging(source) {
 }
 function main() {
   const expected = process.argv[2] ?? "";
-  if (!/^[a-f0-9]{40}$/.test(expected))
-    throw new Error("Expected exact source SHA");
+  if (!/^[a-f0-9]{40}$/.test(expected)) throw new Error("Expected exact source SHA");
   const server = resolve(".output/server");
-  const input = JSON.parse(
-    readFileSync(resolve(server, "wrangler.json"), "utf8"),
-  );
+  const input = JSON.parse(readFileSync(resolve(server, "wrangler.json"), "utf8"));
   const config = configureStaging(input);
-  if (
-    !existsSync(resolve(server, "index.mjs")) ||
-    !existsSync(resolve(server, "../public"))
-  ) {
+  if (!existsSync(resolve(server, "index.mjs")) || !existsSync(resolve(server, "../public"))) {
     throw new Error("Missing built module or assets");
   }
-  copyFileSync(
-    new URL("./stage-access.mjs", import.meta.url),
-    resolve(server, "stage-access.mjs"),
-  );
+  copyFileSync(new URL("./stage-access.mjs", import.meta.url), resolve(server, "stage-access.mjs"));
   writeFileSync(
     resolve(server, "stage-entry.mjs"),
     "import studio from './index.mjs';\nimport { createStagingHandler } from './stage-access.mjs';\nexport default createStagingHandler(studio, " +
       JSON.stringify(expected) +
       ");\n",
   );
-  writeFileSync(
-    resolve(server, "wrangler.staging.json"),
-    JSON.stringify(config, null, 2) + "\n",
-  );
+  writeFileSync(resolve(server, "wrangler.staging.json"), JSON.stringify(config, null, 2) + "\n");
 }
-if (
-  process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-)
-  main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

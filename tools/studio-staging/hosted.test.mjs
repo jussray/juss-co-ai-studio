@@ -49,12 +49,7 @@ test("generated config cannot inherit production routes or bindings", () => {
 test("no credential or mismatch denies home, marker and assets without invoking Studio", async () => {
   const before = calls;
   for (const path of ["/", "/studio-staging-release.json", "/assets/test.js"]) {
-    for (const value of [
-      "",
-      secret.slice(0, 63),
-      secret.replace("a", "b"),
-      secret + "a",
-    ]) {
+    for (const value of ["", secret.slice(0, 63), secret.replace("a", "b"), secret + "a"]) {
       assert.equal((await req(path, value)).status, 404);
     }
     assert.equal((await req(path, secret, "GET", "invalid")).status, 404);
@@ -66,14 +61,11 @@ test("valid auth permits read-only home and exact marker; strips cookies and cac
   assert.equal(await home.text(), "Juss");
   assert.equal(home.headers.get("Set-Cookie"), null);
   assert.equal(home.headers.get("Cache-Control"), "no-store");
-  assert.deepEqual(
-    await (await req("/studio-staging-release.json", secret)).json(),
-    { service: "jussray-juss-co-ai-studio-staging", source_sha: sha },
-  );
-  assert.equal(
-    await (await req("/studio-staging-release.json", secret, "HEAD")).text(),
-    "",
-  );
+  assert.deepEqual(await (await req("/studio-staging-release.json", secret)).json(), {
+    service: "jussray-juss-co-ai-studio-staging",
+    source_sha: sha,
+  });
+  assert.equal(await (await req("/studio-staging-release.json", secret, "HEAD")).text(), "");
 });
 test("authenticated write attempts, webhooks and server actions are blocked", async () => {
   const before = calls;
