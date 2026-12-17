@@ -89,8 +89,14 @@ test("staging access token stays at the boundary, not in Studio bindings", async
     {
       async fetch(request, studioEnv, studioCtx) {
         forwarded++;
-        assert.equal(request.headers.has("X-Studio-Staging-Access"), false);
-        assert.equal("STUDIO_STAGING_ACCESS_TOKEN" in studioEnv, false);
+        assert.equal(
+          request.headers.has("X-Studio-Staging-Access"),
+          false,
+        );
+        assert.equal(
+          "STUDIO_STAGING_ACCESS_TOKEN" in studioEnv,
+          false,
+        );
         assert.deepEqual(studioEnv, upstream);
         assert.equal(studioEnv.ASSETS, assets);
         assert.equal(studioCtx, ctx);
