@@ -79,3 +79,35 @@ test("authenticated write attempts, webhooks and server actions are blocked", as
   }
   assert.equal(calls, before);
 });
+test("staging access token stays at the boundary, not in Studio bindings", async () => {
+  const assets = { fetch() {} };
+  const upstream = { ASSETS: assets, SUPABASE_URL: "https://stage.example.invalid" };
+  const env = { ...upstream, STUDIO_STAGING_ACCESS_TOKEN: secret };
+  const ctx = { waitUntil() {} };
+  let forwarded = 0;
+  const isolated = createStagingHandler(
+    {
+      async fetch(request, studioEnv, studioCtx) {
+        forwarded++;
+        assert.equal(request.headers.has("X-Studio-Staging-Access"), false);
+        assert.equal("STUDIO_STAGING_ACCESS_TOKEN" in studioEnv, false);
+        assert.deepEqual(studioEnv, upstream);
+        assert.equal(studioEnv.ASSETS, assets);
+        assert.equal(studioCtx, ctx);
+        return new Response("Studio");
+      },
+    },
+    sha,
+  );
+
+  const response = await isolated.fetch(
+    new Request("https://preview.example.invalid/", {
+      headers: { "X-Studio-Staging-Access": secret },
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(response.status, 200);
+  assert.equal(forwarded, 1);
+  assert.deepEqual(env, { ...upstream, STUDIO_STAGING_ACCESS_TOKEN: secret });
+});

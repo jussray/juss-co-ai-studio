@@ -31,7 +31,8 @@ export function createStagingHandler(studio, sourceSha) {
       }
       const headers = new Headers(request.headers);
       headers.delete("X-Studio-Staging-Access");
-      const result = await studio.fetch(new Request(request, { headers }), env, ctx);
+      const { STUDIO_STAGING_ACCESS_TOKEN: _stagingAccessToken, ...studioEnv } = env;
+      const result = await studio.fetch(new Request(request, { headers }), studioEnv, ctx);
       const response = new Response(result.body, result);
       response.headers.set("Cache-Control", "no-store");
       response.headers.delete("Set-Cookie");
