@@ -49,6 +49,12 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const url = new URL(request.url);
+    if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/index") {
+      // Some preview entry links still use /index. Keep / as the canonical homepage.
+      return new Response(null, { status: 308, headers: { location: "/" + url.search } });
+    }
+
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
