@@ -46,10 +46,13 @@ export function breadcrumbData(section: "projects" | "journal", name: string, sl
   };
 }
 
-export function collectionData(section: "projects" | "journal") {
+export function collectionData(
+  section: "projects" | "journal",
+  projectEntries: readonly { name: string; slug: string }[] = projects,
+) {
   const entries =
     section === "projects"
-      ? projects.map((p) => ({ name: p.name, slug: p.slug }))
+      ? projectEntries.map((p) => ({ name: p.name, slug: p.slug }))
       : articles.map((a) => ({ name: a.title, slug: a.slug }));
   return {
     "@context": "https://schema.org",
@@ -83,10 +86,10 @@ const projectTopics: Record<string, string> = {
   "make-video": "Video Creation Project",
   "make-image": "Image Creation Project",
 };
-export function projectSearchTitle(project: (typeof projects)[number]) {
-  return `${project.name}: ${projectTopics[project.slug] ?? "AI Project"}`;
+export function projectSearchTitle(project: { name: string; slug: string }) {
+  return `${project.name}: ${projectTopics[project.slug] ?? "Juss & Co Project"}`;
 }
-export function projectData(project: (typeof projects)[number]) {
+export function projectData(project: { name: string; slug: string; description: string }) {
   const url = `${notesOrigin}/projects/${project.slug}`;
   return {
     "@context": "https://schema.org",

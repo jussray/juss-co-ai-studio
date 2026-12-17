@@ -60,8 +60,7 @@ jobs:
           [[ "$subdomain" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]]
           origin="https://jussco-notes-public.$subdomain.workers.dev"
           domains="$(curl --fail --silent --show-error --max-time 15 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/domains?service=jussco-notes-public")"
-          jq -e '(.success == true) and (.result | type == "array") and
-            ([.result[] | select(.service == "jussco-notes-public")] | length == 0)' <<< "$domains" >/dev/null
+          public_origin="$(node tools/studio-public/domain-policy.mjs <<< "$domains")"
           jq -e '.name == "jussco-notes-public" and
             .workers_dev == false and .preview_urls == false and
             (.assets.directory == "../../.output/studio-public") and
@@ -70,13 +69,30 @@ jobs:
           jq '.workers_dev = true' tools/studio-public/wrangler.jsonc > tools/studio-public/.origin.wrangler.json
           printf '\n%s/*\n  X-Robots-Tag: noindex\n' "$origin" >> .output/studio-public/_headers
           npx --yes wrangler@4.169.1 deploy --config tools/studio-public/.origin.wrangler.json
-          curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 15             --dump-header "$RUNNER_TEMP/notes-headers" "$origin/studio-release.json" |
-            jq -e --arg sha "$EXPECTED_SHA" '.source_sha == $sha and .service == "jussco-notes-public" and .mode == "public-only"'
-          grep -qi '^X-Robots-Tag: noindex' "$RUNNER_TEMP/notes-headers"
-          for path in / /journal /projects /robots.txt /sitemap.xml; do
-            test "$(curl --silent --show-error --max-time 10 -o /dev/null -w '%{http_code}' "$origin$path")" = 200
-          done
-          for path in /auth /account /lab /build-with-us /api/public/github-webhook; do
-            test "$(curl --silent --show-error --max-time 10 -o /dev/null -w '%{http_code}' "$origin$path")" = 404
-          done
-          printf 'Verified exact public-only origin for %s. No custom domain or DNS changed.\n' "$EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
+          domains_after="$(curl --fail --silent --show-error --max-time 15 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/domains?service=jussco-notes-public")"
+          test "$(node tools/studio-public/domain-policy.mjs <<< "$domains_after")" = "$public_origin"
+          verify_origin() {
+            local target="$1" require_noindex="$2" headers="$RUNNER_TEMP/notes-headers" receipt="$RUNNER_TEMP/notes-release.json"
+            # A successful upload can take time to become the active version at every edge.
+            local attempt
+            for attempt in 1 2 3 4 5; do
+              if curl --fail --silent --show-error --max-time 15 --dump-header "$headers" \
+                  --output "$receipt" "$target/studio-release.json" && \
+                jq -e --arg sha "$EXPECTED_SHA" '.source_sha == $sha and .service == "jussco-notes-public" and .mode == "public-only"' "$receipt" >/dev/null; then
+                break
+              fi
+              if [[ "$attempt" == 5 ]]; then printf 'Exact release not observed on %s\n' "$target" >&2; return 1; fi
+              sleep 3
+            done
+            if [[ "$require_noindex" == true ]]; then grep -qi '^X-Robots-Tag: noindex' "$headers"; fi
+            for path in / /journal /projects /robots.txt /sitemap.xml; do
+              test "$(curl --silent --show-error --max-time 10 -o /dev/null -w '%{http_code}' "$target$path")" = 200
+            done
+            for path in /auth /account /lab /build-with-us /api/public/github-webhook; do
+              test "$(curl --silent --show-error --max-time 10 -o /dev/null -w '%{http_code}' "$target$path")" = 404
+            done
+            printf 'Verified public-only release %s at %s.\n' "$EXPECTED_SHA" "$target" >> "$GITHUB_STEP_SUMMARY"
+          }
+          verify_origin "$origin" true
+          if [[ -n "$public_origin" ]]; then verify_origin "$public_origin" false; fi
+          printf 'No custom domain or DNS changed.\n' >> "$GITHUB_STEP_SUMMARY"

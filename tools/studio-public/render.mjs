@@ -1,3 +1,4 @@
+import { publicPortfolio } from "./portfolio.mjs";
 import { evidenceAnswer, founderAnswer } from "../../src/lib/search-answers.ts";
 import { articles, notesOrigin, pageHead, projects } from "../../src/lib/content.ts";
 import {
@@ -47,7 +48,7 @@ const list = (entries, route, title) =>
     )
     .join("") +
   "</ul>";
-const pList = () => list(projects, projectPath, (p) => p.name);
+const pList = (entries) => list(entries, projectPath, (p) => p.name);
 const aList = () => list(articles, articlePath, (p) => p.title);
 const leafNav = (section, name) =>
   '<nav aria-label="Breadcrumb" class="public-crumb">' +
@@ -115,7 +116,7 @@ function document({ path, title, description, body, data = [], article = false, 
 }
 
 export function renderPages() {
-  for (const entry of [...articles, ...projects]) {
+  for (const entry of [...articles, ...publicPortfolio]) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.slug)) throw new Error("Invalid public slug");
   }
   const pages = new Map();
@@ -133,7 +134,8 @@ export function renderPages() {
       "</div></div></div></section>" +
       wrap(
         '<h2 class="section-title">Meet the builds.</h2>' +
-          pList() +
+          pList(projects) +
+          href("/projects", "See the full project directory", "public-button") +
           '<h2 class="section-title">From the journal.</h2>' +
           aList(),
       ),
@@ -159,8 +161,13 @@ export function renderPages() {
     "/projects",
     "Founder-Built AI Projects",
     "Explore public project information from Juss & Co.",
-    wrap(intro("The builds.", "Follow the public source, not a launch announcement.") + pList()),
-    [collectionData("projects")],
+    wrap(
+      intro(
+        "The builds.",
+        "Explore the Juss & Co portfolio. A listing is not a launch announcement.",
+      ) + pList(publicPortfolio),
+    ),
+    [collectionData("projects", publicPortfolio)],
   );
   add(
     "/newsletter",
@@ -200,8 +207,9 @@ export function renderPages() {
       true,
     );
   }
-  for (const p of projects) {
-    if (!/^[A-Za-z0-9_.-]+$/.test(p.repo)) throw new Error("Invalid public repository");
+  for (const p of publicPortfolio) {
+    if (p.repo !== null && !/^[A-Za-z0-9_-]+$/.test(p.repo))
+      throw new Error("Invalid public repository");
     add(
       projectPath(p),
       projectSearchTitle(p),
@@ -214,9 +222,11 @@ export function renderPages() {
           text(p.status) +
           "</p><p>" +
           text(p.purpose) +
-          "</p><p>This page does not verify the original product runtime or payment availability.</p><p>" +
-          href("https://github.com/Jussray/" + p.repo, "View public source") +
-          "</p></article>",
+          "</p><p>This page does not verify the original product runtime or payment availability.</p>" +
+          (p.repo === null
+            ? ""
+            : "<p>" + href("https://github.com/Jussray/" + p.repo, "View public source") + "</p>") +
+          "</article>",
       ),
       [projectData(p), breadcrumbData("projects", p.name, p.slug)],
     );
