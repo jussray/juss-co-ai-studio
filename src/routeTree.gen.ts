@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BuildWithUsRouteImport } from './routes/build-with-us'
+import { Route as DashRouteImport } from './routes/dash'
 import { Route as JournalRouteImport } from './routes/journal'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as NewsletterRouteImport } from './routes/newsletter'
@@ -49,6 +50,11 @@ const AuthRoute = AuthRouteImport.update({
 const BuildWithUsRoute = BuildWithUsRouteImport.update({
   id: '/build-with-us',
   path: '/build-with-us',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashRoute = DashRouteImport.update({
+  id: '/dash',
+  path: '/dash',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JournalRoute = JournalRouteImport.update({
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/build-with-us': typeof BuildWithUsRoute
+  '/dash': typeof DashRoute
   '/journal': typeof JournalRouteWithChildren
   '/lab': typeof LabRoute
   '/newsletter': typeof NewsletterRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/build-with-us': typeof BuildWithUsRoute
+  '/dash': typeof DashRoute
   '/lab': typeof LabRoute
   '/newsletter': typeof NewsletterRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/build-with-us': typeof BuildWithUsRoute
+  '/dash': typeof DashRoute
   '/journal': typeof JournalRouteWithChildren
   '/lab': typeof LabRoute
   '/newsletter': typeof NewsletterRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/build-with-us'
+    | '/dash'
     | '/journal'
     | '/lab'
     | '/newsletter'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/build-with-us'
+    | '/dash'
     | '/lab'
     | '/newsletter'
     | '/reset-password'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/build-with-us'
+    | '/dash'
     | '/journal'
     | '/lab'
     | '/newsletter'
@@ -228,6 +240,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   BuildWithUsRoute: typeof BuildWithUsRoute
+  DashRoute: typeof DashRoute
   JournalRoute: typeof JournalRouteWithChildren
   LabRoute: typeof LabRoute
   NewsletterRoute: typeof NewsletterRoute
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       path: '/build-with-us'
       fullPath: '/build-with-us'
       preLoaderRoute: typeof BuildWithUsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dash': {
+      id: '/dash'
+      path: '/dash'
+      fullPath: '/dash'
+      preLoaderRoute: typeof DashRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/journal': {
@@ -405,6 +425,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   BuildWithUsRoute: BuildWithUsRoute,
+  DashRoute: DashRoute,
   JournalRoute: JournalRouteWithChildren,
   LabRoute: LabRoute,
   NewsletterRoute: NewsletterRoute,
