@@ -4,9 +4,15 @@ import { z } from "zod";
 import { projects } from "./content";
 import { guideStatus, withGuideApproval } from "./guide-gate";
 
+const guideConfig = () =>
+  [
+    process.env["STUDIO_AI_GUIDE_ENABLED"],
+    Boolean(process.env["LOVABLE_API_KEY"]?.trim()),
+  ] as const;
+
 // Only the effective boolean is public; the raw environment value stays server-side.
 export const getGuideStatus = createServerFn({ method: "GET" }).handler(() =>
-  guideStatus(process.env["STUDIO_AI_GUIDE_ENABLED"]),
+  guideStatus(...guideConfig()),
 );
 
 export const askGuide = createServerFn({ method: "POST" })
@@ -22,7 +28,7 @@ export const askGuide = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }) =>
-    withGuideApproval(process.env["STUDIO_AI_GUIDE_ENABLED"], async () => {
+    withGuideApproval(...guideConfig(), async () => {
       try {
         const result = await generateResponse({
           model: "openai/gpt-6-astra",
