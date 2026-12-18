@@ -94,7 +94,7 @@ jobs:
           [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-f0-9]{32}$ ]]
           # Report every missing GitHub secret without printing any values.
           missing=0
-          for mapping in CLOUDFLARE_API_TOKEN:STUDIO_CLOUDFLARE_API_TOKEN SUPABASE_URL:SUPABASE_URL SUPABASE_PUBLISHABLE_KEY:SUPABASE_PUBLISHABLE_KEY SUPABASE_SERVICE_ROLE_KEY:SUPABASE_SERVICE_ROLE_KEY LAB_ADMIN_TOKEN:LAB_ADMIN_TOKEN GITHUB_WEBHOOK_SECRET:STUDIO_GITHUB_WEBHOOK_SECRET; do
+          for mapping in CLOUDFLARE_API_TOKEN:STUDIO_CLOUDFLARE_API_TOKEN SUPABASE_URL:SUPABASE_URL SUPABASE_PUBLISHABLE_KEY:SUPABASE_PUBLISHABLE_KEY LAB_ADMIN_TOKEN:LAB_ADMIN_TOKEN GITHUB_WEBHOOK_SECRET:STUDIO_GITHUB_WEBHOOK_SECRET; do
             key="${mapping%%:*}"
             secret="${mapping#*:}"
             if [[ -z "${!key:-}" ]]; then
@@ -134,7 +134,7 @@ jobs:
           grep -q 'Juss' "$RUNNER_TEMP/studio-home.html"
           curl --fail --silent --show-error --max-time 20 "$STUDIO_WORKERS_DEV_URL/lab" -o "$RUNNER_TEMP/studio-lab.html"
           grep -q 'Pipeline health' "$RUNNER_TEMP/studio-lab.html"
-          echo "Verified dedicated Worker source: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "Verified dedicated Worker source: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMAReq"
           if [[ "$notes_mode" == "attached" ]]; then
             curl --fail --silent --show-error --retry 3 --max-time 20 -H 'Cache-Control: no-cache' https://notes.jussco.company/studio-release.json \
               | jq -e --arg sha "$GITHUB_SHA" '.service == "jussray-juss-co-ai-studio" and .source_sha == $sha' >/dev/null
