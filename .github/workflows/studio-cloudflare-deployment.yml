@@ -134,7 +134,7 @@ jobs:
           grep -q 'Juss' "$RUNNER_TEMP/studio-home.html"
           curl --fail --silent --show-error --max-time 20 "$STUDIO_WORKERS_DEV_URL/lab" -o "$RUNNER_TEMP/studio-lab.html"
           grep -q 'Pipeline health' "$RUNNER_TEMP/studio-lab.html"
-          echo "Verified dedicated Worker source: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMAReq"
+          echo "Verified dedicated Worker source: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$notes_mode" == "attached" ]]; then
             curl --fail --silent --show-error --retry 3 --max-time 20 -H 'Cache-Control: no-cache' https://notes.jussco.company/studio-release.json \
               | jq -e --arg sha "$GITHUB_SHA" '.service == "jussray-juss-co-ai-studio" and .source_sha == $sha' >/dev/null
