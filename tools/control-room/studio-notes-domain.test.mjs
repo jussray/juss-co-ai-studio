@@ -165,7 +165,6 @@ test("credential gate allows complete synthetic configuration", () => {
   assert.equal(result.stdout, "");
 });
 
-
 test("credential gate rejects using the public key in the privileged binding", () => {
   const sameKey = "SYNTHETIC_TEST_ONLY_PUBLIC";
   const result = runCredentialGate([], {
