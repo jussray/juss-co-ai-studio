@@ -129,15 +129,15 @@ const requiredCredentialNames = [
   "GITHUB_WEBHOOK_SECRET",
 ];
 
-function runCredentialGate(missing = []) {
+function runCredentialGate(missing = [], overrides = {}) {
   assert.ok(credentialGate, "credential gate is missing");
   const env = Object.fromEntries(
     requiredCredentialNames
       .filter((name) => !missing.includes(name))
-      .map((name) => [name, "SYNTHETIC_TEST_ONLY"]),
+      .map((name) => [name, `SYNTHETIC_TEST_ONLY_${name}`]),
   );
   const result = spawnSync("bash", ["-c", "set -euo pipefail\n" + credentialGate], {
-    env: { PATH: process.env.PATH, ...env },
+    env: { PATH: process.env.PATH, ...env, ...overrides },
     encoding: "utf8",
   });
   assert.ifError(result.error);
@@ -156,10 +156,22 @@ test("credential gate still rejects missing service-role credential", () => {
   const result = runCredentialGate(["SUPABASE_SERVICE_ROLE_KEY"]);
   assert.equal(result.status, 1);
   assert.match(result.stdout, /Missing GitHub secret SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(result.stdout, /server-only Supabase service-role credential/);
 });
 
 test("credential gate allows complete synthetic configuration", () => {
   const result = runCredentialGate();
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, "");
+});
+
+
+test("credential gate rejects using the public key in the privileged binding", () => {
+  const sameKey = "SYNTHETIC_TEST_ONLY_PUBLIC";
+  const result = runCredentialGate([], {
+    SUPABASE_PUBLISHABLE_KEY: sameKey,
+    SUPABASE_SERVICE_ROLE_KEY: sameKey,
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /must not reuse the publishable key/);
 });
