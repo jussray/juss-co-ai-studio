@@ -102,7 +102,14 @@ jobs:
               missing=1
             fi
           done
+          if [[ -z "${SUPABASE_SERVICE_ROLE_KEY:-}" ]]; then
+            echo "::error::Notes private audit and webhook ingestion require a server-only Supabase service-role credential; configure the approved same-project credential in studio-production."
+          fi
           [[ "$missing" == 0 ]] || exit 1
+          if [[ "$SUPABASE_SERVICE_ROLE_KEY" == "$SUPABASE_PUBLISHABLE_KEY" ]]; then
+            echo "::error::SUPABASE_SERVICE_ROLE_KEY must not reuse the publishable key."
+            exit 1
+          fi
           # Cloudflare owns this address. An optional configured value is an assertion, not a redirect.
           subdomain="$(curl --fail --silent --show-error --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain")"
           STUDIO_WORKERS_DEV_URL="$(printf '%s' "$subdomain" | jq -er --arg configured "$STUDIO_WORKERS_DEV_URL" -f tools/studio-deploy/workers-dev-url.jq)"
